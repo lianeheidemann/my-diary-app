@@ -6,20 +6,37 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import java.io.File;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
+    private static final int REQ_SAVE_FILE = 1;
+    private static final int REQ_CHOOSE_FILE = 2;
+    private static final int REQ_CAMERA = 3;
+
     private WebView webView;
     private FrameLayout root;
+    /** Arquivo/foto que a página pediu (<input type="file">); precisa receber resposta, mesmo vazia. */
+    private ValueCallback<Uri[]> fileCallback;
+    /** Foto da câmera em andamento (arquivo temporário servido pelo CameraPhotoProvider). */
+    private Uri cameraUri;
+    /** Conteúdo do backup aguardando o "Salvar como". */
+    private String pendingSaveContent;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -37,7 +54,8 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
+        // Necessário para a página ler arquivos e fotos escolhidos no seletor do sistema (content://).
+        s.setAllowContentAccess(true);
 
         webView.addJavascriptInterface(new Bridge(), "AndroidApp");
         webView.setWebViewClient(new WebViewClient() {
@@ -48,6 +66,22 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (Exception ignored) { }
+                return true;
+            }
+        });
+
+        // Seletor de arquivos e câmera para <input type="file"> (backup e fotos dos registros).
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                if (params.isCaptureEnabled() && openCamera()) return true;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_CHOOSE_FILE);
+                } catch (Exception e) {
+                    finishFileChooser(null);
+                }
                 return true;
             }
         });
@@ -87,17 +121,93 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Abre o app de câmera do sistema, gravando a foto num arquivo temporário. */
+    private boolean openCamera() {
+        try {
+            File photo = CameraPhotoProvider.newPhotoFile(this);
+            cameraUri = CameraPhotoProvider.uriFor(this, photo);
+            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(intent, REQ_CAMERA);
+            return true;
+        } catch (Exception e) {
+            cameraUri = null;
+            return false; // sem app de câmera: cai no seletor de arquivos
+        }
+    }
+
+    private void finishFileChooser(Uri[] result) {
+        if (fileCallback != null) fileCallback.onReceiveValue(result);
+        fileCallback = null;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        boolean ok = resultCode == RESULT_OK;
+        if (requestCode == REQ_CHOOSE_FILE) {
+            Uri[] result = ok ? WebChromeClient.FileChooserParams.parseResult(resultCode, data) : null;
+            finishFileChooser(result);
+        } else if (requestCode == REQ_CAMERA) {
+            finishFileChooser(ok && cameraUri != null ? new Uri[]{cameraUri} : null);
+            cameraUri = null;
+        } else if (requestCode == REQ_SAVE_FILE) {
+            String content = pendingSaveContent;
+            pendingSaveContent = null;
+            if (!ok || data == null || data.getData() == null || content == null) {
+                notifySaved(false);
+                return;
+            }
+            Uri target = data.getData();
+            new Thread(() -> {
+                boolean saved = false;
+                try (OutputStream out = getContentResolver().openOutputStream(target, "wt")) {
+                    if (out != null) {
+                        out.write(content.getBytes(StandardCharsets.UTF_8));
+                        saved = true;
+                    }
+                } catch (Exception ignored) { }
+                final boolean result = saved;
+                runOnUiThread(() -> notifySaved(result));
+            }).start();
+        }
+    }
+
+    private void notifySaved(boolean ok) {
+        webView.evaluateJavascript("window.onAndroidFileSaved && window.onAndroidFileSaved(" + ok + ")", null);
+    }
+
     @Override
     protected void onDestroy() {
         if (webView != null) webView.destroy();
         super.onDestroy();
     }
 
-    /** Chamado pelo index.html para sincronizar as barras do sistema com o tema. */
+    /** Ponte chamada pela página (window.AndroidApp): tema das barras e salvar arquivo. */
     private class Bridge {
         @JavascriptInterface
         public void setTheme(final String theme) {
             runOnUiThread(() -> applySystemBars("dark".equals(theme)));
+        }
+
+        /** Abre o "Salvar como" do sistema e grava o conteúdo (backup). Responde em window.onAndroidFileSaved(ok). */
+        @JavascriptInterface
+        public void saveFile(final String name, final String mime, final String content) {
+            runOnUiThread(() -> {
+                pendingSaveContent = content;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(mime);
+                intent.putExtra(Intent.EXTRA_TITLE, name);
+                try {
+                    startActivityForResult(intent, REQ_SAVE_FILE);
+                } catch (Exception e) {
+                    pendingSaveContent = null;
+                    notifySaved(false);
+                }
+            });
         }
     }
 

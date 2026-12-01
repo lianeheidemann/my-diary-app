@@ -4,6 +4,25 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.6.0] - 2026-12-01
+
+### Adicionado
+- **Fotos nos registros**: botões galeria e câmera anexam até 10 fotos (reduzidas para no máximo 1600px), com miniaturas no formulário (com remover), na tela do registro (toque para ampliar) e um indicador nos cartões da lista. Um registro pode ter só fotos. Excluir o registro apaga as fotos; o backup as inclui.
+- Android: exportar backup abre o "Salvar como" do sistema; campos de arquivo abrem o seletor do sistema (galeria/arquivos) e a câmera quando a página pede foto.
+- **Backup**: em Configurações → Seus dados, exportar um arquivo `my-diary-backup-AAAA-MM-DD.json` (registros, tags e fotos) e importar de volta, com resumo e confirmação antes de substituir; arquivos inválidos ou de versão mais nova são recusados.
+- Dados guardados em **IndexedDB** (com espaço para fotos), com migração automática do armazenamento anterior; se o IndexedDB não estiver disponível, continua no armazenamento antigo.
+- Tela **Configurações** (engrenagem da tela inicial): tema, idioma, seus dados, segurança e lembrete (em breve) e versão.
+
+## [1.5.0] - 2026-12-01
+
+### Adicionado
+- Registros de verdade (etapas 5–8): **salvar** um registro novo (data, título, texto) com aviso "Registro salvo"; Início, Notas e Favoritos mostram os registros guardados no aparelho, com tela de lista vazia; **ver** um registro (`#registro/<id>`), **editar** (`#novo/<id>`) e **excluir** com confirmação; a **estrela** favorita e fica salva.
+- Componentes: aviso rápido (`toast`), diálogo de confirmação próprio (`confirmDialog`, funciona no Android), `entryList`/`entryCard` e `esc()` para mostrar texto digitado com segurança.
+- Teste de telas cobre o fluxo completo de um registro (criar, ver, editar, favoritar, excluir, lista vazia).
+
+### Alterado
+- `js/app.js` reorganizado: cada tela declara os próprios botões do cabeçalho (`actions`), o destino do voltar (`back`) e pode carregar dados de forma assíncrona; rotas aceitam parâmetro (`#tela/<id>`).
+
 ## [1.4.0] - 2026-12-01
 
 ### Alterado

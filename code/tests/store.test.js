@@ -9,7 +9,10 @@ const assert = require('assert/strict');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'store.js'), 'utf8');
 function freshStore(initial = {}) {
   const mem = { ...initial };
-  const localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  const localStorage = {
+    getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); },
+    removeItem: k => { delete mem[k]; }, key: i => Object.keys(mem)[i] ?? null, get length() { return Object.keys(mem).length; },
+  };
   const ctx = vm.createContext({ localStorage, Date, JSON, Math });
   vm.runInContext(SRC + '\nthis.store = store;', ctx);
   return { store: ctx.store, mem };
@@ -66,6 +69,49 @@ const tests = {
     const [first] = await store.listEntries();
     first.title = 'mudado sem salvar';
     assert.notEqual((await store.getEntry(first.id)).title, 'mudado sem salvar');
+  },
+  async 'sem IndexedDB (Node) usa o localStorage como reserva'() {
+    const { store } = freshStore();
+    assert.equal(await store.storageKind(), 'localStorage');
+  },
+  async 'formato antigo (versão 1, sem fotos) é migrado'() {
+    const old = { schemaVersion: 1, entries: [{ id: 'x', date: '2026-01-02', title: 'Antigo', body: 'b', tags: [], favorite: false, createdAt: 'a', updatedAt: 'a' }], tags: [], settings: {} };
+    const { store, mem } = freshStore({ 'diario.dados': JSON.stringify(old) });
+    const e = await store.getEntry('x');
+    assert.deepEqual(e.images, []);
+    assert.equal(JSON.parse(mem['diario.dados']).schemaVersion, store.SCHEMA_VERSION);
+  },
+  async 'fotos: salvar, ler e apagar junto com o registro'() {
+    const { store, mem } = freshStore();
+    const img = await store.saveImage('data:image/jpeg;base64,AAAA');
+    const e = await store.saveEntry({ date: '2026-12-05', body: 'com foto', images: [img] });
+    assert.equal(await store.getImage(img), 'data:image/jpeg;base64,AAAA');
+    await store.saveEntry({ id: e.id, images: [] });                 // remover a foto do registro apaga a foto
+    assert.equal(await store.getImage(img), null);
+    const img2 = await store.saveImage('data:image/jpeg;base64,BBBB');
+    await store.saveEntry({ id: e.id, images: [img2] });
+    await store.deleteEntry(e.id);                                   // excluir o registro apaga as fotos
+    assert.ok(!Object.keys(mem).some(k => k.includes(img2)));
+  },
+  async 'backup: exportar e importar em outro aparelho'() {
+    const a = freshStore();
+    const img = await a.store.saveImage('data:image/jpeg;base64,CCCC');
+    await a.store.saveEntry({ date: '2026-12-06', title: 'Viagem', body: 'texto', images: [img] });
+    const backup = JSON.parse(JSON.stringify(await a.store.exportAll()));
+    assert.equal(backup.app, 'my-diary');
+    assert.deepEqual(JSON.parse(JSON.stringify(await a.store.summarize(backup))), { entries: 6, tags: 5, images: 1 });
+    const b = freshStore();
+    await b.store.saveEntry({ date: '2026-12-07', title: 'Será substituído', body: 'x' });
+    await b.store.importAll(backup);
+    const list = await b.store.listEntries();
+    assert.ok(list.some(e => e.title === 'Viagem') && !list.some(e => e.title === 'Será substituído'));
+    assert.equal(await b.store.getImage(img), 'data:image/jpeg;base64,CCCC');
+  },
+  async 'backup inválido ou de versão mais nova é recusado'() {
+    const { store } = freshStore();
+    await assert.rejects(store.importAll({ hello: 1 }), /invalid/);
+    await assert.rejects(store.importAll({ app: 'my-diary', schemaVersion: 99, data: { entries: [], tags: [] } }), /newer/);
+    assert.equal((await store.listEntries()).length, 5);             // nada mudou
   },
   async 'dados corrompidos voltam aos exemplos'() {
     const { store } = freshStore({ 'diario.dados': '{quebrado' });

@@ -93,6 +93,16 @@ Use estas classes antes de criar uma nova:
 | `.section-head` | Título de seção + link à direita |
 | `.entries` + `.entry` | Lista de registros |
 | `.text-link` | Link de texto em destaque |
+| `.simple-empty` + `.empty-icon` | Estado vazio de uma lista (use `entryList(lista, {title, hint})`, que já monta) |
+| `toast(msg)` | Aviso rápido no rodapé, some sozinho ("Registro salvo") |
+| `confirmDialog({message, confirmLabel, danger})` | Confirmação antes de ação destrutiva; devolve `Promise<boolean>`. Não use `confirm()`/`alert()`: não aparecem no Android |
+| `.field-error` | Mensagem de erro abaixo de um campo |
+| `photoGrid(ids)` + `hydratePhotos(el)` | Miniaturas de fotos (toque amplia em `.lightbox`); `{removable:true}` mostra o botão remover |
+| `resizeImage(file)` | Reduz a foto (máx. `PHOTO_MAX_SIDE`) antes de guardar |
+| `tf('chave', {valor})` | Texto do i18n com valores (`{n} fotos`) |
+| `.visually-hidden` | Esconde um elemento (ex.: `<input type="file">` aberto por um `<label>`) sem tirá-lo dos leitores de tela |
+
+Texto digitado pela pessoa sempre passa por `esc()` antes de ir para o HTML.
 
 ## Logo
 O logo (pena + livro) tem duas versões em `code/assets/icon/`: `diary-icon-rosa-v3-2.png` (tema claro) e `diary-icon-rosa-v3-2-dark.png` (tema escuro, rosa claro `#f9b4d3`). Use as duas `<img>` com as classes `logo-light` / `logo-dark`; o CSS mostra a certa conforme o tema. Não use a imagem como `mask` em CSS: o WebView do Android bloqueia máscaras carregadas de arquivo local.

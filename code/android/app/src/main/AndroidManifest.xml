@@ -17,5 +17,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Arquivo temporário para a foto tirada pela câmera (ver CameraPhotoProvider). -->
+        <provider
+            android:name=".CameraPhotoProvider"
+            android:authorities="${applicationId}.camera"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

@@ -1,17 +1,26 @@
-/* Camada de dados do diário. Tudo fica só no aparelho (localStorage).
-   API assíncrona (Promises) de propósito: na etapa 18 o armazenamento muda
-   para IndexedDB sem que as telas precisem mudar.
+/* Camada de dados do diário. Tudo fica só no aparelho.
 
-   Formato salvo em localStorage['diario.dados']:
-   { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
-   Entry: { id, date:'AAAA-MM-DD', title, titleKey?, body, bodyKey?, tags:[tagId],
+   Onde guarda:
+   - IndexedDB (banco "my-diary": "kv" com os dados e "images" com as fotos), quando disponível;
+   - localStorage como reserva (Node nos testes, ou se o IndexedDB falhar no aparelho).
+   Na primeira abertura com IndexedDB, os dados antigos do localStorage ('diario.dados') são
+   migrados automaticamente; a chave antiga só é apagada depois da gravação confirmada.
+
+   Formato dos dados: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
+   Entry: { id, date:'AAAA-MM-DD', title, titleKey?, body, bodyKey?, tags:[tagId], images:[imageId],
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: exemplos traduzidos via i18n)
-   Tag:   { id, name, nameKey? } */
-const store = (() => {
-  const KEY = 'diario.dados';
-  const SCHEMA_VERSION = 1;
+   Tag:   { id, name, nameKey? }
+   Foto:  data URL (image/jpeg), guardada à parte, pelo id.
 
-  // Registros de exemplo gravados na primeira abertura (textos traduzidos por chave).
+   API pública (toda assíncrona): listEntries, getEntry, saveEntry, deleteEntry, listTags, saveTag,
+   deleteTag, getSetting, setSetting, saveImage, getImage, exportAll, importAll, summarize, reset. */
+const store = (() => {
+  const LS_KEY = 'diario.dados';
+  const LS_IMG = 'diario.img.';
+  const DB_NAME = 'my-diary';
+  const SCHEMA_VERSION = 2;           // 2: registros ganharam "images"
+  const BACKUP_FORMAT = 1;
+
   const SEED_TAGS = ['ideas', 'events', 'personal', 'projects', 'inspiration']
     .map(k => ({ id: 'tag-' + k, name: '', nameKey: 'tag.' + k }));
   const SEED_ENTRIES = [
@@ -22,111 +31,229 @@ const store = (() => {
     { id: 'demo-5', date: '2026-11-19', titleKey: 'demo.e5', tags: ['tag-personal'], favorite: true },
   ];
 
-  let cache = null;
-
-  function now() { return new Date().toISOString(); }
-  function newId(prefix) { return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
-  function copy(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+  const now = () => new Date().toISOString();
+  const newId = prefix => prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 
   function normalizeEntry(e) {
     return {
       id: e.id, date: e.date, title: e.title || '', body: e.body || '',
       ...(e.titleKey ? { titleKey: e.titleKey } : {}), ...(e.bodyKey ? { bodyKey: e.bodyKey } : {}),
-      tags: Array.isArray(e.tags) ? e.tags : [], favorite: !!e.favorite,
-      createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
+      tags: Array.isArray(e.tags) ? e.tags : [], images: Array.isArray(e.images) ? e.images : [],
+      favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };
   }
+  const seed = () => ({ schemaVersion: SCHEMA_VERSION, entries: SEED_ENTRIES.map(normalizeEntry), tags: copy(SEED_TAGS), settings: {} });
 
-  function seed() {
-    return { schemaVersion: SCHEMA_VERSION, entries: SEED_ENTRIES.map(normalizeEntry), tags: copy(SEED_TAGS), settings: {} };
-  }
-
-  // Migrações entre versões do esquema: adicione "n: data => data" ao mudar o formato.
-  const MIGRATIONS = {};
+  /* Migrações do formato: MIGRATIONS[n] leva da versão n para n+1. */
+  const MIGRATIONS = {
+    0: d => ({ ...seed(), ...d }),
+    1: d => ({ ...d, entries: (d.entries || []).map(normalizeEntry) }),
+  };
   function migrate(data) {
+    data = { entries: [], tags: [], settings: {}, ...data };
     while ((data.schemaVersion || 0) < SCHEMA_VERSION) {
       const from = data.schemaVersion || 0;
-      data = MIGRATIONS[from] ? MIGRATIONS[from](data) : { ...seed(), ...data };
+      data = MIGRATIONS[from](data);
       data.schemaVersion = from + 1;
     }
     return data;
   }
 
-  function load() {
-    if (cache) return cache;
-    let data = null;
-    try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { data = null; }
-    cache = data ? migrate(data) : seed();
-    if (!data || data.schemaVersion !== cache.schemaVersion) persist();
-    return cache;
+  /* ---------- Onde guardar ---------- */
+  const lsBackend = {
+    kind: 'localStorage',
+    async load() { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { return null; } },
+    async save(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); },
+    async getImage(id) { return localStorage.getItem(LS_IMG + id); },
+    async putImage(id, url) { localStorage.setItem(LS_IMG + id, url); },
+    async deleteImage(id) { localStorage.removeItem(LS_IMG + id); },
+    async allImages() {
+      const out = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(LS_IMG)) out[k.slice(LS_IMG.length)] = localStorage.getItem(k);
+      }
+      return out;
+    },
+    async clearImages() { Object.keys(await this.allImages()).forEach(id => localStorage.removeItem(LS_IMG + id)); },
+  };
+
+  function idbBackend(db) {
+    const tx = (name, mode, fn) => new Promise((resolve, reject) => {
+      const t = db.transaction(name, mode);
+      let result;
+      Promise.resolve(fn(t.objectStore(name))).then(r => { result = r; });
+      t.oncomplete = () => resolve(result);
+      t.onerror = t.onabort = () => reject(t.error);
+    });
+    const req = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    return {
+      kind: 'indexedDB',
+      async load() { return (await tx('kv', 'readonly', s => req(s.get('data')))) || null; },
+      async save(data) { await tx('kv', 'readwrite', s => { s.put(copy(data), 'data'); }); },
+      async getImage(id) { return (await tx('images', 'readonly', s => req(s.get(id)))) || null; },
+      async putImage(id, url) { await tx('images', 'readwrite', s => { s.put(url, id); }); },
+      async deleteImage(id) { await tx('images', 'readwrite', s => { s.delete(id); }); },
+      async allImages() {
+        return tx('images', 'readonly', async s => {
+          const [keys, values] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]);
+          return Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+        });
+      },
+      async clearImages() { await tx('images', 'readwrite', s => { s.clear(); }); },
+    };
   }
 
-  function persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* sem armazenamento: segue só em memória */ }
+  function openIdb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('sem IndexedDB'));
+      const timer = setTimeout(() => reject(new Error('IndexedDB não respondeu')), 3000);
+      let r;
+      try { r = indexedDB.open(DB_NAME, 1); } catch (e) { clearTimeout(timer); return reject(e); }
+      r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('images'); };
+      r.onsuccess = () => { clearTimeout(timer); resolve(r.result); };
+      r.onerror = r.onblocked = () => { clearTimeout(timer); reject(r.error || new Error('IndexedDB bloqueado')); };
+    });
+  }
+
+  let backend = null;
+  let cache = null;
+  let ready = null;
+
+  async function init() {
+    try {
+      const db = await openIdb();
+      backend = idbBackend(db);
+      let data = await backend.load();
+      if (!data && typeof localStorage !== 'undefined' && localStorage.getItem(LS_KEY)) {
+        // Migração localStorage → IndexedDB (dados e fotos).
+        data = await lsBackend.load();
+        const images = await lsBackend.allImages();
+        for (const [id, url] of Object.entries(images)) await backend.putImage(id, url);
+        await backend.save(migrate(data || seed()));
+        localStorage.removeItem(LS_KEY);
+        await lsBackend.clearImages();
+        data = await backend.load();
+      }
+      return finish(data);
+    } catch (e) {
+      backend = lsBackend;
+      return finish(await backend.load());
+    }
+  }
+  async function finish(data) {
+    cache = data ? migrate(data) : seed();
+    if (!data || data.schemaVersion !== cache.schemaVersion) await persist();
+  }
+  function load() { return (ready = ready || init()).then(() => cache); }
+  async function persist() {
+    try { await backend.save(cache); } catch (e) { console.warn('store: não foi possível gravar', e); throw e; }
   }
 
   const byDateDesc = (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+  const isBackup = b => b && b.app === 'my-diary' && b.data && Array.isArray(b.data.entries) && Array.isArray(b.data.tags);
 
   return {
     SCHEMA_VERSION,
+    /** 'indexedDB' ou 'localStorage' (depois do primeiro uso). */
+    async storageKind() { await load(); return backend.kind; },
 
-    /** Registros. opts: { sort: 'newest'|'oldest', tag: tagId, favorite: true } */
+    /* ---------- Registros ---------- */
+    /** opts: { sort: 'newest'|'oldest', tag: tagId, favorite: true } */
     async listEntries(opts = {}) {
-      let list = load().entries.slice();
+      let list = (await load()).entries.slice();
       if (opts.tag) list = list.filter(e => e.tags.includes(opts.tag));
       if (opts.favorite) list = list.filter(e => e.favorite);
       list.sort(byDateDesc);
       if (opts.sort === 'oldest') list.reverse();
       return copy(list);
     },
-    async getEntry(id) { return copy(load().entries.find(e => e.id === id) || null); },
-    /** Cria (sem id) ou atualiza (com id). Devolve o registro salvo. */
+    async getEntry(id) { return copy((await load()).entries.find(e => e.id === id) || null); },
+    /** Cria (sem id) ou atualiza (com id). Fotos removidas do registro são apagadas. */
     async saveEntry(entry) {
-      const data = load();
+      const data = await load();
       const i = entry.id ? data.entries.findIndex(e => e.id === entry.id) : -1;
-      const saved = normalizeEntry({ ...(i >= 0 ? data.entries[i] : {}), ...entry, id: entry.id || newId('e'), updatedAt: now() });
+      const before = i >= 0 ? data.entries[i] : null;
+      const saved = normalizeEntry({ ...(before || {}), ...entry, id: entry.id || newId('e'), updatedAt: now() });
       if (i >= 0) data.entries[i] = saved; else data.entries.push(saved);
-      persist();
+      await persist();
+      if (before) for (const img of before.images || []) if (!saved.images.includes(img)) await backend.deleteImage(img);
       return copy(saved);
     },
     async deleteEntry(id) {
-      const data = load();
-      data.entries = data.entries.filter(e => e.id !== id);
-      persist();
+      const data = await load();
+      const e = data.entries.find(x => x.id === id);
+      data.entries = data.entries.filter(x => x.id !== id);
+      await persist();
+      for (const img of (e && e.images) || []) await backend.deleteImage(img);
     },
 
-    /** Tags, com a contagem de registros de cada uma. */
+    /* ---------- Tags ---------- */
     async listTags() {
-      const data = load();
+      const data = await load();
       return copy(data.tags.map(tag => ({ ...tag, count: data.entries.filter(e => e.tags.includes(tag.id)).length })));
     },
     async saveTag(tag) {
-      const data = load();
+      const data = await load();
       const i = tag.id ? data.tags.findIndex(x => x.id === tag.id) : -1;
       const saved = { ...(i >= 0 ? data.tags[i] : {}), ...tag, id: tag.id || newId('tag') };
-      if (tag.name) delete saved.nameKey; // nome escrito pela pessoa substitui o de exemplo
+      if (tag.name) delete saved.nameKey;
       if (i >= 0) data.tags[i] = saved; else data.tags.push(saved);
-      persist();
+      await persist();
       return copy(saved);
     },
     async deleteTag(id) {
-      const data = load();
+      const data = await load();
       data.tags = data.tags.filter(x => x.id !== id);
       data.entries.forEach(e => { e.tags = e.tags.filter(tagId => tagId !== id); });
-      persist();
+      await persist();
     },
 
-    /** Configurações simples (chave → valor). */
+    /* ---------- Configurações ---------- */
     async getSetting(key, fallback = null) {
-      const v = load().settings[key];
+      const v = (await load()).settings[key];
       return v === undefined ? fallback : copy(v);
     },
-    async setSetting(key, value) {
-      load().settings[key] = copy(value);
-      persist();
+    async setSetting(key, value) { (await load()).settings[key] = copy(value); await persist(); },
+
+    /* ---------- Fotos ---------- */
+    /** Guarda uma foto (data URL) e devolve o id. Use o id em entry.images. */
+    async saveImage(dataUrl) { await load(); const id = newId('img'); await backend.putImage(id, dataUrl); return id; },
+    async getImage(id) { await load(); return backend.getImage(id); },
+
+    /* ---------- Backup ---------- */
+    /** Tudo num objeto só (dados + fotos), pronto para JSON.stringify. */
+    async exportAll() {
+      const data = await load();
+      const all = await backend.allImages();
+      const used = new Set(data.entries.flatMap(e => e.images));
+      const images = Object.fromEntries(Object.entries(all).filter(([id]) => used.has(id)));
+      return { app: 'my-diary', format: BACKUP_FORMAT, schemaVersion: SCHEMA_VERSION, exportedAt: now(), data: copy(data), images };
+    },
+    /** Contagens para mostrar antes de importar. Aceita um backup ou nada (= dados atuais). */
+    async summarize(backup) {
+      const d = backup ? backup.data : await load();
+      const images = backup ? Object.keys(backup.images || {}).length : (await load()).entries.reduce((n, e) => n + e.images.length, 0);
+      return { entries: d.entries.length, tags: d.tags.length, images };
+    },
+    /** Confere se o objeto é um backup válido. Lança Error('invalid' | 'newer'). */
+    validateBackup(backup) {
+      if (!isBackup(backup)) throw new Error('invalid');
+      if ((backup.schemaVersion || 0) > SCHEMA_VERSION || (backup.format || 0) > BACKUP_FORMAT) throw new Error('newer');
+      return true;
+    },
+    /** Substitui TODOS os dados e fotos pelos do backup. */
+    async importAll(backup) {
+      this.validateBackup(backup);
+      await load();
+      cache = migrate(copy(backup.data));
+      await backend.clearImages();
+      for (const [id, url] of Object.entries(backup.images || {})) await backend.putImage(id, url);
+      await persist();
     },
 
-    /** Apaga tudo e volta aos exemplos (uso em testes e, depois, em Configurações). */
-    async reset() { cache = seed(); persist(); },
+    /** Apaga tudo e volta aos exemplos. */
+    async reset() { await load(); await backend.clearImages(); cache = seed(); await persist(); },
   };
 })();

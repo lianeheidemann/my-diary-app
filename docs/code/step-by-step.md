@@ -23,10 +23,10 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js`
 - [x] 4. **Datas.** `js/dates.js` (hoje, formatos en/pt, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*.
 
 ## Fase 1 — Registros de verdade
-- [ ] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
-- [ ] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro). _Parcial: o cartão de registro já está em `js/components.js`; falta ler do store._
-- [ ] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
-- [ ] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
+- [x] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
+- [x] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro).
+- [x] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
+- [x] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
 - [ ] 9. **Tags.** Criar, renomear e excluir tags; escolher tags no editor; a tela Tags mostra contagens e abre a lista filtrada. Arquivos: tags.js, novo.js.
 - [ ] 10. **Livro.** Folhear os registros reais (setas e deslizar o dedo), indicador "n / total", abrir a página de um registro. Arquivos: diario.js.
 - [ ] 11. **Calendário.** Mês real, navegação entre meses, dias com registro marcados; tocar num dia lista os registros dele. Arquivos: calendario.js.
@@ -35,12 +35,12 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js`
 - [ ] 14. **Busca.** Botão de busca abre `#busca` com resultados por título, texto e tag enquanto se digita. Arquivos: busca.js, app.js.
 
 ## Fase 2 — Configurações e dados
-- [ ] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
-- [ ] 16. **Backup (web).** Exportar e importar JSON em Configurações → Dados, com confirmação antes de substituir. Arquivos: configuracoes.js, store.js.
-- [ ] 17. **Backup (Android).** Ponte `AndroidApp.saveFile`/`openFile` usando o seletor de arquivos do sistema. Arquivos: MainActivity.java, configuracoes.js.
-- [ ] 18. **Armazenamento de imagens.** Mover o store para IndexedDB, migrando os dados do localStorage automaticamente. A API não muda. Arquivos: store.js.
-- [ ] 19. **Seletor de imagem no Android.** `WebChromeClient.onShowFileChooser` para galeria e câmera. Arquivos: MainActivity.java, AndroidManifest.xml, res/xml (FileProvider).
-- [ ] 20. **Imagens nos registros.** Botões imagem e câmera anexam uma foto redimensionada (máx. 1600px) e exibem miniaturas no registro e no livro. Arquivos: editor.js, registro.js, diario.js.
+- [x] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
+- [x] 16. **Backup (web).** Exportar e importar JSON em Configurações → Dados, com confirmação antes de substituir. Arquivos: configuracoes.js, store.js.
+- [x] 17. **Backup (Android).** Ponte `AndroidApp.saveFile` ("Salvar como" do sistema); a importação usa o seletor da etapa 19 (sem `openFile`). Arquivos: MainActivity.java, configuracoes.js.
+- [x] 18. **Armazenamento de imagens.** Mover o store para IndexedDB, migrando os dados do localStorage automaticamente. A API não muda. Arquivos: store.js.
+- [x] 19. **Seletor de imagem no Android.** `WebChromeClient.onShowFileChooser` para galeria e câmera. Arquivos: MainActivity.java, AndroidManifest.xml, CameraPhotoProvider.java (provider próprio no lugar do FileProvider do AndroidX).
+- [x] 20. **Imagens nos registros.** Botões imagem e câmera anexam uma foto redimensionada (máx. 1600px) e exibem miniaturas no registro. Arquivos: novo.js, registro.js, components.js, store.js. _Fotos ficam como anexos abaixo do texto (o editor da etapa 13 ainda não existe); miniaturas no Livro entram na etapa 10._
 
 ## Fase 3 — Segurança e lembrete
 - [ ] 21. **Bloqueio com PIN.** Em Configurações → Segurança: criar, trocar e remover o PIN (hash SHA-256 com sal). A tela de bloqueio aparece ao abrir e ao voltar do segundo plano. Arquivos: js/lock.js, configuracoes.js, app.js.
