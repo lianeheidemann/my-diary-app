@@ -1,0 +1,33 @@
+# Changelog
+
+Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [1.1.0] - 2026-12-01
+
+### Adicionado
+- Padrão visual em `styles/tokens.css`: cores, escala de fontes, espaçamentos, raios, bordas, sombras e tamanhos.
+- Componentes base reutilizáveis: `.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`.
+- Guia `DESIGN.md` e instruções para assistentes em `AGENTS.md` / `CLAUDE.md`.
+- Versionamento: arquivo `VERSION` como fonte única, versão exibida no app, verificação `scripts/check.js` no CI.
+
+### Alterado
+- Todo o CSS do `index.html` passou a usar os tokens (pequenos ajustes de 1–2px para unificar tamanhos).
+- Atalhos da tela inicial em 3 colunas no desktop.
+
+### Corrigido
+- App Android: conteúdo ficava por baixo da barra de status e dos botões de navegação do sistema (Android 15+).
+
+## [1.0.0] - 2026-12-01
+
+### Adicionado
+- App Android (WebView) que empacota o `index.html`, com tema sincronizado às barras do sistema e botão voltar.
+- Workflow de CI que compila o APK, roda o lint e anexa o APK a releases de tags `v*`.
+
+### Alterado
+- Telas de celular alinhadas às imagens de referência (cabeçalho com marca, botão voltar, barras do editor, controles do livro, opções de visualização).
+
+### Corrigido
+- Rolagem horizontal no celular causada por títulos longos de registros.
+- Ícone de configurações quebrado e símbolos de tema/folha mal renderizados.
+- Estrela de favorito navegava para o livro em vez de marcar o registro.
+- Tema claro/escuro agora é lembrado.

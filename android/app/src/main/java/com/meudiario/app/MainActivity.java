@@ -15,17 +15,24 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
     private WebView webView;
+    private FrameLayout root;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // O WebView ignora padding no conteúdo; por isso ele fica dentro de um
+        // contêiner que recebe os recuos das barras do sistema.
+        root = new FrameLayout(this);
         webView = new WebView(this);
-        setContentView(webView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -47,14 +54,16 @@ public class MainActivity extends Activity {
         });
 
         // Android 15+ desenha atrás das barras do sistema: aplica os recuos como padding.
-        webView.setOnApplyWindowInsetsListener((v, insets) -> {
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 android.graphics.Insets i = insets.getInsets(
                         WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
             }
             return insets;
         });
+        applySystemBars(false);
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -97,6 +106,7 @@ public class MainActivity extends Activity {
     private void applySystemBars(boolean dark) {
         int bg = dark ? Color.parseColor("#121119") : Color.parseColor("#F7F6FA");
         webView.setBackgroundColor(bg);
+        root.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);

@@ -3,6 +3,10 @@ plugins {
 }
 
 def env = System.getenv()
+
+// Versão: fonte única no arquivo VERSION da raiz (X.Y.Z).
+def appVersion = rootProject.file("../VERSION").text.trim()
+def (vMajor, vMinor, vPatch) = appVersion.tokenize(".").collect { it as int }
 def hasReleaseKey = env.KEYSTORE_PATH && env.KEYSTORE_PASSWORD && env.KEY_ALIAS && env.KEY_PASSWORD
 
 android {
@@ -13,8 +17,8 @@ android {
         applicationId "com.meudiario.app"
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionName appVersion
     }
 
     signingConfigs {
@@ -57,6 +61,7 @@ android {
 
 def copyWebAssets = tasks.register("copyWebAssets", Copy) {
     from(rootProject.file("../index.html"))
+    from(rootProject.file("../styles")) { into "styles"; include "*.css" }
     into("$buildDir/generated/webAssets")
 }
 tasks.named("preBuild") { dependsOn copyWebAssets }

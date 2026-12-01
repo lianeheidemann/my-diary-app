@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Meu Diário: design tokens
+   Fonte ÚNICA de valores visuais (cores, fontes, espaçamentos, bordas,
+   sombras, tamanhos). Interfaces novas usam só estas variáveis, sem px ou
+   cores soltas. Guia de uso: DESIGN.md
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Cores: superfícies e texto -------------------------------------- */
+  --bg: #f7f6fa;            /* fundo da página */
+  --surface: #ffffff;       /* cartões, painéis, campos */
+  --surface-2: #f3f0f8;     /* superfície secundária (barras, data-box) */
+  --ink: #24212d;           /* texto principal */
+  --muted: #777180;         /* texto secundário, ícones inativos */
+  --line: #e6e1ec;          /* bordas e divisórias */
+
+  /* ---- Cores: marca ---------------------------------------------------- */
+  --accent: #7751b7;        /* cor principal (links, ativo, foco) */
+  --accent-2: #a178dc;      /* segunda cor do gradiente, hover de borda */
+  --accent-soft: #f1eafa;   /* fundo de item ativo/selecionado */
+  --on-accent: #ffffff;     /* texto/ícone sobre --accent */
+  --gradient-accent: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --danger: #c2415b;
+
+  /* ---- Cores: livro (papel, igual nos dois temas) ---------------------- */
+  --paper: #fffdf7;
+  --paper-ink: #29242a;
+  --paper-line: #d8cfdb;
+  --paper-margin: #e5dce5;
+  --paper-edge: #c8c0d0;
+  --paper-spine: #c5bac7;
+  --leaf: #b69bd7;
+  --leaf-stem: #a58ac9;
+
+  /* ---- Tipografia ------------------------------------------------------ */
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+
+  --text-2xs: 10px;   /* rótulos da navegação inferior */
+  --text-xs: 11px;    /* legendas, rótulos em caixa alta */
+  --text-sm: 13px;    /* texto auxiliar, labels, links, chips */
+  --text-base: 15px;  /* corpo de texto padrão */
+  --text-md: 17px;    /* destaque leve, título de seção */
+  --text-lg: 21px;    /* títulos de cartão, ícones de texto */
+  --text-xl: 28px;    /* título de página (celular), data do livro */
+  --text-2xl: 36px;   /* título de página (desktop) */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 650;
+  --weight-bold: 700;
+  --weight-heading: 720;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  --tracking-tight: -0.035em;  /* títulos grandes */
+  --tracking-snug: -0.02em;    /* títulos de seção */
+  --tracking-wide: 0.08em;     /* rótulos em caixa alta */
+
+  /* ---- Espaçamento (base 4px) ----------------------------------------- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* ---- Raios de borda -------------------------------------------------- */
+  --radius-sm: 8px;      /* botões pequenos de ferramenta, dias do calendário */
+  --radius-md: 12px;     /* botões, campos, itens de navegação */
+  --radius-lg: 16px;     /* cartões (quick, entry, view-option) */
+  --radius-xl: 20px;     /* painéis e janelas */
+  --radius-2xl: 28px;    /* lombada do livro */
+  --radius-pill: 999px;  /* chips, tags */
+  --radius-round: 50%;   /* avatares, botões circulares */
+
+  /* ---- Bordas ---------------------------------------------------------- */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --border: var(--border-width) solid var(--line);
+  --border-strong: var(--border-width-strong) solid var(--accent);
+
+  /* ---- Sombras e foco -------------------------------------------------- */
+  --shadow-sm: 0 2px 8px #31234a0d;
+  --shadow-md: 0 14px 40px #31234a12;   /* painéis */
+  --shadow-accent: 0 8px 20px color-mix(in srgb, var(--accent) 22%, transparent);
+  --focus-ring: 0 0 0 3px var(--accent-soft);
+  --selected-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+
+  /* ---- Tamanhos de controles e ícones --------------------------------- */
+  --control-h: 44px;     /* botões, campos, botões de ícone */
+  --control-h-sm: 36px;  /* botões de ferramenta (editor) */
+  --icon-xs: 14px;
+  --icon-sm: 18px;
+  --icon-md: 20px;       /* padrão */
+  --icon-lg: 24px;
+  --icon-xl: 32px;       /* marca */
+  --icon-stroke: 1.8;
+  --avatar: 36px;
+  --date-box: 48px;
+
+  /* ---- Layout ---------------------------------------------------------- */
+  --content-max: 1440px;
+  --sidebar-w: 250px;
+  --reading-max: 600px;      /* largura máxima de leitura (livro) */
+  --card-min-h: 112px;       /* cartões de atalho */
+  --option-min-h: 136px;     /* cartões de opção (visualização) */
+  --editor-min-h: 288px;
+  --book-min-h: 480px;
+  --nav-pad-bottom: 100px;   /* espaço para a barra inferior no celular */
+
+  /* ---- Movimento ------------------------------------------------------- */
+  --duration-fast: .15s;
+  --duration-base: .2s;
+  --ease: ease;
+
+  /* ---- Camadas --------------------------------------------------------- */
+  --z-nav: 3;
+
+  /* ---- Breakpoints (CSS não aceita variáveis em @media) ----------------
+     celular  : max-width: 650px
+     tablet   : max-width: 980px  (some a barra lateral, aparece a inferior)
+     desktop  : acima de 980px
+     ---------------------------------------------------------------------- */
+}
+
+[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #121119;
+  --surface: #1c1a25;
+  --surface-2: #252230;
+  --ink: #f4f0fa;
+  --muted: #aaa3b3;
+  --line: #393543;
+  --accent: #bd8aff;
+  --accent-2: #a45eff;
+  --accent-soft: #322342;
+  --on-accent: #ffffff;
+  --danger: #ff7a93;
+  --shadow-sm: 0 2px 8px #0003;
+  --shadow-md: 0 14px 40px #0004;
+}

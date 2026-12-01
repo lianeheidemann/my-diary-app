@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verificar padrão visual e versão
+        run: node scripts/check.js
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
