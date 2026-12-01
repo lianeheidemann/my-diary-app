@@ -98,6 +98,51 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Backup: exportar (download), importar com confirmação, arquivo inválido.
+  {
+    const context = await browser.newContext({ acceptDownloads: true, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`backup: erro de JS: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('backup: ' + msg); };
+    await page.goto(`${INDEX}#configuracoes`);
+    await page.waitForSelector('#backup-export');
+    await page.evaluate(() => store.saveEntry({ date: '2026-12-09', title: 'No backup', body: 'texto' }));
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#backup-export')]);
+    const backup = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
+    expect(/^my-diary-backup-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()), 'nome do arquivo de backup');
+    expect(backup.app === 'my-diary' && backup.data.entries.some(e => e.title === 'No backup'), 'backup deveria conter os registros');
+    // apaga tudo e importa de volta
+    await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
+    await page.setInputFiles('#backup-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+    await page.waitForSelector('.dialog');
+    expect((await page.textContent('.dialog')).includes('6'), 'confirmação deveria mostrar o resumo do backup');
+    await page.click('[data-answer="yes"]');
+    await page.waitForFunction(async () => (await store.listEntries()).some(e => e.title === 'No backup'));
+    checked++;
+    // arquivo inválido: avisa e não muda nada
+    await page.setInputFiles('#backup-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+    await page.waitForSelector('.toast');
+    expect(!(await page.isVisible('.dialog')), 'arquivo inválido não deveria pedir confirmação');
+    expect((await page.evaluate(async () => (await store.listEntries()).length)) === 6, 'arquivo inválido não deveria mudar os dados');
+    expect((await page.evaluate(() => store.storageKind())) === 'indexedDB', 'no navegador o store deveria usar IndexedDB');
+    await context.close();
+  }
+
+  // Migração: dados antigos do localStorage passam para o IndexedDB.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${INDEX}#configuracoes`);
+    await page.evaluate(() => localStorage.setItem('diario.dados', JSON.stringify({ schemaVersion: 1, entries: [{ id: 'old', date: '2025-01-01', title: 'Antigo', body: 'x', tags: [] }], tags: [], settings: {} })));
+    await page.goto(`${INDEX}#notas`);
+    await page.reload();
+    await page.waitForSelector('.entry');
+    const r = await page.evaluate(async () => ({ titles: [...document.querySelectorAll('.entry-info strong')].map(e => e.textContent), kind: await store.storageKind(), old: localStorage.getItem('diario.dados') }));
+    checked++;
+    if (r.titles.join() !== 'Antigo' || r.kind !== 'indexedDB' || r.old !== null) failures.push('migração localStorage → IndexedDB: ' + JSON.stringify(r));
+    await context.close();
+  }
+
   // Datas reais: o calendário e a tela inicial seguem a data do aparelho.
   const DATE_CASES = [
     // [data simulada, idioma, mês esperado, células do mês, coluna do dia 1 (0 = segunda)]
@@ -135,5 +180,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problema(s) em ${checked} telas.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + fluxo de registro + calendário em 3 datas).`);
+  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + fluxo de registro + backup + migração + calendário em 3 datas).`);
 })().catch(e => { console.error(e); process.exit(1); });

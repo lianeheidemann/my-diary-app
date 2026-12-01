@@ -25,8 +25,63 @@ pages.configuracoes = {
     </div>`;
   },
 
-  /** Seção Dados (backup) — preenchida na etapa 16. */
-  dataSection: () => `<p class="muted">${t('settings.dataHint')}</p>`,
+  /** Seção Dados: exportar e importar backup. */
+  dataSection: () => `<p class="muted">${t('settings.dataHint')}</p>
+    <div class="settings-row"><div><strong>${t('backup.export')}</strong><p class="muted">${t('backup.exportHint')}</p></div>
+      <div class="settings-control"><button class="btn" id="backup-export" type="button">${I('download')}${t('backup.export')}</button></div></div>
+    <div class="settings-row"><div><strong>${t('backup.import')}</strong><p class="muted">${t('backup.importHint')}</p></div>
+      <div class="settings-control"><label class="btn" for="backup-file">${I('upload')}${t('backup.import')}</label>
+      <input id="backup-file" class="visually-hidden" type="file" accept="application/json,.json"></div></div>`,
+
+  /** Exporta: no Android usa a ponte nativa ("Salvar como"); no navegador, baixa o arquivo. */
+  async exportBackup() {
+    const json = JSON.stringify(await store.exportAll());
+    const name = `my-diary-backup-${isoDate(today())}.json`;
+    if (window.AndroidApp && typeof AndroidApp.saveFile === 'function') {
+      window.onAndroidFileSaved = ok => toast(t(ok ? 'backup.exported' : 'backup.exportFailed'));
+      AndroidApp.saveFile(name, 'application/json', json);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(t('backup.exported'));
+  },
+
+  /** Importa: valida, mostra o resumo e pede confirmação antes de substituir. */
+  async importBackup(file) {
+    let backup;
+    try {
+      backup = JSON.parse(await file.text());
+      store.validateBackup(backup);
+    } catch (e) {
+      toast(t(e.message === 'newer' ? 'backup.newer' : 'backup.invalid'));
+      return;
+    }
+    const describe = s => tf('backup.summary', s);
+    const ok = await confirmDialog({
+      message: tf('backup.confirm', { current: describe(await store.summarize()), incoming: describe(await store.summarize(backup)) }),
+      confirmLabel: t('backup.confirmLabel'),
+      danger: true,
+    });
+    if (!ok) return;
+    await store.importAll(backup);
+    toast(t('backup.imported'));
+    render();
+  },
+
+  mountData() {
+    document.getElementById('backup-export').addEventListener('click', () => pages.configuracoes.exportBackup());
+    const input = document.getElementById('backup-file');
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (file) pages.configuracoes.importBackup(file);
+    });
+  },
 
   mount() {
     document.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => {

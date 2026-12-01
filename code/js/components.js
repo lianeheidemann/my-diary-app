@@ -4,6 +4,11 @@ const pages = {};
 /* ---- Dados de exemplo (só o Livro ainda usa; sai na etapa 10) ---- */
 const DEMO = [{ d: D(2026, 12, 1), k: 'demo.e1' }];
 
+/** Texto do i18n com valores: tf('backup.summary', {entries: 3}) troca {entries} por 3. */
+function tf(key, vars = {}) {
+  return t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+}
+
 /** Escapa texto digitado pela pessoa antes de colocar no HTML. */
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
