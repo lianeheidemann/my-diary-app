@@ -44,3 +44,6 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · tocar só os arquivos listad
 
 ## Ajuste de identidade visual
 - [x] 28. **Ícones rosa v3.** Usar `diary-icon-rosa-v3-1.png` como ícone do app e `diary-icon-rosa-v3-2.png` na interface. Arquivos: `index.html`, `manifest.webmanifest`, `assets/icon/`, `android/app/src/main/res/drawable-nodpi/`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+
+## Ajuste de paleta
+- [x] 29. **Paleta rosa-framboesa.** Harmonizar os tokens claro/escuro com o ícone e alinhar cores de fundo do manifesto e das barras Android. Arquivos: `styles/tokens.css`, `index.html`, `manifest.webmanifest`, `android/app/src/main/res/values/colors.xml`, `android/app/src/main/java/com/meudiario/app/MainActivity.java`, `../../DESIGN.md`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.

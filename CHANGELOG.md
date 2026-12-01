@@ -8,6 +8,7 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 - Roteiro de implementação em etapas: `docs/code/step-by-step.md`.
 
 ### Alterado
+- Paleta dos temas claro/escuro alinhada aos tons rosa-framboesa do ícone do app.
 - Código (interface web, Android e scripts) movido para a pasta `code/`.
 - Atualizadas as artes de marca: `diary-icon-rosa-v3-1.png` no ícone do app e `diary-icon-rosa-v3-2.png` na interface.
 - Branch de desenvolvimento passa a se chamar `develop`; `main` recebe as versões integradas.

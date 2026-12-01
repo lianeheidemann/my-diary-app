@@ -9,30 +9,30 @@
   color-scheme: light;
 
   /* ---- Cores: superfícies e texto -------------------------------------- */
-  --bg: #f7f6fa;            /* fundo da página */
+  --bg: #fff7fa;            /* fundo com leve tom de rosa */
   --surface: #ffffff;       /* cartões, painéis, campos */
-  --surface-2: #f3f0f8;     /* superfície secundária (barras, data-box) */
-  --ink: #24212d;           /* texto principal */
-  --muted: #777180;         /* texto secundário, ícones inativos */
-  --line: #e6e1ec;          /* bordas e divisórias */
+  --surface-2: #fff0f6;     /* superfície secundária em rosa suave */
+  --ink: #30222a;           /* texto principal em ameixa escura */
+  --muted: #816d77;         /* texto secundário em malva */
+  --line: #eddce3;          /* bordas e divisórias em rosa claro */
 
   /* ---- Cores: marca ---------------------------------------------------- */
-  --accent: #7751b7;        /* cor principal (links, ativo, foco) */
-  --accent-2: #a178dc;      /* segunda cor do gradiente, hover de borda */
-  --accent-soft: #f1eafa;   /* fundo de item ativo/selecionado */
+  --accent: #c42a70;        /* rosa-framboesa do ícone (links, ativo, foco) */
+  --accent-2: #ed6ca7;      /* rosa claro do gradiente e hover de borda */
+  --accent-soft: #fce7f0;   /* fundo de item ativo/selecionado */
   --on-accent: #ffffff;     /* texto/ícone sobre --accent */
   --gradient-accent: linear-gradient(135deg, var(--accent), var(--accent-2));
-  --danger: #c2415b;
+  --danger: #bf3b5b;
 
   /* ---- Cores: livro (papel, igual nos dois temas) ---------------------- */
-  --paper: #fffdf7;
-  --paper-ink: #29242a;
-  --paper-line: #d8cfdb;
-  --paper-margin: #e5dce5;
-  --paper-edge: #c8c0d0;
-  --paper-spine: #c5bac7;
-  --leaf: #b69bd7;
-  --leaf-stem: #a58ac9;
+  --paper: #fffafc;
+  --paper-ink: #34242d;
+  --paper-line: #e4ced8;
+  --paper-margin: #f0dce5;
+  --paper-edge: #d9c2ce;
+  --paper-spine: #ead4de;
+  --leaf: #da82a9;
+  --leaf-stem: #c85f91;
 
   /* ---- Tipografia ------------------------------------------------------ */
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -136,17 +136,17 @@
 
 [data-theme=dark] {
   color-scheme: dark;
-  --bg: #121119;
-  --surface: #1c1a25;
-  --surface-2: #252230;
-  --ink: #f4f0fa;
-  --muted: #aaa3b3;
-  --line: #393543;
-  --accent: #bd8aff;
-  --accent-2: #a45eff;
-  --accent-soft: #322342;
+  --bg: #171119;
+  --surface: #211a23;
+  --surface-2: #2d202a;
+  --ink: #fff3f8;
+  --muted: #c4aeb9;
+  --line: #493440;
+  --accent: #f07daf;
+  --accent-2: #d14784;
+  --accent-soft: #422735;
   --on-accent: #ffffff;
-  --danger: #ff7a93;
+  --danger: #ff829a;
   --shadow-sm: 0 2px 8px #0003;
   --shadow-md: 0 14px 40px #0004;
 }

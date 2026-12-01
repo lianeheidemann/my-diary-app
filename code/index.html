@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f6fa"><meta name="app-version" content="1.1.1"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>Meu Diário</title>
+<meta name="theme-color" content="#fff7fa"><meta name="app-version" content="1.1.2"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>Meu Diário</title>
 <link rel="stylesheet" href="styles/tokens.css">
 <style>
 /* Usa somente variáveis de styles/tokens.css. Guia: DESIGN.md */
@@ -235,7 +235,7 @@ document.getElementById('theme')?.addEventListener('click',toggleTheme);
 document.querySelectorAll('.star').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!b.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on)}));
 document.querySelectorAll('[data-version]').forEach(e=>e.textContent='Meu Diário v'+APP_VERSION);
 window.scrollTo(0,0)}
-function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#121119':'#f7f6fa';try{window.AndroidApp&&AndroidApp.setTheme(t)}catch(e){}}
+function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();try{window.AndroidApp&&AndroidApp.setTheme(t)}catch(e){}}
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('tema',t)}catch(e){}}
 try{const t=localStorage.getItem('tema');applyTheme(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){applyTheme('light')}
 window.addEventListener('hashchange',render);render();

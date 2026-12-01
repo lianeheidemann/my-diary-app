@@ -3,7 +3,6 @@ package com.meudiario.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -104,7 +103,7 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void applySystemBars(boolean dark) {
-        int bg = dark ? Color.parseColor("#121119") : Color.parseColor("#F7F6FA");
+        int bg = getColor(dark ? R.color.bg_dark : R.color.bg);
         webView.setBackgroundColor(bg);
         root.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
