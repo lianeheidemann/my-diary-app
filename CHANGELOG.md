@@ -7,6 +7,9 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 ### Adicionado
 - Roteiro de implementação em etapas: `docs/code/step-by-step.md`.
 
+### Alterado
+- Código (interface web, Android e scripts) movido para a pasta `code/`.
+
 ## [1.1.0] - 2026-12-01
 
 ### Adicionado

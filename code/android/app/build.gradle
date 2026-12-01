@@ -5,7 +5,7 @@ plugins {
 def env = System.getenv()
 
 // Versão: fonte única no arquivo VERSION da raiz (X.Y.Z).
-def appVersion = rootProject.file("../VERSION").text.trim()
+def appVersion = rootProject.file("../../VERSION").text.trim()
 def (vMajor, vMinor, vPatch) = appVersion.tokenize(".").collect { it as int }
 def hasReleaseKey = env.KEYSTORE_PATH && env.KEYSTORE_PASSWORD && env.KEY_ALIAS && env.KEY_PASSWORD
 
@@ -54,7 +54,7 @@ android {
     }
 
     sourceSets {
-        // O index.html da raiz do repositório é a única fonte da interface.
+        // code/index.html e code/styles/ são a única fonte da interface.
         main.assets.srcDirs += ["$buildDir/generated/webAssets"]
     }
 }

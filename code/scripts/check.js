@@ -3,11 +3,12 @@
 //  1. Nenhum valor visual solto (px, #cor) no CSS/estilos do index.html:
 //     tudo deve vir de styles/tokens.css (veja DESIGN.md).
 //  2. A versão em <meta name="app-version"> é igual ao arquivo VERSION.
-// Uso: node scripts/check.js
+// Uso: node code/scripts/check.js
 const fs = require('fs');
 const path = require('path');
-const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const codeDir = path.join(__dirname, '..');        // pasta code/
+const root = path.join(__dirname, '..', '..');     // raiz do repositório
+const html = fs.readFileSync(path.join(codeDir, 'index.html'), 'utf8');
 const errors = [];
 
 function lineOf(index) { return html.slice(0, index).split('\n').length; }

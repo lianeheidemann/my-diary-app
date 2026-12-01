@@ -1,8 +1,8 @@
 # Padrão visual — Meu Diário
 
-Todos os valores visuais vivem em **`styles/tokens.css`**. Telas e componentes novos usam **somente** essas variáveis: nada de `px` ou cores (`#...`) soltos no `index.html`. O comando `node scripts/check.js` (também roda no CI) acusa qualquer valor fora do padrão.
+Todos os valores visuais vivem em **`code/styles/tokens.css`**. Telas e componentes novos usam **somente** essas variáveis: nada de `px` ou cores (`#...`) soltos no `code/index.html`. O comando `node code/scripts/check.js` (também roda no CI) acusa qualquer valor fora do padrão.
 
-> Precisa de um valor que não existe? Adicione um token em `styles/tokens.css` (com comentário de uso) e documente aqui — não escreva o número direto no componente.
+> Precisa de um valor que não existe? Adicione um token em `code/styles/tokens.css` (com comentário de uso) e documente aqui — não escreva o número direto no componente.
 
 ## Tokens
 
@@ -91,14 +91,14 @@ Use estas classes antes de criar uma nova:
 | `.text-link` | Link de texto em destaque |
 
 ## Ícones
-SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` do `index.html` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
+SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` do `code/index.html` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
 
 ## Textos
 Português do Brasil, frases curtas, primeira letra maiúscula só na primeira palavra ("Novo registro", não "Novo Registro").
 
 ## Checklist para uma tela nova
-1. Adicione a página no objeto `pages` do `index.html` (e na navegação, se precisar).
+1. Adicione a página no objeto `pages` do `code/index.html` (e na navegação, se precisar).
 2. Monte com os componentes base acima; estilos novos só com tokens.
-3. `node scripts/check.js` sem erros.
+3. `node code/scripts/check.js` sem erros.
 4. Confira em 390px e 1280px, claro e escuro, sem rolagem horizontal.
 5. Atualize `VERSION` e `CHANGELOG.md` (veja README → "Como lançar uma versão").
