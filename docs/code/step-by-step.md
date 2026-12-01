@@ -6,7 +6,7 @@ Peça **uma etapa por vez**: "Implemente a etapa N do docs/code/step-by-step.md"
 Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js` (en + pt) · tocar só os arquivos listados · `node code/scripts/check.js` e teste de telas passando · entrada em `CHANGELOG.md` (seção Não lançado) · commit único · marcar [x] aqui.
 
 ## Fase 0 — Fundação (sem mudança visual)
-- [ ] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.
+- [x] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.
 - [ ] 2. **Teste de telas.** `tests/smoke.js` (Playwright): abre cada rota em 390px e 1280px, falha com erro de JS ou rolagem horizontal. Rodar no CI. Arquivos: tests/, workflow, package.json.
 - [ ] 3. **Camada de dados.** `js/store.js` com API assíncrona: registros, tags e configurações em localStorage, com `schemaVersion`. Na primeira abertura, grava os registros de exemplo atuais. Nenhuma tela usa ainda. Arquivos: js/store.js, index.html.
 - [ ] 4. **Datas.** `js/dates.js` (hoje, formatos pt-BR, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*.

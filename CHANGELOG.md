@@ -5,6 +5,7 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 ## [Não lançado]
 
 ### Alterado
+- Código da interface separado em arquivos: `styles/app.css`, `js/icons.js`, `js/dates.js`, `js/components.js`, `js/app.js` e uma tela por arquivo em `js/pages/` (sem mudança visual). `check.js` passa a verificar esses arquivos.
 - APK e artefato do GitHub passam a se chamar `MyDiary.apk` / `MyDiary-apk` (projeto Gradle `MyDiary`); releases com título "My Diary".
 - Actions do CI atualizadas (checkout v7, setup-java v6, setup-gradle v6, upload-artifact v7), removendo os avisos de Node.js 20 obsoleto.
 
