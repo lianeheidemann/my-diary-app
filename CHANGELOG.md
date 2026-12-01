@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.2.0] - 2026-12-01
+
+### Adicionado
+- Interface em inglês por padrão ("My Diary"), com botão EN/PT no cabeçalho da tela inicial para trocar para português; a escolha fica salva.
+- Textos centralizados em `code/js/i18n.js`; datas e calendário formatados no idioma escolhido.
+- `check.js` confere se inglês e português têm as mesmas chaves de texto.
+
+### Alterado
+- Nome do app Android e do manifest web: "My Diary".
+
 ## [1.1.2] - 2026-12-01
 
 ### Alterado

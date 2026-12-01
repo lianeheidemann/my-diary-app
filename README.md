@@ -1,4 +1,6 @@
-# Meu Diário
+# My Diary (Meu Diário)
+
+Interface em inglês por padrão, com botão EN/PT na tela inicial para usar em português.
 
 Protótipo responsivo de interface para um aplicativo de diário, inspirado nas referências visuais em modo claro e escuro.
 

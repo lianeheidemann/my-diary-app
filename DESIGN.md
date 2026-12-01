@@ -97,12 +97,15 @@ Use estas classes antes de criar uma nova:
 ## Ícones
 SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` do `code/index.html` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
 
-## Textos
-Português do Brasil, frases curtas, primeira letra maiúscula só na primeira palavra ("Novo registro", não "Novo Registro").
+## Textos e idiomas
+- Inglês é o idioma padrão; português (pt-BR) é escolhido pelo botão EN/PT na tela inicial (salvo em `localStorage`).
+- Todo texto vem de `code/js/i18n.js` com `t('chave')` (ou `data-i18n="chave"` em HTML fixo). Cada chave existe em `en` e `pt`; `check.js` acusa se faltar.
+- Frases curtas; maiúscula só na primeira palavra ("New entry" / "Novo registro").
+- Datas com os helpers de formatação (`Intl`), nunca montadas à mão.
 
 ## Checklist para uma tela nova
 1. Adicione a página no objeto `pages` do `code/index.html` (e na navegação, se precisar).
-2. Monte com os componentes base acima; estilos novos só com tokens.
+2. Monte com os componentes base acima; estilos novos só com tokens; textos novos em `code/js/i18n.js` (en + pt).
 3. `node code/scripts/check.js` sem erros.
 4. Confira em 390px e 1280px, claro e escuro, sem rolagem horizontal.
 5. Atualize `VERSION` e `CHANGELOG.md` (veja README → "Como lançar uma versão").

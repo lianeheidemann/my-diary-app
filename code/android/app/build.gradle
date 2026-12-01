@@ -62,6 +62,7 @@ android {
 def copyWebAssets = tasks.register("copyWebAssets", Copy) {
     from(rootProject.file("../index.html"))
     from(rootProject.file("../styles")) { into "styles"; include "*.css" }
+    from(rootProject.file("../js")) { into "js"; include "*.js" }
     from(rootProject.file("../assets")) {
         into "assets"
         // Só usado como favicon/manifest no navegador; o app usa o ícone adaptativo (res/).

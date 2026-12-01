@@ -3,7 +3,7 @@
 Caminhos de arquivos abaixo são relativos à pasta `code/` (exceto CHANGELOG.md, que fica na raiz).
 
 Peça **uma etapa por vez**: "Implemente a etapa N do docs/code/step-by-step.md".
-Regras de toda etapa: seguir AGENTS.md/DESIGN.md · tocar só os arquivos listados · `node code/scripts/check.js` e teste de telas passando · entrada em `CHANGELOG.md` (seção Não lançado) · commit único · marcar [x] aqui.
+Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js` (en + pt) · tocar só os arquivos listados · `node code/scripts/check.js` e teste de telas passando · entrada em `CHANGELOG.md` (seção Não lançado) · commit único · marcar [x] aqui.
 
 ## Fase 0 — Fundação (sem mudança visual)
 - [ ] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.

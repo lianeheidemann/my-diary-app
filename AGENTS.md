@@ -13,7 +13,7 @@ Projeto: **Meu Diário**, protótipo de interface de diário (pt-BR) em `code/in
 - Todo valor visual vem de `code/styles/tokens.css`. Não escreva `px` ou cores `#...` soltos no `code/index.html` — use `var(--token)`. Se faltar um valor, crie o token em `code/styles/tokens.css` e documente em `DESIGN.md`.
 - Siga `DESIGN.md`: escala de fontes, espaçamentos, raios, componentes base (`.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`, `.field`) e o checklist de tela nova.
 - Telas novas devem seguir o estilo das existentes e funcionar em 390px e 1280px, nos temas claro e escuro.
-- Textos da interface em português do Brasil.
+- Idiomas: inglês é o padrão e português (pt-BR) é alternativo. Nenhum texto fixo no HTML/JS: toda frase nova vira uma chave em `code/js/i18n.js`, nos dois idiomas (`en` e `pt`), usada com `t('chave')` ou `data-i18n`. Datas via `fmt()`/`Intl`, nunca escritas à mão.
 
 ## Versionamento
 - Versão semântica no arquivo `VERSION` (fonte única) e em `<meta name="app-version">` do `code/index.html` — os dois devem ser iguais.
@@ -23,4 +23,4 @@ Projeto: **Meu Diário**, protótipo de interface de diário (pt-BR) em `code/in
 ## Antes de concluir
 - `node code/scripts/check.js` (tokens + versão) sem erros.
 - Para o APK: `cd code/android && ./gradlew assembleRelease lint` (lint com 0 avisos).
-- `code/index.html`, `code/styles/`, `code/assets/` e `code/manifest.webmanifest` são copiados para o APK pelo Gradle; arquivos novos que a página carrega precisam entrar na tarefa `copyWebAssets` de `code/android/app/build.gradle`.
+- `code/index.html`, `code/styles/`, `code/js/`, `code/assets/` e `code/manifest.webmanifest` são copiados para o APK pelo Gradle; arquivos novos que a página carrega precisam entrar na tarefa `copyWebAssets` de `code/android/app/build.gradle`.

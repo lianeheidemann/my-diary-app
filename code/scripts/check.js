@@ -33,6 +33,17 @@ for (const m of html.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,8})"/g)) {
   errors.push(`index.html:${lineOf(m.index)}  cor fixa em SVG "${m[1]}" → use currentColor`);
 }
 
+// Textos: as chaves de inglês (padrão) e português precisam ser as mesmas.
+const vm = require('vm');
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(codeDir, 'js', 'i18n.js'), 'utf8'), sandbox);
+const dict = sandbox.window.I18N || {};
+const langs = Object.keys(dict);
+if (!dict.en) errors.push('js/i18n.js sem o idioma "en"');
+for (const lang of langs) for (const other of langs) {
+  for (const k of Object.keys(dict[lang])) if (!(k in dict[other])) errors.push(`js/i18n.js: chave "${k}" existe em "${lang}" mas falta em "${other}"`);
+}
+
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
 if (!/^\d+\.\d+\.\d+$/.test(version)) errors.push(`VERSION inválido: "${version}" (use X.Y.Z)`);
 const meta = html.match(/<meta name="app-version" content="([^"]+)">/);

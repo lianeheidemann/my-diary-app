@@ -1,6 +1,6 @@
 {
-  "name": "Meu Diário",
-  "short_name": "Diário",
+  "name": "My Diary",
+  "short_name": "My Diary",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#fff7fa",
