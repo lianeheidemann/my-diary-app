@@ -41,11 +41,42 @@ const THEMES = ['dark', 'light'];
     }
     await context.close();
   }
+  // Datas reais: o calendário e a tela inicial seguem a data do aparelho.
+  const DATE_CASES = [
+    // [data simulada, idioma, mês esperado, células do mês, coluna do dia 1 (0 = segunda)]
+    ['2026-08-15T10:00:00', 'pt', 'Agosto de 2026', 42, 5],
+    ['2027-01-01T09:00:00', 'en', 'January 2027', 35, 4],
+    ['2028-02-29T12:00:00', 'pt', 'Fevereiro de 2028', 35, 1],
+  ];
+  for (const [iso, lang, month, cells, first] of DATE_CASES) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date(iso));
+    await page.goto(INDEX);
+    await page.evaluate(l => localStorage.setItem('idioma', l), lang);
+    await page.goto(`${INDEX}#calendario`);
+    await page.reload();
+    const cal = await page.evaluate(() => {
+      const spans = [...document.querySelectorAll('.calendar-grid span')].slice(7);
+      return {
+        month: document.querySelector('.calendar-month').textContent,
+        cells: spans.length,
+        first: spans.findIndex(x => x.textContent === '1'),
+        today: document.querySelector('.calendar-grid .today')?.textContent,
+      };
+    });
+    checked++;
+    const day = String(new Date(iso).getDate());
+    const expect = { month, cells, first, today: day };
+    if (JSON.stringify(cal) !== JSON.stringify(expect)) failures.push(`calendário em ${iso.slice(0, 10)}: ${JSON.stringify(cal)} ≠ ${JSON.stringify(expect)}`);
+    await context.close();
+  }
+
   await browser.close();
   if (failures.length) {
     console.error(failures.join('\n'));
     console.error(`\n${failures.length} problema(s) em ${checked} telas.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} telas abertas sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas).`);
+  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + calendário em 3 datas).`);
 })().catch(e => { console.error(e); process.exit(1); });
