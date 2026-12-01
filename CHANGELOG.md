@@ -2,6 +2,11 @@
 
 Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- Roteiro de implementação em etapas: `docs/code/step-by-step.md`.
+
 ## [1.1.0] - 2026-12-01
 
 ### Adicionado

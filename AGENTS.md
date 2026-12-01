@@ -2,6 +2,9 @@
 
 Projeto: **Meu Diário**, protótipo de interface de diário (pt-BR) em um único `index.html`, empacotado como app Android em `android/`.
 
+## Roteiro
+- Roteiro: `docs/code/step-by-step.md`. Implementar uma etapa por pedido, tocando só os arquivos listados nela, e marcar [x] ao concluir.
+
 ## Padrão visual (obrigatório)
 - Todo valor visual vem de `styles/tokens.css`. Não escreva `px` ou cores `#...` soltos no `index.html` — use `var(--token)`. Se faltar um valor, crie o token em `styles/tokens.css` e documente em `DESIGN.md`.
 - Siga `DESIGN.md`: escala de fontes, espaçamentos, raios, componentes base (`.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`, `.field`) e o checklist de tela nova.

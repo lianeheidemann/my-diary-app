@@ -1,0 +1,41 @@
+# Passo a passo de implementação
+
+Peça **uma etapa por vez**: "Implemente a etapa N do docs/code/step-by-step.md".
+Regras de toda etapa: seguir AGENTS.md/DESIGN.md · tocar só os arquivos listados · `node scripts/check.js` e teste de telas passando · entrada em `CHANGELOG.md` (seção Não lançado) · commit único · marcar [x] aqui.
+
+## Fase 0 — Fundação (sem mudança visual)
+- [ ] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.
+- [ ] 2. **Teste de telas.** `tests/smoke.js` (Playwright): abre cada rota em 390px e 1280px, falha com erro de JS ou rolagem horizontal. Rodar no CI. Arquivos: tests/, workflow, package.json.
+- [ ] 3. **Camada de dados.** `js/store.js` com API assíncrona: registros, tags e configurações em localStorage, com `schemaVersion`. Na primeira abertura, grava os registros de exemplo atuais. Nenhuma tela usa ainda. Arquivos: js/store.js, index.html.
+- [ ] 4. **Datas.** `js/dates.js` (hoje, formatos pt-BR, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*.
+
+## Fase 1 — Registros de verdade
+- [ ] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
+- [ ] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro).
+- [ ] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
+- [ ] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
+- [ ] 9. **Tags.** Criar, renomear e excluir tags; escolher tags no editor; a tela Tags mostra contagens e abre a lista filtrada. Arquivos: tags.js, novo.js.
+- [ ] 10. **Livro.** Folhear os registros reais (setas e deslizar o dedo), indicador "n / total", abrir a página de um registro. Arquivos: diario.js.
+- [ ] 11. **Calendário.** Mês real, navegação entre meses, dias com registro marcados; tocar num dia lista os registros dele. Arquivos: calendario.js.
+- [ ] 12. **Visualização.** Salvar a escolha (livro/lista/grade/linha do tempo/calendário), a ordenação e o filtro de tag; criar os modos grade e linha do tempo. Arquivos: visualizacao.js, notas.js.
+- [ ] 13. **Editor com formatação.** Trocar o textarea por um editor `contenteditable` com HTML limpo (sanitizado); botões B/I/U/S, lista e checklist. Ocultar os botões sem função (π, link, microfone). Arquivos: js/editor.js, novo.js.
+- [ ] 14. **Busca.** Botão de busca abre `#busca` com resultados por título, texto e tag enquanto se digita. Arquivos: busca.js, app.js.
+
+## Fase 2 — Configurações e dados
+- [ ] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
+- [ ] 16. **Backup (web).** Exportar e importar JSON em Configurações → Dados, com confirmação antes de substituir. Arquivos: configuracoes.js, store.js.
+- [ ] 17. **Backup (Android).** Ponte `AndroidApp.saveFile`/`openFile` usando o seletor de arquivos do sistema. Arquivos: MainActivity.java, configuracoes.js.
+- [ ] 18. **Armazenamento de imagens.** Mover o store para IndexedDB, migrando os dados do localStorage automaticamente. A API não muda. Arquivos: store.js.
+- [ ] 19. **Seletor de imagem no Android.** `WebChromeClient.onShowFileChooser` para galeria e câmera. Arquivos: MainActivity.java, AndroidManifest.xml, res/xml (FileProvider).
+- [ ] 20. **Imagens nos registros.** Botões imagem e câmera anexam uma foto redimensionada (máx. 1600px) e exibem miniaturas no registro e no livro. Arquivos: editor.js, registro.js, diario.js.
+
+## Fase 3 — Segurança e lembrete
+- [ ] 21. **Bloqueio com PIN.** Em Configurações → Segurança: criar, trocar e remover o PIN (hash SHA-256 com sal). A tela de bloqueio aparece ao abrir e ao voltar do segundo plano. Arquivos: js/lock.js, configuracoes.js, app.js.
+- [ ] 22. **Digital/facial.** Ponte `AndroidApp.biometric()` com `BiometricPrompt` (Android 9+). Opção liga/desliga, só disponível com PIN ativo; o PIN fica como alternativa. Arquivos: MainActivity.java, lock.js, configuracoes.js.
+- [ ] 23. **Proteger conteúdo.** Com bloqueio ativo, usar `FLAG_SECURE` para esconder o app na lista de recentes e impedir prints. Arquivos: MainActivity.java.
+- [ ] 24. **Lembrete (Android).** `AlarmManager` + canal de notificação + permissão `POST_NOTIFICATIONS`; reagendar ao reiniciar o aparelho. A ponte fica `setReminder(hora)`/`cancelReminder()`. Arquivos: Java (novo ReminderReceiver), Manifest.
+- [ ] 25. **Lembrete (tela).** Em Configurações → Lembrete: liga/desliga e horário. No navegador, mostrar "disponível no app". Arquivos: configuracoes.js.
+
+## Fase 4 — Lançamento
+- [ ] 26. **Revisão final.** Acessibilidade (rótulos, foco, contraste), textos e testes. Atualizar README e DESIGN.md.
+- [ ] 27. **Lançar 2.0.0.** Mover o Não lançado do CHANGELOG para 2.0.0, atualizar VERSION e meta e criar a tag v2.0.0.
