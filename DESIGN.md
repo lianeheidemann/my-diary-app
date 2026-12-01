@@ -94,6 +94,9 @@ Use estas classes antes de criar uma nova:
 | `.entries` + `.entry` | Lista de registros |
 | `.text-link` | Link de texto em destaque |
 
+## Logo
+O logo (pena + livro) tem duas versões em `code/assets/icon/`: `diary-icon-rosa-v3-2.png` (tema claro) e `diary-icon-rosa-v3-2-dark.png` (tema escuro, rosa claro `#f9b4d3`). Use as duas `<img>` com as classes `logo-light` / `logo-dark`; o CSS mostra a certa conforme o tema. Não use a imagem como `mask` em CSS: o WebView do Android bloqueia máscaras carregadas de arquivo local.
+
 ## Ícones
 SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` do `code/index.html` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
 

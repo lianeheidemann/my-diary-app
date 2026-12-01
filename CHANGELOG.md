@@ -4,6 +4,11 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.2.1] - 2026-12-01
+
+### Corrigido
+- Logo do cabeçalho bem mais claro no modo escuro (`diary-icon-rosa-v3-2-dark.png`, rosa `#f9b4d3`); no modo claro continua a arte original.
+
 ## [1.2.0] - 2026-12-01
 
 ### Adicionado

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff7fa"><meta name="app-version" content="1.2.0"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>My Diary</title>
+<meta name="theme-color" content="#fff7fa"><meta name="app-version" content="1.2.1"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>My Diary</title>
 <link rel="stylesheet" href="styles/tokens.css">
 <style>
 /* Usa somente variáveis de styles/tokens.css. Guia: DESIGN.md */
@@ -50,6 +50,9 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .sidebar{height:100vh;position:sticky;top:0;padding:var(--space-8) var(--space-4) var(--space-5);border-right:var(--border);display:flex;flex-direction:column;background:var(--surface)}
 .brand{display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-lg);font-weight:var(--weight-heading);letter-spacing:var(--tracking-snug);padding:0 var(--space-3) var(--space-8)}
 .brand-mark{width:var(--icon-xl);height:var(--icon-xl);object-fit:contain}
+/* Logo: versão original no tema claro, versão clara (…-dark.png) no tema escuro */
+.logo-dark,[data-theme=dark] .logo-light{display:none}
+[data-theme=dark] .logo-dark{display:inline-block}
 .nav-label{font-size:var(--text-xs);color:var(--muted);font-weight:var(--weight-bold);text-transform:uppercase;letter-spacing:var(--tracking-wide);padding:var(--space-3)}
 .nav-label+.nav{margin-bottom:var(--space-4)}
 .nav{display:grid;gap:var(--space-1)}
@@ -188,7 +191,7 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 <body>
 <div class="app">
 <aside class="sidebar">
-<a class="brand" href="#inicio"><img class="brand-mark" src="assets/icon/diary-icon-rosa-v3-2.png" alt=""><span data-i18n="app.name"></span></a>
+<a class="brand" href="#inicio"><img class="brand-mark logo-light" src="assets/icon/diary-icon-rosa-v3-2.png" alt=""><img class="brand-mark logo-dark" src="assets/icon/diary-icon-rosa-v3-2-dark.png" alt=""><span data-i18n="app.name"></span></a>
 <div class="nav-label" data-i18n="nav.space"></div><nav class="nav">
 <a href="#inicio" data-nav="inicio"><svg class="ico" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav.home"></span></a>
 <a href="#diario" data-nav="diario"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 10h9M8 14h9M8 18h6"/></svg><span data-i18n="nav.diary"></span></a>
@@ -252,7 +255,7 @@ function render(){let key=location.hash.slice(1)||'inicio';if(key==='home')key='
 document.documentElement.lang=t('locale');
 document.title=t(p.title)+' · '+t('app.name');
 document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
-const brand='<span class="brand-inline"><img class="brand-mark" src="assets/icon/diary-icon-rosa-v3-2.png" alt="">'+t('app.name')+'</span>';
+const brand='<span class="brand-inline"><img class="brand-mark logo-light" src="assets/icon/diary-icon-rosa-v3-2.png" alt=""><img class="brand-mark logo-dark" src="assets/icon/diary-icon-rosa-v3-2-dark.png" alt="">'+t('app.name')+'</span>';
 const back=key==='inicio'?'':'<a class="icon-btn back" href="#inicio" aria-label="'+t('action.back')+'">'+I('backarrow')+'</a>';
 const title=key==='inicio'?'<h1 class="page-title"><span class="desktop-title">'+t('home.title')+'</span><span class="mobile-brand">'+brand+'</span></h1>':'<h1 class="page-title">'+t(p.title)+'</h1>';
 const lang='<button class="icon-btn lang-btn" id="lang" type="button" aria-label="'+t('lang.switch')+'" title="'+t('lang.switch')+'">'+t('lang.button')+'</button>';
