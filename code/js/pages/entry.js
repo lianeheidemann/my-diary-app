@@ -20,7 +20,7 @@ pages.entry = {
       <p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
       <h2 class="entry-view-title">${esc(entryTitle(e))}</h2>
       ${tagLinks(e.tags, tags)}
-      <div class="entry-view-body">${esc(entryBody(e))}</div>
+      <div class="entry-view-body rich">${entryHtml(e)}</div>
       ${e.images.length ? `<div class="photo-grid" id="r-photos">${photoGrid(e.images)}</div>` : ''}
       <div class="entry-view-actions">
         <button class="btn" id="fav" type="button" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'} ${t(e.favorite ? 'entry.unfavorite' : 'action.favorite')}</button>

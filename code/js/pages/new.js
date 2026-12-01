@@ -11,10 +11,8 @@ pages.new = {
     const editing = !!e;
     // When editing a sample, the translated text becomes the user's text.
     const title = e ? (e.title || (e.titleKey ? t(e.titleKey) : '')) : '';
-    const body = e ? entryBody(e) : '';
+    const body = e ? entryHtml(e) : '';
     const date = e ? e.date : isoDate(today());
-    const tool = (label, content, cls = '') => `<button class="tool ${cls}" type="button" aria-label="${t(label)}">${content}</button>`;
-    const attach = (label, content) => `<button class="attach" type="button" aria-label="${t(label)}">${content}</button>`;
     // Gallery and camera photo: a <label> that opens a hidden <input type="file">.
     const photo = (label, content, inputId, capture) => `<label class="attach" for="${inputId}" role="button" aria-label="${t(label)}" title="${t(label)}">${content}</label>
       <input id="${inputId}" class="visually-hidden" type="file" accept="image/*"${capture ? ' capture="environment"' : ' multiple'}>`;
@@ -28,14 +26,14 @@ pages.new = {
         <div class="field-ico">${I('calendar')}<input id="f-date" class="input" type="date" value="${date}" required></div></div>
       <div class="field"><label for="f-title">${t('new.titleLabel')} <span class="muted">${t('new.optional')}</span></label>
         <input id="f-title" class="input" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholder')}"></div>
-      <div class="field"><label for="f-body">${t('new.body')}</label>
-        <div class="toolbar">${tool('tool.bold', 'B')}${tool('tool.italic', '<i>I</i>')}${tool('tool.underline', '<u>U</u>')}${tool('tool.strike', '<s>S</s>')}${tool('tool.color', 'A', 'tool-a')}${tool('tool.highlight', I('marker'))}${tool('tool.formula', 'π')}${tool('action.more', I('dots'))}</div>
-        <div class="editor"><textarea id="f-body" placeholder="${t('new.placeholder')}">${esc(body)}</textarea></div>
+      <div class="field"><span class="field-label" id="f-body-label">${t('new.body')}</span>
+        ${richToolbar()}
+        <div class="editor"><div id="f-body" class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
       <div class="field"><span class="field-label" id="f-tags-label">${t('new.tags')}</span>
         <div class="tag-picker" id="f-tags" role="group" aria-labelledby="f-tags-label">${tags.map(tagChip).join('')}<button class="chip chip-add" id="tag-add" type="button">${t('tags.new')}</button></div></div>
       <div class="photo-grid" id="f-photos"></div>
-      <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}${attach('attach.checklist', I('checkbox'))}${attach('attach.list', I('list'))}${attach('attach.size', 'Aa')}${attach('attach.link', I('link'))}${attach('attach.audio', I('mic'))}</div>
+      <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}</div>
     </form></div>`;
   },
 
@@ -43,7 +41,7 @@ pages.new = {
     const form = document.getElementById('entry-form');
     const text = document.getElementById('f-body');
     const error = document.getElementById('f-error');
-    text.addEventListener('input', () => { error.hidden = true; });
+    mountRichEditor(text, document.querySelector('#entry-form .toolbar'), () => { error.hidden = true; });
 
     // The entry's photos (ids in the store). New photos are resized and saved right away.
     let images = JSON.parse(form.dataset.images || '[]');
@@ -88,7 +86,7 @@ pages.new = {
     });
 
     const save = async () => {
-      const body = text.value.trim();
+      const body = richIsEmpty(text) ? '' : sanitizeHtml(text.innerHTML);
       if (!body && !images.length) { error.hidden = false; text.focus(); return; }
       const saved = await store.saveEntry({
         ...(form.dataset.id ? { id: form.dataset.id } : {}),

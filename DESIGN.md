@@ -102,7 +102,9 @@ Use these classes before creating a new one:
 | `tf('key', {value})` | i18n text with values (`{n} photos`) |
 | `.visually-hidden` | Hides an element (e.g. an `<input type="file">` opened by a `<label>`) without removing it from screen readers |
 
-Text typed by the user always goes through `esc()` before going into HTML.
+| `.rich` | Formatted entry text (paragraphs, lists, checklist); `richToolbar()` + `mountRichEditor()` build the editor |
+
+Text typed by the user always goes through `esc()` before going into HTML; an entry's formatted text goes through `sanitizeHtml()` (via `entryHtml()`).
 
 ## Logo
 The logo (quill + book) has two versions in `code/assets/icon/`: `diary-icon-pink-v3-2.png` (light theme) and `diary-icon-pink-v3-2-dark.png` (dark theme, light pink `#f9b4d3`). Use both `<img>` with the `logo-light` / `logo-dark` classes; the CSS shows the right one for the theme. Don't use the image as a CSS `mask`: the Android WebView blocks masks loaded from a local file.

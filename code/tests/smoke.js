@@ -55,7 +55,10 @@ const THEMES = ['dark', 'light'];
     await page.click('#save');
     expect(await page.isVisible('#f-error'), 'saving without text should show an error');
     await page.fill('#f-title', 'Test <b>no HTML</b>');
-    await page.fill('#f-body', 'First line\nSecond line');
+    await page.click('#f-body');
+    await page.keyboard.type('First line');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Second line');
     await page.fill('#f-date', '2026-12-02');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
@@ -65,7 +68,7 @@ const THEMES = ['dark', 'light'];
     // view
     await page.click('.entry >> nth=0');
     await page.waitForSelector('.entry-view');
-    expect((await texts('.entry-view-body'))[0] === 'First line\nSecond line', 'entry text should appear in full');
+    expect((await page.innerText('.entry-view-body')) === 'First line\nSecond line', 'entry text should appear in full, line by line');
     // edit
     await page.click('a[href^="#new/"] >> nth=0');
     await page.waitForSelector('#entry-form[data-id]');
@@ -177,6 +180,48 @@ const THEMES = ['dark', 'light'];
     await page.click('[data-answer="yes"]');
     await page.waitForFunction(() => location.hash === '#notes');
     expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'deleting the entry should delete the photo');
+    await context.close();
+  }
+
+  // Editor: bold, checklist (tap the box), and the HTML sanitizer.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`editor: JS error: ${e.message}`));
+    page.on('dialog', d => { failures.push('editor: unexpected dialog ' + d.message()); d.dismiss(); });
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('editor: ' + msg); };
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-body');
+    await page.click('#f-body');
+    await page.keyboard.type('plain ');
+    await page.click('[data-cmd="bold"]');
+    expect((await page.getAttribute('[data-cmd="bold"]', 'aria-pressed')) === 'true', 'bold button should show it is on');
+    await page.keyboard.type('strong');
+    await page.click('[data-cmd="bold"]');
+    await page.keyboard.press('Enter');
+    await page.click('[data-cmd="checklist"]');
+    await page.keyboard.type('buy flowers');
+    const box = await page.$eval('#f-body ul[data-type="checklist"] > li', li => { const r = li.getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; });
+    await page.mouse.click(box.x, box.y);
+    expect((await page.getAttribute('#f-body li', 'data-checked')) === 'true', 'tapping the box should check the item');
+    await page.fill('#f-title', 'Formatted');
+    await page.click('#save');
+    await page.waitForFunction(() => location.hash === '#home');
+    const saved = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Formatted').body);
+    expect(/<b>strong<\/b>/.test(saved), `bold should be saved as <b>: ${saved}`);
+    expect(/<ul data-type="checklist"><li data-checked="true">buy flowers<\/li><\/ul>/.test(saved), `checked checklist item should be saved: ${saved}`);
+    // anything outside the allowlist is dropped, on save and on display
+    const id = await page.evaluate(async () => (await store.saveEntry({ date: '2026-12-08', title: 'Unsafe', body: '<img src=x onerror="window.pwned=1"><b onclick="window.pwned=2">ok</b><script>window.pwned=3</script><a href="javascript:alert(1)">link</a>' })).id);
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.waitForSelector('.entry-view-body b');
+    await page.goto(`${INDEX}#diary/${id}`);
+    await page.waitForSelector('.book-copy b');
+    const r = await page.evaluate(() => ({ pwned: window.pwned, html: document.querySelector('.book-copy').innerHTML }));
+    expect(r.pwned === undefined && r.html === '<b>ok</b>link', `unsafe HTML should be removed: ${JSON.stringify(r)}`);
+    // the old toolbar buttons that did nothing are gone
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('.toolbar');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 6 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, list and checklist; attach row only image and camera');
     await context.close();
   }
 
@@ -347,5 +392,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + tags + book + calendar + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

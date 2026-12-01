@@ -154,7 +154,6 @@ async function hydratePhotos(root) {
 /* ---- Entries ---- */
 /** Displayed title: the one typed by the user or, for samples, the translated text. */
 const entryTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('entry.untitled');
-const entryBody = e => e.body || (e.bodyKey ? t(e.bodyKey) : '');
 
 /** Card for a store entry (Home list, Notes, Favorites…). */
 function entryCard(e) {

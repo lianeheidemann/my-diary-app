@@ -2,7 +2,7 @@
 
 Project: **My Diary**, a diary interface prototype, packaged as an Android app in `code/android/`.
 
-Interface structure (`code/`): `index.html` (skeleton and script order) · `styles/tokens.css` (values) · `styles/app.css` (styles) · `js/i18n.js` (text) · `js/icons.js` · `js/dates.js` · `js/components.js` (`pages` registry and components) · `js/pages/<screen>.js` (one screen per file) · `js/app.js` (router, header, language, theme; loaded last). Plain scripts, no ES modules (they don't work via `file://` or in the WebView). All code lives in `code/`; documentation, `VERSION` and `CHANGELOG.md` live at the root.
+Interface structure (`code/`): `index.html` (skeleton and script order) · `styles/tokens.css` (values) · `styles/app.css` (styles) · `js/i18n.js` (text) · `js/icons.js` · `js/dates.js` · `js/store.js` (data) · `js/editor.js` (rich text + sanitizer) · `js/components.js` (`pages` registry and components) · `js/pages/<screen>.js` (one screen per file) · `js/app.js` (router, header, language, theme; loaded last). Plain scripts, no ES modules (they don't work via `file://` or in the WebView). All code lives in `code/`; documentation, `VERSION` and `CHANGELOG.md` live at the root.
 
 ## Branches
 - Work on the `develop` branch; `main` receives `develop` when a step or version is ready.

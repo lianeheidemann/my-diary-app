@@ -8,7 +8,7 @@
    The localStorage key names keep their original (Portuguese) spelling so existing data is found.
 
    Data format: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
-   Entry: { id, date:'YYYY-MM-DD', title, titleKey?, body, bodyKey?, tags:[tagId], images:[imageId],
+   Entry: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
    Photo: data URL (image/jpeg), stored separately, by id.
@@ -19,7 +19,7 @@ const store = (() => {
   const LS_KEY = 'diario.dados';
   const LS_IMG = 'diario.img.';
   const DB_NAME = 'my-diary';
-  const SCHEMA_VERSION = 2;           // 2: entries gained "images"
+  const SCHEMA_VERSION = 3;           // 2: entries gained "images"; 3: body is HTML (was plain text)
   const BACKUP_FORMAT = 1;
 
   const SEED_TAGS = ['ideas', 'events', 'personal', 'projects', 'inspiration']
@@ -35,6 +35,10 @@ const store = (() => {
   const now = () => new Date().toISOString();
   const newId = prefix => prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
+  /** Plain text → editor HTML: one <div> per line, an empty line as <div><br></div> (what the editor itself produces). */
+  const textToHtml = text => String(text || '').split('\n')
+    .map(line => '<div>' + (line ? line.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : '<br>') + '</div>')
+    .join('');
 
   function normalizeEntry(e) {
     return {
@@ -50,6 +54,7 @@ const store = (() => {
   const MIGRATIONS = {
     0: d => ({ ...seed(), ...d }),
     1: d => ({ ...d, entries: (d.entries || []).map(normalizeEntry) }),
+    2: d => ({ ...d, entries: d.entries.map(e => ({ ...e, body: e.body ? textToHtml(e.body) : '' })) }),
   };
   function migrate(data) {
     data = { entries: [], tags: [], settings: {}, ...data };
@@ -157,6 +162,7 @@ const store = (() => {
 
   return {
     SCHEMA_VERSION,
+    textToHtml,
     /** 'indexedDB' or 'localStorage' (after first use). */
     async storageKind() { await load(); return backend.kind; },
 

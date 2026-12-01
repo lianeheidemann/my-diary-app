@@ -33,6 +33,7 @@ code/
 │   ├── i18n.js           All text, in English (default) and Portuguese
 │   ├── icons.js          SVG icons — I('name')
 │   ├── dates.js          Today's date and date formats in the current language
+│   ├── editor.js         Rich text: HTML sanitizer (allowlist) and the entry editor
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): entries, tags, photos, backup
 │   ├── components.js     Screen registry (pages) and shared pieces: entry card and list, notice, dialog, esc()
 │   ├── pages/            One screen per file: home, new (create/edit), entry (view), notes, favorites, settings…
@@ -48,7 +49,7 @@ code/
 
 ## How the pieces fit together
 
-1. `index.html` loads the scripts **in this order**: `i18n` → `icons` → `dates` → `store` → `components` → `pages/*` → `app`.
+1. `index.html` loads the scripts **in this order**: `i18n` → `icons` → `dates` → `store` → `editor` → `components` → `pages/*` → `app`.
    They are plain scripts (no `import`), because modules don't work when opening the file directly or inside the Android app.
 2. Each file in `js/pages/` registers a screen:
    ```js
@@ -69,6 +70,7 @@ code/
 
 - **Text:** never write phrases directly in the code. Create the key in `js/i18n.js` in both languages and use `t('key')`.
 - **Visuals:** no loose `px` values or `#...` colors. Use `var(--token)` from `styles/tokens.css`. `check.js` flags them.
+- **Entry text:** it is HTML. Show it with `entryHtml(e)` (already sanitized) and search it with `entryText(e)`; never put an entry's `body` into the page without `sanitizeHtml()`.
 - **Dates:** use `today()` and the formats in `js/dates.js` (`dateMed`, `dateLong`…). Don't build dates by hand.
 - **Data:** use the `store` API (`await store.listEntries()`, `saveEntry`, `listTags`, `saveImage`, `exportAll`…). Don't access IndexedDB/localStorage directly. Changed the format? Bump `SCHEMA_VERSION` and add a migration to `MIGRATIONS`.
 - **New screen:** create `js/pages/<screen>.js`, add the `<script>` to `index.html` before `app.js`, put the styles in `app.css` and the route in `tests/smoke.js`.

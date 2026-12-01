@@ -1,0 +1,124 @@
+/* Rich text: the sanitizer used everywhere an entry's HTML is saved or shown, and the editor of #new.
+
+   Entry bodies are HTML limited to this allowlist (anything else is dropped, keeping its text):
+     div, p, br, b, i, u, s, ul, ol, li
+     ul[data-type="checklist"] + li[data-checked="true"]  — the checklist
+   No other attribute survives, so scripts, event handlers, links and images can never get in,
+   whether the HTML comes from the editor, a paste or an imported backup. */
+
+const RICH_TAGS = { DIV: 'div', P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li' };
+const RICH_DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'HEAD', 'TITLE', 'NOSCRIPT']);
+
+/** Returns a safe copy of `html` that only uses the allowlist above. */
+function sanitizeHtml(html) {
+  const tpl = document.createElement('template');   // inert: nothing in it runs or loads
+  tpl.innerHTML = String(html || '');
+  const out = document.createElement('div');
+  const walk = (src, dst) => {
+    for (const n of src.childNodes) {
+      if (n.nodeType === Node.TEXT_NODE) { dst.appendChild(document.createTextNode(n.nodeValue)); continue; }
+      if (n.nodeType !== Node.ELEMENT_NODE || RICH_DROP.has(n.tagName)) continue;
+      const name = RICH_TAGS[n.tagName];
+      if (!name) { walk(n, dst); continue; }          // unknown element: keep only its content
+      const el = document.createElement(name);
+      if (name === 'ul' && n.getAttribute('data-type') === 'checklist') el.setAttribute('data-type', 'checklist');
+      if (name === 'li' && n.getAttribute('data-checked') === 'true') el.setAttribute('data-checked', 'true');
+      walk(n, el);
+      dst.appendChild(el);
+    }
+  };
+  walk(tpl.content, out);
+  return out.innerHTML;
+}
+
+/** Plain text of an entry HTML (one line per block), for search and short previews. */
+function htmlToText(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n');
+  return tpl.content.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Sanitized HTML of an entry (samples are translated plain text). */
+const entryHtml = e => (e.body ? sanitizeHtml(e.body) : (e.bodyKey ? store.textToHtml(t(e.bodyKey)) : ''));
+/** Plain text of an entry. */
+const entryText = e => htmlToText(entryHtml(e));
+/** True when the editor has no text and no list item (photos are checked apart). */
+const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li');
+
+/** Toolbar HTML for the editor: B/I/U/S, bulleted list and checklist. */
+function richToolbar() {
+  const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
+  return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}">
+    ${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}
+    <span class="toolbar-sep" aria-hidden="true"></span>
+    ${tool('list', 'attach.list', I('list'))}${tool('checklist', 'attach.checklist', I('checkbox'))}</div>`;
+}
+
+/* The editor on screen; one selectionchange listener serves it (screens are rebuilt on every render). */
+let richActive = null;
+document.addEventListener('selectionchange', () => {
+  if (richActive && richActive.el.isConnected && richActive.el.contains(getSelection().anchorNode)) richActive.sync();
+});
+
+/** Wires up the toolbar and a contenteditable element. `onInput` runs on every change. */
+function mountRichEditor(el, toolbar, onInput = () => {}) {
+  const exec = (cmd, value) => document.execCommand(cmd, false, value);
+  const listAtCaret = () => {
+    const sel = getSelection();
+    const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+    const ul = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('ul');
+    return ul && el.contains(ul) ? ul : null;
+  };
+  const changed = () => {
+    if (!el.textContent.trim() && !el.querySelector('li')) el.innerHTML = '';   // lets the placeholder show again
+    syncState();
+    onInput();
+  };
+  const syncState = () => {
+    const ul = listAtCaret();
+    toolbar.querySelectorAll('[data-cmd]').forEach(b => {
+      const c = b.dataset.cmd;
+      const on = c === 'list' ? !!ul && ul.dataset.type !== 'checklist'
+        : c === 'checklist' ? !!ul && ul.dataset.type === 'checklist'
+        : document.queryCommandState(c);
+      b.setAttribute('aria-pressed', on);
+    });
+  };
+
+  exec('styleWithCSS', false);              // <b>/<i>… instead of <span style>
+  exec('defaultParagraphSeparator', 'div');
+  // mousedown would move the focus out of the editor and lose the selection
+  toolbar.addEventListener('mousedown', ev => { if (ev.target.closest('[data-cmd]')) ev.preventDefault(); });
+  toolbar.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-cmd]');
+    if (!b) return;
+    if (document.activeElement !== el) el.focus();
+    const cmd = b.dataset.cmd;
+    const ul = listAtCaret();
+    if (cmd === 'list' || cmd === 'checklist') {
+      const want = cmd === 'checklist' ? 'checklist' : '';
+      if (ul && (ul.dataset.type || '') === want) exec('insertUnorderedList');        // same kind: remove the list
+      else if (ul) { if (want) ul.dataset.type = want; else delete ul.dataset.type; } // switch kind
+      else {
+        exec('insertUnorderedList');
+        const created = listAtCaret();
+        if (created && want) created.dataset.type = want;
+      }
+    } else exec(cmd);
+    changed();
+  });
+  // Checklist: tapping the box (left of the item) checks or unchecks it.
+  el.addEventListener('click', ev => {
+    const li = ev.target.closest && ev.target.closest('ul[data-type="checklist"] > li');
+    if (!li || ev.clientX - li.getBoundingClientRect().left > parseFloat(getComputedStyle(li).paddingLeft)) return;
+    if (li.dataset.checked === 'true') delete li.dataset.checked; else li.dataset.checked = 'true';
+    onInput();
+  });
+  // Paste as plain text: no foreign styles or markup.
+  el.addEventListener('paste', ev => {
+    ev.preventDefault();
+    exec('insertText', (ev.clipboardData || window.clipboardData).getData('text/plain'));
+  });
+  el.addEventListener('input', changed);
+  richActive = { el, sync: syncState };
+}

@@ -81,6 +81,11 @@ const tests = {
     assert.deepEqual(e.images, []);
     assert.equal(JSON.parse(mem['diario.dados']).schemaVersion, store.SCHEMA_VERSION);
   },
+  async 'plain-text bodies (version 2) become HTML, escaped'() {
+    const old = { schemaVersion: 2, entries: [{ id: 'p', date: '2026-01-03', title: '', body: 'a < b\n\nc', tags: [], images: [], favorite: false, createdAt: 'a', updatedAt: 'a' }], tags: [], settings: {} };
+    const { store } = freshStore({ 'diario.dados': JSON.stringify(old) });
+    assert.equal((await store.getEntry('p')).body, '<div>a &lt; b</div><div><br></div><div>c</div>');
+  },
   async 'photos: save, read and delete together with the entry'() {
     const { store, mem } = freshStore();
     const img = await store.saveImage('data:image/jpeg;base64,AAAA');
