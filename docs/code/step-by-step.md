@@ -47,3 +47,6 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js`
 
 ## Ajuste de paleta
 - [x] 29. **Paleta rosa-framboesa.** Harmonizar os tokens claro/escuro com o ícone e alinhar cores de fundo do manifesto e das barras Android. Arquivos: `styles/tokens.css`, `index.html`, `manifest.webmanifest`, `android/app/src/main/res/values/colors.xml`, `android/app/src/main/java/com/meudiario/app/MainActivity.java`, `../../DESIGN.md`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+
+## Ajuste do ícone Android
+- [x] 30. **Ícone sem cortes.** Reservar a zona segura do primeiro plano do ícone adaptável para evitar que o launcher corte a pena ou o livro. Arquivos: `index.html`, `android/app/src/main/res/drawable/ic_launcher_foreground_safe.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
