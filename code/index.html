@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff7fa"><meta name="app-version" content="1.2.1"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>My Diary</title>
+<meta name="theme-color" content="#171119"><meta name="app-version" content="1.3.0"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>My Diary</title>
 <link rel="stylesheet" href="styles/tokens.css">
 <style>
 /* Usa somente variáveis de styles/tokens.css. Guia: DESIGN.md */
@@ -271,7 +271,8 @@ document.querySelectorAll('[data-version]').forEach(e=>e.textContent=t('app.name
 window.scrollTo(0,0)}
 function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();try{window.AndroidApp&&AndroidApp.setTheme(t)}catch(e){}}
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('tema',t)}catch(e){}}
-try{const t=localStorage.getItem('tema');applyTheme(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){applyTheme('light')}
+/* Tema: escuro por padrão; a escolha do botão fica salva em localStorage ('tema') */
+try{applyTheme(localStorage.getItem('tema')||'dark')}catch(e){applyTheme('dark')}
 window.addEventListener('hashchange',render);render();
 </script>
 </body></html>

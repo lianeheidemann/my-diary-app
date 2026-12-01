@@ -22,7 +22,7 @@ Todos os valores visuais vivem em **`code/styles/tokens.css`**. Telas e componen
 | `--danger` | Ações destrutivas e erros |
 | `--paper*`, `--leaf*` | Exclusivos do livro (iguais nos dois temas) |
 
-O tema escuro redefine as mesmas variáveis em `[data-theme=dark]`. Componentes nunca testam o tema — só usam as variáveis.
+O tema **escuro é o padrão** (`<html data-theme="dark">`); o claro é opcional pelo botão de tema. O tema escuro redefine as mesmas variáveis em `[data-theme=dark]`. Componentes nunca testam o tema — só usam as variáveis.
 
 ### Paleta da marca
 

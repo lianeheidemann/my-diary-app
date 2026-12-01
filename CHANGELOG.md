@@ -4,6 +4,14 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.3.0] - 2026-12-01
+
+### Alterado
+- Modo escuro passa a ser o padrão na primeira abertura (navegador e Android, incluindo a tela de abertura e as barras do sistema); a escolha feita no botão de tema continua salva.
+
+### Adicionado
+- Imagens das interfaces no README (`docs/images/`).
+
 ## [1.2.1] - 2026-12-01
 
 ### Corrigido

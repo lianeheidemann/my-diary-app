@@ -1,6 +1,17 @@
 # My Diary (Meu Diário)
 
-Interface em inglês por padrão, com botão EN/PT na tela inicial para usar em português.
+Interface em inglês e modo escuro por padrão, com botões na tela inicial para trocar para português (EN/PT) e para o tema claro.
+
+![Telas no celular, modo escuro: início, novo registro, livro e visualização](docs/images/screens-dark.png)
+
+<details>
+<summary>Modo claro e versão para computador</summary>
+
+![Telas no celular, modo claro](docs/images/screens-light.png)
+
+![Tela inicial no computador, modo escuro](docs/images/desktop-dark.png)
+
+</details>
 
 Protótipo responsivo de interface para um aplicativo de diário, inspirado nas referências visuais em modo claro e escuro.
 

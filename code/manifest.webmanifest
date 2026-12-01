@@ -3,8 +3,8 @@
   "short_name": "My Diary",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff7fa",
-  "theme_color": "#fff7fa",
+  "background_color": "#171119",
+  "theme_color": "#171119",
   "icons": [
     {
       "src": "assets/icon/diary-icon-rosa-v3-1.png",

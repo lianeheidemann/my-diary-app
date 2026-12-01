@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
             }
             return insets;
         });
-        applySystemBars(false);
+        applySystemBars(true); // tema escuro é o padrão; o index.html corrige se o usuário escolheu o claro
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
