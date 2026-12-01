@@ -74,7 +74,6 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .welcome{display:flex;justify-content:space-between;align-items:center;gap:var(--space-6);padding:var(--space-8);margin-bottom:var(--space-6);background:linear-gradient(110deg,var(--surface),var(--accent-soft))}
 .welcome h2{font-size:var(--text-lg);margin:0 0 var(--space-1);letter-spacing:var(--tracking-snug)}
 .welcome p{margin:0;color:var(--muted)}
-.welcome-mark{font-size:var(--text-2xl);color:var(--accent);opacity:.65}
 .quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-bottom:var(--space-10)}
 .quick{min-height:var(--card-min-h);padding:var(--space-5);border-radius:var(--radius-lg);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;background:var(--surface);border:var(--border);text-align:left;transition:transform var(--duration-fast),border var(--duration-fast)}
 .quick:hover{transform:translateY(calc(var(--space-1) / -2));border-color:var(--accent-2)}

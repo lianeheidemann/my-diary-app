@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- Home screen: the decorative ✦ symbol on the welcome card was removed.
+
 ## [1.7.0] - 2026-12-01
 
 ### Added
