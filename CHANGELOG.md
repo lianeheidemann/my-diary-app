@@ -4,7 +4,16 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+### Adicionado
+- Teste de telas (`code/tests/smoke.js`, Playwright): abre as 8 rotas em 390px e 1280px, em inglês/português e tema escuro/claro; falha com erro de JS, arquivo não carregado ou rolagem horizontal. Roda no CI (`npm test` em `code/`).
+
+## [1.3.2] - 2026-12-01
+
+### Adicionado
+- Release automático: a cada envio para a `main`, o CI publica o release `vX.Y.Z` (do arquivo `VERSION`) com o APK `MyDiary-vX.Y.Z.apk` e o texto desta seção do CHANGELOG, se ele ainda não existir.
+
 ### Alterado
+- Código da interface separado em arquivos: `styles/app.css`, `js/icons.js`, `js/dates.js`, `js/components.js`, `js/app.js` e uma tela por arquivo em `js/pages/` (sem mudança visual). `check.js` passa a verificar esses arquivos.
 - APK e artefato do GitHub passam a se chamar `MyDiary.apk` / `MyDiary-apk` (projeto Gradle `MyDiary`); releases com título "My Diary".
 - Actions do CI atualizadas (checkout v7, setup-java v6, setup-gradle v6, upload-artifact v7), removendo os avisos de Node.js 20 obsoleto.
 

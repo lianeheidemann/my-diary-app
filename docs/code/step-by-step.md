@@ -5,15 +5,26 @@ Caminhos de arquivos abaixo são relativos à pasta `code/` (exceto CHANGELOG.md
 Peça **uma etapa por vez**: "Implemente a etapa N do docs/code/step-by-step.md".
 Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js` (en + pt) · tocar só os arquivos listados · `node code/scripts/check.js` e teste de telas passando · entrada em `CHANGELOG.md` (seção Não lançado) · commit único · marcar [x] aqui.
 
+## Já concluído (antes do roteiro)
+- [x] Correções iniciais da interface e alinhamento às imagens de referência (1.0.0).
+- [x] App Android (WebView) e CI que compila o APK e roda o lint (1.0.0).
+- [x] Padrão visual `styles/tokens.css`, `DESIGN.md`, `AGENTS.md`/`CLAUDE.md` e versionamento com `VERSION` + `CHANGELOG.md` (1.1.0).
+- [x] Conteúdo do app sem sobrepor as barras do Android 15 (1.1.0).
+- [x] Código movido para `code/`; branches `develop` e `main` (1.1.1).
+- [x] Interface em inglês por padrão, com botão EN/PT e textos em `js/i18n.js` (1.2.0).
+- [x] Logo claro no modo escuro (1.2.1).
+- [x] Modo escuro como padrão e imagens das telas no README (1.3.0).
+- [x] APK e artefato chamados `MyDiary`; actions do CI atualizadas (não lançado).
+
 ## Fase 0 — Fundação (sem mudança visual)
-- [ ] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.
-- [ ] 2. **Teste de telas.** `tests/smoke.js` (Playwright): abre cada rota em 390px e 1280px, falha com erro de JS ou rolagem horizontal. Rodar no CI. Arquivos: tests/, workflow, package.json.
+- [x] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.
+- [x] 2. **Teste de telas.** `tests/smoke.js` (Playwright): abre cada rota em 390px e 1280px, falha com erro de JS ou rolagem horizontal. Rodar no CI. Arquivos: tests/, workflow, package.json.
 - [ ] 3. **Camada de dados.** `js/store.js` com API assíncrona: registros, tags e configurações em localStorage, com `schemaVersion`. Na primeira abertura, grava os registros de exemplo atuais. Nenhuma tela usa ainda. Arquivos: js/store.js, index.html.
-- [ ] 4. **Datas.** `js/dates.js` (hoje, formatos pt-BR, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*.
+- [ ] 4. **Datas.** `js/dates.js` (hoje, formatos en/pt, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*. _Parcial: `js/dates.js` já formata em en/pt; falta usar a data real (`TODAY` ainda é fixo)._
 
 ## Fase 1 — Registros de verdade
 - [ ] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
-- [ ] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro).
+- [ ] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro). _Parcial: o cartão de registro já está em `js/components.js`; falta ler do store._
 - [ ] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
 - [ ] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
 - [ ] 9. **Tags.** Criar, renomear e excluir tags; escolher tags no editor; a tela Tags mostra contagens e abre a lista filtrada. Arquivos: tags.js, novo.js.

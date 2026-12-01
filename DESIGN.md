@@ -1,6 +1,6 @@
 # Padrão visual — Meu Diário
 
-Todos os valores visuais vivem em **`code/styles/tokens.css`**. Telas e componentes novos usam **somente** essas variáveis: nada de `px` ou cores (`#...`) soltos no `code/index.html`. O comando `node code/scripts/check.js` (também roda no CI) acusa qualquer valor fora do padrão.
+Todos os valores visuais vivem em **`code/styles/tokens.css`**. Telas e componentes novos usam **somente** essas variáveis: nada de `px` ou cores (`#...`) soltos em `code/index.html`, `code/styles/app.css` ou `code/js/`. O comando `node code/scripts/check.js` (também roda no CI) acusa qualquer valor fora do padrão.
 
 > Precisa de um valor que não existe? Adicione um token em `code/styles/tokens.css` (com comentário de uso) e documente aqui — não escreva o número direto no componente.
 
@@ -98,7 +98,7 @@ Use estas classes antes de criar uma nova:
 O logo (pena + livro) tem duas versões em `code/assets/icon/`: `diary-icon-rosa-v3-2.png` (tema claro) e `diary-icon-rosa-v3-2-dark.png` (tema escuro, rosa claro `#f9b4d3`). Use as duas `<img>` com as classes `logo-light` / `logo-dark`; o CSS mostra a certa conforme o tema. Não use a imagem como `mask` em CSS: o WebView do Android bloqueia máscaras carregadas de arquivo local.
 
 ## Ícones
-SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` do `code/index.html` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
+SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` de `code/js/icons.js` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
 
 ## Textos e idiomas
 - Inglês é o idioma padrão; português (pt-BR) é escolhido pelo botão EN/PT na tela inicial (salvo em `localStorage`).
@@ -107,7 +107,7 @@ SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem
 - Datas com os helpers de formatação (`Intl`), nunca montadas à mão.
 
 ## Checklist para uma tela nova
-1. Adicione a página no objeto `pages` do `code/index.html` (e na navegação, se precisar).
+1. Crie `code/js/pages/<tela>.js` com `pages.<tela>={title,sub,body}`, carregue-o no `code/index.html` antes de `js/app.js` (e adicione na navegação, se precisar). Estilos da tela vão em `code/styles/app.css`.
 2. Monte com os componentes base acima; estilos novos só com tokens; textos novos em `code/js/i18n.js` (en + pt).
 3. `node code/scripts/check.js` sem erros.
 4. Confira em 390px e 1280px, claro e escuro, sem rolagem horizontal.

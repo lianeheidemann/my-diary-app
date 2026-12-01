@@ -1,11 +1,21 @@
 name: Android APK
 
+# Compila e verifica o APK em todo push/PR.
+# Na main, publica um release "vX.Y.Z" (VERSION) com o APK, se ainda não existir.
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      substituir_apk:
+        description: "Se o release desta versão já existir, substituir o APK anexado"
+        type: boolean
+        default: false
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -19,6 +29,19 @@ jobs:
       - name: Verificar padrão visual e versão
         run: node code/scripts/check.js
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: code/package-lock.json
+
+      - name: Teste de telas (Playwright)
+        working-directory: code
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm test
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -30,19 +53,38 @@ jobs:
         working-directory: code/android
         run: ./gradlew assembleRelease lint --no-daemon
 
-      - name: Renomear APK
-        run: cp code/android/app/build/outputs/apk/release/app-release.apk MyDiary.apk
+      - name: Nome do APK com a versão
+        id: ver
+        run: |
+          V=$(cat VERSION)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          cp code/android/app/build/outputs/apk/release/app-release.apk "MyDiary-v$V.apk"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: MyDiary-apk
-          path: MyDiary.apk
+          name: MyDiary-v${{ steps.ver.outputs.version }}-apk
+          path: MyDiary-v${{ steps.ver.outputs.version }}.apk
 
-      - name: Anexar ao release (tags v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publicar release (main)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+          SUBSTITUIR: ${{ inputs.substituir_apk }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --title "My Diary $GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" MyDiary.apk --clobber
+          TAG="v$V"
+          APK="MyDiary-v$V.apk"
+          # Texto do release = seção "## [X.Y.Z]" do CHANGELOG.md
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "My Diary $TAG" > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$SUBSTITUIR" = "true" ]; then
+              gh release upload "$TAG" "$APK" --clobber
+              echo "Release $TAG já existia: APK substituído."
+            else
+              echo "::notice::Release $TAG já existe. Para publicar outro, aumente VERSION e adicione a seção no CHANGELOG."
+            fi
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "My Diary $TAG" --notes-file notes.md --latest
+            echo "::notice::Release $TAG publicado com $APK."
+          fi

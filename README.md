@@ -1,4 +1,13 @@
-# My Diary (Meu Diário)
+<h1 align="center">My Diary (Meu Diário)</h1>
+
+<p align="center">
+  <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Adevelop"><img alt="Build Android — develop" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20develop"></a>
+  <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Amain"><img alt="Build Android — main" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20main"></a>
+  <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Versão atual do app" src="https://img.shields.io/badge/vers%C3%A3o-1.3.2-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
+  <img alt="Android com WebView" src="https://img.shields.io/badge/Android-WebView-3DDC84?style=for-the-badge&logo=android&logoColor=white">
+  <img alt="Idiomas inglês e português" src="https://img.shields.io/badge/EN-English%20%7C%20PT--BR-7C3AED?style=for-the-badge">
+  <img alt="Protótipo de interface" src="https://img.shields.io/badge/status-prot%C3%B3tipo-64748B?style=for-the-badge">
+</p>
 
 Interface em inglês e modo escuro por padrão, com botões na tela inicial para trocar para português (EN/PT) e para o tema claro.
 
@@ -29,7 +38,7 @@ A pasta `code/android/` contém um app nativo mínimo (WebView) que empacota o `
 
 - Baixe o APK pronto na aba **Releases** do repositório.
 - Para gerar localmente (JDK 17+ e Android SDK 35): `cd code/android && ./gradlew assembleRelease`. O APK sai em `code/android/app/build/outputs/apk/release/app-release.apk`.
-- O workflow `.github/workflows/android.yml` roda `code/scripts/check.js`, compila o APK e roda o lint a cada push; ao enviar uma tag `v*` ele anexa o APK ao release correspondente.
+- O workflow `.github/workflows/android.yml` roda `code/scripts/check.js`, compila o APK e roda o lint a cada push; na `main`, publica o release da versão com o APK.
 - Assinatura: por padrão usa a keystore de debug fixa em `code/android/app/debug.keystore` (senha pública `android`), para que versões novas instalem por cima das antigas. Para publicar na Play Store, defina `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD` com uma chave própria.
 
 ## Branches
@@ -40,9 +49,11 @@ A pasta `code/android/` contém um app nativo mínimo (WebView) que empacota o `
 ## Como lançar uma versão
 
 1. Atualize o número em `VERSION` e em `<meta name="app-version">` do `code/index.html` (X.Y.Z: correção → Z, tela nova → Y, mudança grande → X).
-2. Adicione a seção `## [X.Y.Z]` no `CHANGELOG.md`.
-3. Rode `node code/scripts/check.js`, faça o commit e envie.
-4. Crie a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. O workflow publica o release com o APK.
+2. Mova o conteúdo de `## [Não lançado]` do `CHANGELOG.md` para `## [X.Y.Z] - data`.
+3. Rode `node code/scripts/check.js`, faça o commit e envie para o `develop`.
+4. Leve o `develop` para a `main`. O workflow cria sozinho o release `vX.Y.Z` com o APK `MyDiary-vX.Y.Z.apk` e o texto do CHANGELOG (aba **Releases**).
+
+Se o release da versão já existir, nada é sobrescrito. Para trocar o APK de um release existente, use **Actions → Android APK → Run workflow** na `main` e marque "substituir APK".
 
 ## Telas
 

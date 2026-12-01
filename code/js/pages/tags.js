@@ -1,0 +1,2 @@
+/* Tela #tags */
+pages.tags={title:'tags.title',sub:'tags.sub',body:()=>`<div class="panel card-pad"><div class="section-head"><h2>${t('tags.yours')}</h2><button class="primary" type="button">${t('tags.new')}</button></div><div class="tag-row">${[['ideas',8],['events',5],['personal',12],['projects',4],['inspiration',6]].map(([k,n])=>`<span class="tag-chip">${t('tag.'+k)}&nbsp; · ${n}</span>`).join('')}</div></div>`};

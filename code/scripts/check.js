@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Verifica o padrão do projeto:
-//  1. Nenhum valor visual solto (px, #cor) no CSS/estilos do index.html:
+//  1. Nenhum valor visual solto (px, #cor) em index.html, styles/app.css e js/:
 //     tudo deve vir de styles/tokens.css (veja DESIGN.md).
-//  2. A versão em <meta name="app-version"> é igual ao arquivo VERSION.
+//  2. Inglês e português com as mesmas chaves em js/i18n.js.
+//  3. A versão em <meta name="app-version"> é igual ao arquivo VERSION.
 // Uso: node code/scripts/check.js
 const fs = require('fs');
 const path = require('path');
@@ -11,26 +12,39 @@ const root = path.join(__dirname, '..', '..');     // raiz do repositório
 const html = fs.readFileSync(path.join(codeDir, 'index.html'), 'utf8');
 const errors = [];
 
-function lineOf(index) { return html.slice(0, index).split('\n').length; }
-
-// CSS do <style> (sem as linhas de @media, que não aceitam variáveis)
-// e atributos style="" do HTML/JS.
-const chunks = [];
-for (const m of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) chunks.push({ text: m[1], at: m.index + 7 });
-for (const m of html.matchAll(/style="([^"]*)"/g)) chunks.push({ text: m[1], at: m.index + 7 });
-
-for (const { text, at } of chunks) {
-  const clean = text.replace(/\/\*[\s\S]*?\*\//g, c => ' '.repeat(c.length))
-                    .replace(/@media\s*\([^)]*\)/g, c => ' '.repeat(c.length));
-  for (const m of clean.matchAll(/(?<![\w-])\d*\.?\d+px\b|#[0-9a-fA-F]{3,8}\b/g)) {
-    const snippet = clean.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' ');
-    errors.push(`index.html:${lineOf(at + m.index)}  valor solto "${m[0]}" → use um token  (…${snippet}…)`);
-  }
+// Arquivos verificados: index.html, styles/app.css e todos os js/**/*.js (menos i18n.js).
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 }
+const files = [
+  { file: 'index.html', css: false },
+  { file: 'styles/app.css', css: true },
+  ...walk(path.join(codeDir, 'js')).filter(f => f.endsWith('.js') && !f.endsWith('i18n.js'))
+    .map(f => ({ file: path.relative(codeDir, f).split(path.sep).join('/'), css: false })),
+];
 
-// Cores fixas em atributos SVG fill/stroke (use currentColor + token)
-for (const m of html.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,8})"/g)) {
-  errors.push(`index.html:${lineOf(m.index)}  cor fixa em SVG "${m[1]}" → use currentColor`);
+for (const { file, css } of files) {
+  const text = fs.readFileSync(path.join(codeDir, file), 'utf8');
+  const lineOf = i => text.slice(0, i).split('\n').length;
+  // CSS inteiro (arquivo .css ou <style>) e atributos style="" escritos no HTML/JS.
+  const chunks = [];
+  if (css) chunks.push({ text, at: 0 });
+  for (const m of text.matchAll(/<style>([\s\S]*?)<\/style>/g)) chunks.push({ text: m[1], at: m.index + 7 });
+  for (const m of text.matchAll(/style="([^"]*)"/g)) chunks.push({ text: m[1], at: m.index + 7 });
+  for (const { text: chunk, at } of chunks) {
+    // ignora comentários e as condições de @media (CSS não aceita variáveis nelas)
+    const clean = chunk.replace(/\/\*[\s\S]*?\*\//g, c => ' '.repeat(c.length))
+                       .replace(/@media\s*\([^)]*\)/g, c => ' '.repeat(c.length));
+    for (const m of clean.matchAll(/(?<![\w-])\d*\.?\d+px\b|#[0-9a-fA-F]{3,8}\b/g)) {
+      const snippet = clean.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' ');
+      errors.push(`${file}:${lineOf(at + m.index)}  valor solto "${m[0]}" → use um token  (…${snippet}…)`);
+    }
+  }
+  // Cores fixas em atributos SVG fill/stroke (use currentColor + token)
+  for (const m of text.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,8})"/g)) {
+    errors.push(`${file}:${lineOf(m.index)}  cor fixa em SVG "${m[1]}" → use currentColor`);
+  }
 }
 
 // Textos: as chaves de inglês (padrão) e português precisam ser as mesmas.
