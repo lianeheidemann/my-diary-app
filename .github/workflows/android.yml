@@ -14,29 +14,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Verificar padrão visual e versão
         run: node code/scripts/check.js
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Build APK e lint
         working-directory: code/android
         run: ./gradlew assembleRelease lint --no-daemon
 
       - name: Renomear APK
-        run: cp code/android/app/build/outputs/apk/release/app-release.apk MeuDiario.apk
+        run: cp code/android/app/build/outputs/apk/release/app-release.apk MyDiary.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: MeuDiario-apk
-          path: MeuDiario.apk
+          name: MyDiary-apk
+          path: MyDiary.apk
 
       - name: Anexar ao release (tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -44,5 +44,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --title "Meu Diário $GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" MeuDiario.apk --clobber
+            || gh release create "$GITHUB_REF_NAME" --title "My Diary $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" MyDiary.apk --clobber

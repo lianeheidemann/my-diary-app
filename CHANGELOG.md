@@ -4,6 +4,10 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+### Alterado
+- APK e artefato do GitHub passam a se chamar `MyDiary.apk` / `MyDiary-apk` (projeto Gradle `MyDiary`); releases com título "My Diary".
+- Actions do CI atualizadas (checkout v7, setup-java v6, setup-gradle v6, upload-artifact v7), removendo os avisos de Node.js 20 obsoleto.
+
 ## [1.3.1] - 2026-12-01
 
 ### Corrigido
