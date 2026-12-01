@@ -15,6 +15,8 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] Light logo in dark mode (1.2.1).
 - [x] Dark mode as default and screen images in the README (1.3.0).
 - [x] APK and artifact named `MyDiary`; CI actions updated (1.3.2).
+- [x] Web version published to GitHub Pages by `.github/workflows/pages.yml` (unreleased).
+- [x] README logo that follows the light/dark theme (`assets/readme/`) (unreleased).
 
 ## Phase 0 — Foundation (no visual change)
 - [x] 1. **Split files.** Move CSS to `styles/app.css` and JS to `js/icons.js`, `js/app.js` (router/topbar) and `js/pages/<screen>.js` (one per screen). Gradle copies `js/`; check.js reads `styles/app.css`. Files: index.html, styles/, js/, build.gradle, scripts/check.js.
@@ -27,15 +29,15 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 6. **Real lists.** Home (recent) and Notes read from the store, with an empty state. Files: js/pages/home.js, notes.js, js/components.js (entry card).
 - [x] 7. **View, edit and delete.** Route `#entry/<id>`; reuse the editor for editing; delete with confirmation. Files: js/pages/entry.js, new.js, app.js.
 - [x] 8. **Favorites.** The star saves to the store; the Favorites screen filters. Files: components.js, favorites.js.
-- [ ] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js.
+- [ ] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js. _Partial: the store already has `listTags`, `saveTag` and `deleteTag` (with counts); the screen and the editor don't use them yet._
 - [ ] 10. **Book.** Page through the real entries (arrows and swipe), "n / total" indicator, open an entry's page. Files: diary.js.
-- [ ] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js.
+- [ ] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js. _Partial: the current month is real (step 4); month navigation and entry marks are missing._
 - [ ] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, notes.js.
 - [ ] 13. **Rich text editor.** Replace the textarea with a `contenteditable` editor with clean (sanitized) HTML; B/I/U/S, list and checklist buttons. Hide the buttons that do nothing (π, link, microphone). Files: js/editor.js, new.js.
 - [ ] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.
 
 ## Phase 2 — Settings and data
-- [x] 15. **Settings screen.** `#settings` (gear button) with the sections Appearance (theme), Data, Security, Reminder and About (version). For now only the theme section works. Files: settings.js, app.js.
+- [x] 15. **Settings screen.** `#settings` (gear button) with the sections Appearance (theme), Data, Security, Reminder and About (version). For now only the theme section works. Files: settings.js, app.js. _Theme, language and data (backup) work; Security and Reminder show "coming soon" until steps 21–25._
 - [x] 16. **Backup (web).** Export and import JSON in Settings → Data, with confirmation before replacing. Files: settings.js, store.js.
 - [x] 17. **Backup (Android).** `AndroidApp.saveFile` bridge (system "Save as"); import uses the picker from step 19 (no `openFile`). Files: MainActivity.java, settings.js.
 - [x] 18. **Image storage.** Move the store to IndexedDB, migrating localStorage data automatically. The API doesn't change. Files: store.js.
