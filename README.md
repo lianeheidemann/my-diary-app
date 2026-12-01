@@ -19,6 +19,11 @@ A pasta `code/android/` contém um app nativo mínimo (WebView) que empacota o `
 - O workflow `.github/workflows/android.yml` roda `code/scripts/check.js`, compila o APK e roda o lint a cada push; ao enviar uma tag `v*` ele anexa o APK ao release correspondente.
 - Assinatura: por padrão usa a keystore de debug fixa em `code/android/app/debug.keystore` (senha pública `android`), para que versões novas instalem por cima das antigas. Para publicar na Play Store, defina `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD` com uma chave própria.
 
+## Branches
+
+- `develop`: desenvolvimento do dia a dia.
+- `main`: recebe o `develop` quando uma etapa ou versão está pronta.
+
 ## Como lançar uma versão
 
 1. Atualize o número em `VERSION` e em `<meta name="app-version">` do `code/index.html` (X.Y.Z: correção → Z, tela nova → Y, mudança grande → X).

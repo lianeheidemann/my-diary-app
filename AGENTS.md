@@ -2,6 +2,10 @@
 
 Projeto: **Meu Diário**, protótipo de interface de diário (pt-BR) em `code/index.html`, empacotado como app Android em `code/android/`. Todo o código fica em `code/`; documentação, `VERSION` e `CHANGELOG.md` na raiz.
 
+## Branches
+- Trabalhe no branch `develop`; a `main` recebe o `develop` quando uma etapa ou versão está pronta.
+- `assets/` na raiz guarda material de referência (imagens de interface, variações de ícone). Arquivos usados pelo app ficam em `code/assets/`.
+
 ## Roteiro
 - Roteiro: `docs/code/step-by-step.md`. Implementar uma etapa por pedido, tocando só os arquivos listados nela, e marcar [x] ao concluir.
 
@@ -19,4 +23,4 @@ Projeto: **Meu Diário**, protótipo de interface de diário (pt-BR) em `code/in
 ## Antes de concluir
 - `node code/scripts/check.js` (tokens + versão) sem erros.
 - Para o APK: `cd code/android && ./gradlew assembleRelease lint` (lint com 0 avisos).
-- `code/index.html` e `code/styles/` são copiados para o APK pelo Gradle; arquivos novos que a página carrega precisam entrar na tarefa `copyWebAssets` de `code/android/app/build.gradle`.
+- `code/index.html`, `code/styles/`, `code/assets/` e `code/manifest.webmanifest` são copiados para o APK pelo Gradle; arquivos novos que a página carrega precisam entrar na tarefa `copyWebAssets` de `code/android/app/build.gradle`.

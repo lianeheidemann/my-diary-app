@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f6fa"><meta name="app-version" content="1.1.0"><title>Meu Diário</title>
+<meta name="theme-color" content="#f7f6fa"><meta name="app-version" content="1.1.0"><link rel="icon" type="image/webp" sizes="512x512" href="assets/icon/diary-icon.webp"><link rel="manifest" href="manifest.webmanifest"><title>Meu Diário</title>
 <link rel="stylesheet" href="styles/tokens.css">
 <style>
 /* Usa somente variáveis de styles/tokens.css. Guia: DESIGN.md */
@@ -49,7 +49,7 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .app{min-height:100vh;max-width:var(--content-max);margin:auto;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
 .sidebar{height:100vh;position:sticky;top:0;padding:var(--space-8) var(--space-4) var(--space-5);border-right:var(--border);display:flex;flex-direction:column;background:var(--surface)}
 .brand{display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-lg);font-weight:var(--weight-heading);letter-spacing:var(--tracking-snug);padding:0 var(--space-3) var(--space-8)}
-.brand-mark{color:var(--accent);width:var(--icon-xl);height:var(--icon-xl)}
+.brand-mark{width:var(--icon-xl);height:var(--icon-xl);object-fit:contain}
 .nav-label{font-size:var(--text-xs);color:var(--muted);font-weight:var(--weight-bold);text-transform:uppercase;letter-spacing:var(--tracking-wide);padding:var(--space-3)}
 .nav-label+.nav{margin-bottom:var(--space-4)}
 .nav{display:grid;gap:var(--space-1)}
@@ -185,7 +185,7 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 <body>
 <div class="app">
 <aside class="sidebar">
-<a class="brand" href="#inicio"><svg class="brand-mark" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 2.6C11 3 5 7.5 4.3 14.6c-.2 2.1.8 3.6 2.6 4.2 2.7-4.9 6.2-8.6 10.6-11.4-3.3 3.4-6 7.3-8.1 11.8l-1.8 3.5 2.1.8 1.6-3.2c5.6-1.1 9.1-6.8 9.5-17.7Z"/></svg>Meu Diário</a>
+<a class="brand" href="#inicio"><img class="brand-mark" src="assets/icon/diary-icon.webp" alt="">Meu Diário</a>
 <div class="nav-label">Seu espaço</div><nav class="nav">
 <a href="#inicio" data-nav="inicio"><svg class="ico" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Início</a>
 <a href="#diario" data-nav="diario"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 10h9M8 14h9M8 18h6"/></svg>Diário</a>
@@ -223,7 +223,7 @@ favoritos:{title:'Favoritos',sub:'Registros que você marcou para encontrar com 
 function entry(day,month,title,date){return '<a class="entry" href="#diario"><div class="date-box">'+day+'<small>'+month+'</small></div><div class="entry-info"><strong>'+title+'</strong><span>'+date+'</span></div><button class="star" type="button" aria-label="Favoritar" aria-pressed="false">☆</button></a>'}
 const APP_VERSION=document.querySelector('meta[name=app-version]').content;
 function render(){let key=location.hash.slice(1)||'inicio';if(key==='home')key='inicio';if(key==='livro')key='diario';if(!pages[key])key='inicio';let p=pages[key];document.title=p.title+' · Meu Diário';
-const brand='<span class="brand-inline"><svg class="brand-mark" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 2.6C11 3 5 7.5 4.3 14.6c-.2 2.1.8 3.6 2.6 4.2 2.7-4.9 6.2-8.6 10.6-11.4-3.3 3.4-6 7.3-8.1 11.8l-1.8 3.5 2.1.8 1.6-3.2c5.6-1.1 9.1-6.8 9.5-17.7Z"/></svg>Meu Diário</span>';
+const brand='<span class="brand-inline"><img class="brand-mark" src="assets/icon/diary-icon.webp" alt="">Meu Diário</span>';
 const back=key==='inicio'?'':'<a class="icon-btn back" href="#inicio" aria-label="Voltar">'+I('backarrow')+'</a>';
 const title=key==='inicio'?'<h1 class="page-title"><span class="desktop-title">Início</span><span class="mobile-brand">'+brand+'</span></h1>':'<h1 class="page-title">'+p.title+'</h1>';
 const theme='<button class="icon-btn" id="theme" type="button" aria-label="Alternar tema">'+I('moon')+'</button>';

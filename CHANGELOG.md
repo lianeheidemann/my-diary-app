@@ -9,6 +9,8 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ### Alterado
 - Código (interface web, Android e scripts) movido para a pasta `code/`.
+- Novo ícone (pena rosa sobre livro) no logo da interface, favicon, manifest web e ícone do app Android, incluindo ícone temático monocromático.
+- Branch de desenvolvimento passa a se chamar `develop`; `main` recebe as versões integradas.
 
 ## [1.1.0] - 2026-12-01
 

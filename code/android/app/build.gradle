@@ -62,6 +62,8 @@ android {
 def copyWebAssets = tasks.register("copyWebAssets", Copy) {
     from(rootProject.file("../index.html"))
     from(rootProject.file("../styles")) { into "styles"; include "*.css" }
+    from(rootProject.file("../assets")) { into "assets" }
+    from(rootProject.file("../manifest.webmanifest"))
     into("$buildDir/generated/webAssets")
 }
 tasks.named("preBuild") { dependsOn copyWebAssets }
