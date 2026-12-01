@@ -143,6 +143,43 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Fotos: anexar (reduzida para 1600px), miniatura, persistir, ampliar, apagar com o registro.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`fotos: erro de JS: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('fotos: ' + msg); };
+    await page.goto(`${INDEX}#novo`);
+    await page.waitForSelector('#pick-image');
+    const png = Buffer.from(await page.evaluate(() => {
+      const c = Object.assign(document.createElement('canvas'), { width: 2400, height: 1200 });
+      const g = c.getContext('2d'); g.fillStyle = '#c42a70'; g.fillRect(0, 0, 2400, 1200);
+      return c.toDataURL('image/png').split(',')[1];
+    }), 'base64');
+    await page.setInputFiles('#pick-image', { name: 'foto.png', mimeType: 'image/png', buffer: png });
+    await page.waitForSelector('#f-fotos img[src^="data:image/jpeg"]');
+    const size = await page.evaluate(() => { const i = document.querySelector('#f-fotos img'); return [i.naturalWidth, i.naturalHeight]; });
+    expect(size[0] === 1600 && size[1] === 800, `foto deveria ser reduzida para 1600×800, ficou ${size}`);
+    await page.click('#save');                                     // só foto, sem texto: permitido
+    await page.waitForFunction(() => location.hash === '#inicio');
+    await page.waitForSelector('.entry .entry-photos');
+    expect(true, 'cartão deveria indicar a foto');
+    await page.click('.entry >> nth=0');
+    await page.waitForSelector('#r-fotos img[src^="data:"]');
+    await page.reload();
+    await page.waitForSelector('#r-fotos img[src^="data:"]');
+    expect(true, 'foto deveria continuar depois de recarregar');
+    await page.click('#r-fotos [data-photo]');
+    expect(await page.isVisible('.lightbox img'), 'tocar na miniatura deveria ampliar a foto');
+    await page.click('.lightbox');
+    const imgId = await page.getAttribute('#r-fotos img', 'data-img');
+    await page.click('#delete');
+    await page.click('[data-answer="yes"]');
+    await page.waitForFunction(() => location.hash === '#notas');
+    expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'excluir o registro deveria apagar a foto');
+    await context.close();
+  }
+
   // Datas reais: o calendário e a tela inicial seguem a data do aparelho.
   const DATE_CASES = [
     // [data simulada, idioma, mês esperado, células do mês, coluna do dia 1 (0 = segunda)]
@@ -180,5 +217,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problema(s) em ${checked} telas.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + fluxo de registro + backup + migração + calendário em 3 datas).`);
+  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + fluxo de registro + backup + migração + fotos + calendário em 3 datas).`);
 })().catch(e => { console.error(e); process.exit(1); });

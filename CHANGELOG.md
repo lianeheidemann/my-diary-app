@@ -4,7 +4,10 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.6.0] - 2026-12-01
+
 ### Adicionado
+- **Fotos nos registros**: botões galeria e câmera anexam até 10 fotos (reduzidas para no máximo 1600px), com miniaturas no formulário (com remover), na tela do registro (toque para ampliar) e um indicador nos cartões da lista. Um registro pode ter só fotos. Excluir o registro apaga as fotos; o backup as inclui.
 - Android: exportar backup abre o "Salvar como" do sistema; campos de arquivo abrem o seletor do sistema (galeria/arquivos) e a câmera quando a página pede foto.
 - **Backup**: em Configurações → Seus dados, exportar um arquivo `my-diary-backup-AAAA-MM-DD.json` (registros, tags e fotos) e importar de volta, com resumo e confirmação antes de substituir; arquivos inválidos ou de versão mais nova são recusados.
 - Dados guardados em **IndexedDB** (com espaço para fotos), com migração automática do armazenamento anterior; se o IndexedDB não estiver disponível, continua no armazenamento antigo.

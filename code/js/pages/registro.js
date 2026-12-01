@@ -19,6 +19,7 @@ pages.registro = {
       <p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
       <h2 class="entry-view-title">${esc(entryTitle(e))}</h2>
       <div class="entry-view-body">${esc(entryBody(e))}</div>
+      ${e.images.length ? `<div class="photo-grid" id="r-fotos">${photoGrid(e.images)}</div>` : ''}
       <div class="entry-view-actions">
         <button class="btn" id="fav" type="button" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'} ${t(e.favorite ? 'entry.unfavorite' : 'action.favorite')}</button>
         <a class="btn" href="#novo/${encodeURIComponent(e.id)}">${I('pencil')}${t('entry.edit')}</a>
@@ -28,6 +29,8 @@ pages.registro = {
 
   mount(id) {
     if (!id) return;
+    const photos = document.getElementById('r-fotos');
+    if (photos) hydratePhotos(photos);
     document.getElementById('fav')?.addEventListener('click', async () => {
       const e = await store.getEntry(id);
       await store.saveEntry({ id, favorite: !e.favorite });

@@ -50,6 +50,60 @@ function confirmDialog({ message, confirmLabel, danger = false }) {
   });
 }
 
+/* ---- Fotos ---- */
+const MAX_PHOTOS = 10;
+const PHOTO_MAX_SIDE = 1600;     // px do maior lado depois de reduzir
+const PHOTO_QUALITY = 0.85;      // JPEG
+
+/** Reduz uma foto escolhida (File) para no máximo PHOTO_MAX_SIDE e devolve um data URL JPEG. */
+function resizeImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', PHOTO_QUALITY));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('imagem inválida')); };
+    img.src = url;
+  });
+}
+
+/** Grade de miniaturas (as imagens são carregadas depois por hydratePhotos). */
+function photoGrid(ids, { removable = false } = {}) {
+  return ids.map(id => `<div class="photo">
+    <button class="photo-open" type="button" data-photo="${esc(id)}" aria-label="${t('photo.open')}"><img alt="" data-img="${esc(id)}"></button>
+    ${removable ? `<button class="photo-remove" type="button" data-remove="${esc(id)}" aria-label="${t('photo.remove')}">✕</button>` : ''}
+  </div>`).join('');
+}
+
+/** Carrega as fotos do store nas miniaturas e liga o toque para ampliar. */
+async function hydratePhotos(root) {
+  for (const img of root.querySelectorAll('img[data-img]')) {
+    const url = await store.getImage(img.dataset.img);
+    if (url) img.src = url; else img.closest('.photo')?.classList.add('photo-missing');
+  }
+  root.querySelectorAll('[data-photo]').forEach(b => b.addEventListener('click', () => {
+    const src = b.querySelector('img')?.src;
+    if (!src) return;
+    const view = document.createElement('div');
+    view.className = 'lightbox';
+    view.setAttribute('role', 'dialog');
+    view.setAttribute('aria-label', t('photo.open'));
+    view.innerHTML = `<img alt="" src="${src}"><button class="icon-btn lightbox-close" type="button" aria-label="${t('photo.close')}">✕</button>`;
+    const close = () => { view.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = ev => { if (ev.key === 'Escape') close(); };
+    view.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(view);
+  }));
+}
+
 /* ---- Registros ---- */
 /** Título exibido: o escrito pela pessoa ou, nos exemplos, o texto traduzido. */
 const entryTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('entry.untitled');
@@ -60,7 +114,7 @@ function entryCard(e) {
   const d = fromIso(e.date);
   return `<a class="entry" href="#registro/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
     <div class="date-box">${dayNum(d)}<small>${monShort(d)}</small></div>
-    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}</span></div>
+    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${e.images && e.images.length ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: e.images.length })}">${I('image')}${e.images.length}</span>` : ''}</span></div>
     <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button>
   </a>`;
 }

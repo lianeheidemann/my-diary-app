@@ -132,6 +132,8 @@
   /* ---- Sobreposições ---- */
   --overlay: color-mix(in srgb, #000 55%, transparent);   /* fundo atrás de diálogos */
   --dialog-max: 420px;
+  --photo-thumb: 96px;      /* miniatura de foto (lado) */
+  --z-lightbox: 30;
 
   /* ---- Breakpoints (CSS não aceita variáveis em @media) ----------------
      celular  : max-width: 650px

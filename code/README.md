@@ -33,7 +33,7 @@ code/
 │   ├── i18n.js           Todos os textos, em inglês (padrão) e português
 │   ├── icons.js          Ícones SVG — I('nome')
 │   ├── dates.js          Data de hoje e formatos de data no idioma atual
-│   ├── store.js          Dados do diário salvos no aparelho (registros, tags, configurações)
+│   ├── store.js          Dados no aparelho (IndexedDB, reserva localStorage): registros, tags, fotos, backup
 │   ├── components.js     Registro de telas (pages) e peças compartilhadas: cartão e lista de registros, aviso, diálogo, esc()
 │   ├── pages/            Uma tela por arquivo: inicio, novo (criar/editar), registro (ver), notas, favoritos…
 │   └── app.js            Navegação, cabeçalho, idioma e tema — carregado por último, liga tudo
@@ -70,13 +70,14 @@ code/
 - **Textos:** nunca escreva frases direto no código. Crie a chave em `js/i18n.js` nos dois idiomas e use `t('chave')`.
 - **Visual:** nada de `px` ou cores `#...` soltos. Use `var(--token)` do `styles/tokens.css`. O `check.js` acusa.
 - **Datas:** use `today()` e os formatos de `js/dates.js` (`dateMed`, `dateLong`…). Não monte datas à mão.
-- **Dados:** use a API do `store` (`await store.listEntries()`, `saveEntry`, `listTags`…). Não acesse o `localStorage` direto para registros.
+- **Dados:** use a API do `store` (`await store.listEntries()`, `saveEntry`, `listTags`, `saveImage`, `exportAll`…). Não acesse IndexedDB/localStorage direto. Mudou o formato? Aumente `SCHEMA_VERSION` e adicione uma migração em `MIGRATIONS`.
 - **Tela nova:** crie `js/pages/<tela>.js`, adicione o `<script>` no `index.html` antes do `app.js`, coloque os estilos no `app.css` e a rota em `tests/smoke.js`.
 - **Arquivo novo carregado pela página:** confira se a tarefa `copyWebAssets` do `android/app/build.gradle` o inclui no APK.
 
 ## O que é só do Android (`android/`)
 
-- `MainActivity.java`: abre a interface em tela cheia, trata o botão voltar, respeita as barras do sistema e recebe o tema da página (`AndroidApp.setTheme`).
+- `MainActivity.java`: abre a interface em tela cheia, trata o botão voltar e respeita as barras do sistema. Pontes chamadas pela página (`window.AndroidApp`): `setTheme(tema)` e `saveFile(nome, tipo, conteúdo)` ("Salvar como" do sistema; responde em `window.onAndroidFileSaved(ok)`). Também abre o seletor de arquivos e a câmera para `<input type="file">`.
+- `CameraPhotoProvider.java`: entrega ao app de câmera um arquivo temporário para a foto.
 - `res/`: ícone do app (pena e livro sobre degradê rosa), cores das barras e o nome "My Diary".
 - O Gradle copia `index.html`, `styles/`, `js/`, `assets/` e o manifest para dentro do APK a cada build.
 - A versão do APK vem do arquivo `VERSION` na raiz do repositório.

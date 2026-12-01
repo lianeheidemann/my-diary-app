@@ -97,6 +97,10 @@ Use estas classes antes de criar uma nova:
 | `toast(msg)` | Aviso rápido no rodapé, some sozinho ("Registro salvo") |
 | `confirmDialog({message, confirmLabel, danger})` | Confirmação antes de ação destrutiva; devolve `Promise<boolean>`. Não use `confirm()`/`alert()`: não aparecem no Android |
 | `.field-error` | Mensagem de erro abaixo de um campo |
+| `photoGrid(ids)` + `hydratePhotos(el)` | Miniaturas de fotos (toque amplia em `.lightbox`); `{removable:true}` mostra o botão remover |
+| `resizeImage(file)` | Reduz a foto (máx. `PHOTO_MAX_SIDE`) antes de guardar |
+| `tf('chave', {valor})` | Texto do i18n com valores (`{n} fotos`) |
+| `.visually-hidden` | Esconde um elemento (ex.: `<input type="file">` aberto por um `<label>`) sem tirá-lo dos leitores de tela |
 
 Texto digitado pela pessoa sempre passa por `esc()` antes de ir para o HTML.
 
