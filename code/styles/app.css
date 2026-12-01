@@ -259,3 +259,11 @@ label.attach{cursor:pointer}
 .field-label{font-size:var(--text-sm);font-weight:var(--weight-semibold)}
 .dialog-label{display:block;margin:0 0 var(--space-2);font-size:var(--text-sm);font-weight:var(--weight-semibold)}
 .dialog .input{margin:0 0 var(--space-5)}
+
+/* ---- Book: real pages ---- */
+.book-title{margin:0 0 var(--space-4);text-align:center;font:var(--weight-bold) var(--text-md)/var(--leading-tight) var(--font-serif);overflow-wrap:anywhere}
+.book-copy{overflow-wrap:anywhere}
+.book-photos{margin:var(--space-6) 0 var(--space-16)}
+.book-wrap{touch-action:pan-y}
+.book-controls .icon-btn:disabled{opacity:.4;cursor:default}
+.book-foot{gap:var(--space-6);flex-wrap:wrap}

@@ -1,8 +1,6 @@
 /* Screen registry (each js/pages/<screen>.js adds its own) and shared components. */
 const pages = {};
 
-/* ---- Sample data (only the Book still uses it; removed in step 10) ---- */
-const DEMO = [{ d: D(2026, 12, 1), k: 'demo.e1' }];
 
 /** i18n text with values: tf('backup.summary', {entries: 3}) replaces {entries} with 3. */
 function tf(key, vars = {}) {

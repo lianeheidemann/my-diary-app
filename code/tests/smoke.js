@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'view', 'notes', 'calendar', 'tags', 'tags/tag-ideas', 'favorites'];
+const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'notes', 'calendar', 'tags', 'tags/tag-ideas', 'favorites'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -229,6 +229,43 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Book: opens on the newest page, turns with arrows, keys and swipe.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`book: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('book: ' + msg); };
+    const num = () => page.textContent('.page-num');
+    await page.goto(`${INDEX}#diary`);
+    await page.waitForSelector('.book');
+    expect((await num()) === '5 / 5', `book should open on the last of 5 pages, got ${await num()}`);
+    expect((await page.textContent('.book-title')) === 'Thoughts on the tech event', 'last page should be the newest entry');
+    await page.click('[aria-label="Previous page"]');
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '4 / 5');
+    expect(true, 'previous arrow');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '3 / 5');
+    expect(true, 'left key');
+    // swipe left (finger moves right → left) turns to the next page
+    await page.evaluate(() => {
+      const el = document.querySelector('.book');
+      const touch = x => [new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 })];
+      el.dispatchEvent(new TouchEvent('touchstart', { changedTouches: touch(300), bubbles: true }));
+      el.dispatchEvent(new TouchEvent('touchend', { changedTouches: touch(120), bubbles: true }));
+    });
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '4 / 5');
+    expect(true, 'swipe');
+    expect(await page.isDisabled('[aria-label="Next page"]') === false, 'next should be enabled before the last page');
+    await page.goto(`${INDEX}#diary/demo-5`);
+    await page.reload();
+    await page.waitForSelector('.book');
+    expect((await num()) === '1 / 5' && await page.isDisabled('[aria-label="Previous page"]'), '#diary/<id> should open that page; first page has no previous');
+    await page.click('.book-foot a[href^="#entry/"]');
+    await page.waitForSelector('.entry-view');
+    expect(await page.isVisible('.entry-view'), 'open entry link');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -283,5 +320,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + tags + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + tags + book + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
