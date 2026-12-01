@@ -10,6 +10,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Calendar** (step 11): navigate between months (with a Today button), days with entries are marked and the month shows its entry count; tapping a day lists its entries (`#calendar/YYYY-MM` and `#calendar/YYYY-MM-DD`).
 - **Rich text editor** (step 13): bold, italic, underline, strikethrough, bulleted list and checklist (tap the box to check an item); formatting shows in the entry and in the book. Pasted text comes in without formatting. Entry text is stored as HTML limited to an allowlist (anything else, such as scripts or links, is removed on save, on display and on backup import); existing entries are converted automatically (data format version 3).
 - **Search** (step 14): the search button opens `#search`; results by title, text and tag appear while typing, with the matching words highlighted. Every word must match; case and accents are ignored ("inspiracao" finds "Inspiração"). The address keeps the words (`#search/<words>`).
+- **View** (step 12): the choice of book, list, grid, timeline or calendar, the sorting and the tag filter are saved; Notes shows the entries as a list, as a grid of cards with a preview of the text, or as a timeline grouped by month, with the chosen sorting and tag filter (shown at the top, with a button to remove the filter).
 
 ### Changed
 - Home screen: the decorative ✦ symbol on the welcome card was removed.

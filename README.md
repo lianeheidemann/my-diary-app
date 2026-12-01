@@ -72,14 +72,15 @@ If the version's release already exists, nothing is overwritten. To replace the 
 ## Screens
 
 - Home and recent entries
-- New and edit entry (with photos)
+- New and edit entry: formatted text (bold, italic, underline, strikethrough, lists, checklist), tags and photos
 - View entry
-- Book to page through
-- Notes
-- Calendar
-- Tags
+- Book to page through (arrows, swipe or keys)
+- Notes as a list, grid or timeline, with sorting and a tag filter
+- Calendar with marked days and the entries of each day
+- Tags (create, rename, delete, filter)
 - Favorites
+- Search by title, text and tag
 - View preferences
 - Settings (theme, language, backup)
 
-Entries are real: they are created, viewed, edited, deleted and favorited, with photos, and stay on the device (IndexedDB). Settings has the theme, language and data backup (export/import). The book, calendar, tags and view screens, and the editor's formatting buttons, are still for demonstration (see the roadmap in `docs/code/step-by-step.md`).
+Everything works with real entries stored on the device (IndexedDB), with no account and no internet. Still to come: PIN/fingerprint lock and a daily reminder (see the roadmap in `docs/code/step-by-step.md`).

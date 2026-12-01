@@ -370,6 +370,46 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // View: saved mode (grid, timeline, book), sorting and tag filter applied in Notes.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`view: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('view: ' + msg); };
+    const titles = sel => page.$$eval(sel, els => els.map(e => e.textContent.trim()));
+    await page.goto(`${INDEX}#view`);
+    await page.waitForSelector('[data-mode="list"][aria-pressed="true"]');
+    expect(true, 'list is the default mode');
+    await page.click('[data-mode="grid"]');
+    await page.waitForSelector('.entries-grid .entry-card');
+    expect(await page.evaluate(() => location.hash) === '#notes' && (await page.$$('.entry-card')).length === 5, 'grid mode shows 5 cards in Notes');
+    await page.reload();
+    await page.waitForSelector('.topbar');
+    expect(await page.isVisible('.entries-grid'), 'the mode is kept after reloading');
+    await page.goto(`${INDEX}#view`);
+    await page.waitForSelector('[data-mode="timeline"]');
+    await page.click('[data-mode="timeline"]');
+    await page.waitForSelector('.timeline');
+    expect((await page.$$eval('.timeline-month h2', els => els.map(e => e.firstChild.textContent))).join() === 'December 2026,November 2026', 'timeline grouped by month, newest first');
+    await page.goto(`${INDEX}#view`);
+    await page.waitForSelector('#f-sort');
+    await page.selectOption('#f-sort', 'oldest');
+    await page.selectOption('#f-tag', 'tag-personal');
+    await page.waitForFunction(async () => (await store.getSetting('view')).tag === 'tag-personal');
+    await page.goto(`${INDEX}#notes`);
+    await page.waitForSelector('.timeline-item');
+    expect((await titles('.entry-info strong')).join() === 'Small wins,Planning the week', `oldest first, only "Personal", got ${await titles('.entry-info strong')}`);
+    await page.click('#clear-tag');
+    await page.waitForFunction(() => document.querySelectorAll('.timeline-item').length === 5);
+    expect(true, 'removing the tag filter shows all entries');
+    await page.goto(`${INDEX}#view`);
+    await page.waitForSelector('[data-mode="book"]');
+    await page.click('[data-mode="book"]');
+    await page.waitForSelector('.book');
+    expect(await page.evaluate(() => location.hash) === '#diary', 'book mode opens the book');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -425,5 +465,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

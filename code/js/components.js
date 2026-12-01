@@ -97,6 +97,13 @@ async function createTagFlow() {
   return tag;
 }
 
+/* ---- View preferences (#view) ---- */
+/** mode: 'book' | 'list' | 'grid' | 'timeline' | 'calendar'; sort: 'newest' | 'oldest'; tag: tag id or '' (all). */
+const VIEW_DEFAULT = { mode: 'list', sort: 'newest', tag: '' };
+const VIEW_ROUTES = { book: '#diary', list: '#notes', grid: '#notes', timeline: '#notes', calendar: '#calendar' };
+async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSetting('view', {})) }; }
+async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
+
 /* ---- Photos ---- */
 const MAX_PHOTOS = 10;
 const PHOTO_MAX_SIDE = 1600;     // px of the longest side after resizing
