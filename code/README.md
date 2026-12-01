@@ -1,11 +1,11 @@
-# My Diary code
+<h1 align="center">My Diary code</h1>
 
 <p align="center">
   <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111111">
   <img alt="Android WebView" src="https://img.shields.io/badge/Android-WebView-3DDC84?style=for-the-badge&logo=android&logoColor=white">
-  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white">
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white"><br>
   <img alt="Gradle" src="https://img.shields.io/badge/Gradle-8.14.3-02303A?style=for-the-badge&logo=gradle&logoColor=white">
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
   <img alt="Playwright" src="https://img.shields.io/badge/Playwright-1.63.0-2EAD33?style=for-the-badge&logo=playwright&logoColor=white">
@@ -16,12 +16,12 @@
 This folder holds **all the code** of the app. It is **a single app**: the interface is built with web technology (HTML, CSS and JavaScript) and Android shows it full screen. There is no "web version" separate from the "Android version".
 
 ```
-                 ┌─────────────────────────────┐
-                 │   Interface (HTML + CSS + JS)    │  ← index.html, styles/, js/
-                 └──────────────┬──────────────┘
+                 ┌──────────────────────────────┐
+                 │    Interface (HTML + CSS + JS)    │  ← index.html, styles/, js/
+                 └──────────────┬───────────────┘
            ┌───────────────────┴───────────────────┐
-   in the browser (open index.html)           on the phone (APK)
-   to test and generate images                android/ packages the same interface
+   in the browser (open index.html)        on the phone (APK)
+   to test and generate images             android/ packages the same interface
 ```
 
 ## How to run
@@ -109,4 +109,3 @@ Up to 1.6.0 routes, files and keys had Portuguese names. So nothing breaks for e
 - Rules for coding assistants: [`../AGENTS.md`](../AGENTS.md)
 - Roadmap of what's left to do: [`../docs/code/step-by-step.md`](../docs/code/step-by-step.md)
 - Version history: [`../CHANGELOG.md`](../CHANGELOG.md)
-- 
