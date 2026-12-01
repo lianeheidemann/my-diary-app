@@ -37,9 +37,9 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js`
 ## Fase 2 — Configurações e dados
 - [x] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
 - [x] 16. **Backup (web).** Exportar e importar JSON em Configurações → Dados, com confirmação antes de substituir. Arquivos: configuracoes.js, store.js.
-- [ ] 17. **Backup (Android).** Ponte `AndroidApp.saveFile`/`openFile` usando o seletor de arquivos do sistema. Arquivos: MainActivity.java, configuracoes.js.
+- [x] 17. **Backup (Android).** Ponte `AndroidApp.saveFile` ("Salvar como" do sistema); a importação usa o seletor da etapa 19 (sem `openFile`). Arquivos: MainActivity.java, configuracoes.js.
 - [x] 18. **Armazenamento de imagens.** Mover o store para IndexedDB, migrando os dados do localStorage automaticamente. A API não muda. Arquivos: store.js.
-- [ ] 19. **Seletor de imagem no Android.** `WebChromeClient.onShowFileChooser` para galeria e câmera. Arquivos: MainActivity.java, AndroidManifest.xml, res/xml (FileProvider).
+- [x] 19. **Seletor de imagem no Android.** `WebChromeClient.onShowFileChooser` para galeria e câmera. Arquivos: MainActivity.java, AndroidManifest.xml, CameraPhotoProvider.java (provider próprio no lugar do FileProvider do AndroidX).
 - [ ] 20. **Imagens nos registros.** Botões imagem e câmera anexam uma foto redimensionada (máx. 1600px) e exibem miniaturas no registro e no livro. Arquivos: editor.js, registro.js, diario.js.
 
 ## Fase 3 — Segurança e lembrete
