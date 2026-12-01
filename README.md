@@ -1,4 +1,13 @@
-# My Diary (Meu Diário)
+<h1 align="center">My Diary (Meu Diário)</h1>
+
+<p align="center">
+  <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Adevelop"><img alt="Build Android — develop" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20develop"></a>
+  <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Amain"><img alt="Build Android — main" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20main"></a>
+  <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Versão atual do app" src="https://img.shields.io/badge/vers%C3%A3o-1.3.1-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
+  <img alt="Android com WebView" src="https://img.shields.io/badge/Android-WebView-3DDC84?style=for-the-badge&logo=android&logoColor=white">
+  <img alt="Idiomas inglês e português" src="https://img.shields.io/badge/EN-English%20%7C%20PT--BR-7C3AED?style=for-the-badge">
+  <img alt="Protótipo de interface" src="https://img.shields.io/badge/status-prot%C3%B3tipo-64748B?style=for-the-badge">
+</p>
 
 Interface em inglês e modo escuro por padrão, com botões na tela inicial para trocar para português (EN/PT) e para o tema claro.
 
