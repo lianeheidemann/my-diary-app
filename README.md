@@ -29,7 +29,7 @@ A pasta `code/android/` contém um app nativo mínimo (WebView) que empacota o `
 
 - Baixe o APK pronto na aba **Releases** do repositório.
 - Para gerar localmente (JDK 17+ e Android SDK 35): `cd code/android && ./gradlew assembleRelease`. O APK sai em `code/android/app/build/outputs/apk/release/app-release.apk`.
-- O workflow `.github/workflows/android.yml` roda `code/scripts/check.js`, compila o APK e roda o lint a cada push; ao enviar uma tag `v*` ele anexa o APK ao release correspondente.
+- O workflow `.github/workflows/android.yml` roda `code/scripts/check.js`, compila o APK e roda o lint a cada push; na `main`, publica o release da versão com o APK.
 - Assinatura: por padrão usa a keystore de debug fixa em `code/android/app/debug.keystore` (senha pública `android`), para que versões novas instalem por cima das antigas. Para publicar na Play Store, defina `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD` com uma chave própria.
 
 ## Branches
@@ -40,9 +40,11 @@ A pasta `code/android/` contém um app nativo mínimo (WebView) que empacota o `
 ## Como lançar uma versão
 
 1. Atualize o número em `VERSION` e em `<meta name="app-version">` do `code/index.html` (X.Y.Z: correção → Z, tela nova → Y, mudança grande → X).
-2. Adicione a seção `## [X.Y.Z]` no `CHANGELOG.md`.
-3. Rode `node code/scripts/check.js`, faça o commit e envie.
-4. Crie a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. O workflow publica o release com o APK.
+2. Mova o conteúdo de `## [Não lançado]` do `CHANGELOG.md` para `## [X.Y.Z] - data`.
+3. Rode `node code/scripts/check.js`, faça o commit e envie para o `develop`.
+4. Leve o `develop` para a `main`. O workflow cria sozinho o release `vX.Y.Z` com o APK `MyDiary-vX.Y.Z.apk` e o texto do CHANGELOG (aba **Releases**).
+
+Se o release da versão já existir, nada é sobrescrito. Para trocar o APK de um release existente, use **Actions → Android APK → Run workflow** na `main` e marque "substituir APK".
 
 ## Telas
 

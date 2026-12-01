@@ -21,6 +21,7 @@ Estrutura da interface (`code/`): `index.html` (esqueleto e ordem dos scripts) �
 - Versão semântica no arquivo `VERSION` (fonte única) e em `<meta name="app-version">` do `code/index.html` — os dois devem ser iguais.
 - Toda mudança visível ganha uma entrada em `CHANGELOG.md`: correção → PATCH, tela/componente novo → MINOR, mudança incompatível → MAJOR.
 - O Android lê `VERSION` para `versionName`/`versionCode`.
+- Releases são automáticos: ao chegar na `main`, o CI cria o release `vX.Y.Z` com o APK se ele ainda não existir. Para um novo release, aumente `VERSION` (e a seção no CHANGELOG).
 
 ## Antes de concluir
 - `node code/scripts/check.js` (tokens + versão) sem erros.
