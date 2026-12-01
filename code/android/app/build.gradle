@@ -62,7 +62,11 @@ android {
 def copyWebAssets = tasks.register("copyWebAssets", Copy) {
     from(rootProject.file("../index.html"))
     from(rootProject.file("../styles")) { into "styles"; include "*.css" }
-    from(rootProject.file("../assets")) { into "assets" }
+    from(rootProject.file("../assets")) {
+        into "assets"
+        // Só usado como favicon/manifest no navegador; o app usa o ícone adaptativo (res/).
+        exclude "icon/diary-icon-rosa-v3-1.png"
+    }
     from(rootProject.file("../manifest.webmanifest"))
     into("$buildDir/generated/webAssets")
 }

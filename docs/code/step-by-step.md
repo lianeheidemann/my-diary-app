@@ -43,4 +43,4 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · tocar só os arquivos listad
 - [ ] 27. **Lançar 2.0.0.** Mover o Não lançado do CHANGELOG para 2.0.0, atualizar VERSION e meta e criar a tag v2.0.0.
 
 ## Ajuste de identidade visual
-- [x] 28. **Ícones rosa v3.** Usar `diary-icon-rosa-v3-1.png` como ícone do app e `diary-icon-rosa-v3-2.png` na interface. Arquivos: `index.html`, `manifest.webmanifest`, `assets/icon/`, `android/app/src/main/res/drawable-nodpi/`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+- [x] 28. **Ícones rosa v3.** Usar `diary-icon-rosa-v3-1.png` como ícone do app e `diary-icon-rosa-v3-2.png` na interface. Arquivos: `index.html`, `manifest.webmanifest`, `assets/icon/`, `android/app/src/main/res/mipmap-*/ic_launcher_foreground.png`, `android/app/src/main/res/drawable/ic_launcher_background.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.

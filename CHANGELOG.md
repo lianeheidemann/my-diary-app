@@ -4,12 +4,14 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.1.1] - 2026-12-01
+
 ### Adicionado
 - Roteiro de implementação em etapas: `docs/code/step-by-step.md`.
 
 ### Alterado
 - Código (interface web, Android e scripts) movido para a pasta `code/`.
-- Atualizadas as artes de marca: `diary-icon-rosa-v3-1.png` no ícone do app e `diary-icon-rosa-v3-2.png` na interface.
+- Novas artes de marca: `diary-icon-rosa-v3-2.png` como logo da interface; `diary-icon-rosa-v3-1.png` como favicon/manifest e base do ícone do app Android (pena e livro brancos sobre degradê rosa, com versão monocromática para ícones temáticos).
 - Branch de desenvolvimento passa a se chamar `develop`; `main` recebe as versões integradas.
 
 ## [1.1.0] - 2026-12-01

@@ -39,7 +39,7 @@ const meta = html.match(/<meta name="app-version" content="([^"]+)">/);
 if (!meta) errors.push('index.html sem <meta name="app-version">');
 else if (meta[1] !== version) errors.push(`versão divergente: VERSION=${version}, index.html=${meta[1]}`);
 const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
-if (!changelog.includes(`## [${version}]`)) errors.push(`CHANGELOG.md sem a seção "## [${version}]"`);
+if (!changelog.includes(`## [${version}]`)) errors.push(`CHANGELOG.md sem a seção "## [${version}]". Ao mudar VERSION, mova o conteúdo de "## [Não lançado]" para "## [${version}] - AAAA-MM-DD".`);
 
 if (errors.length) {
   console.error(errors.join('\n'));
