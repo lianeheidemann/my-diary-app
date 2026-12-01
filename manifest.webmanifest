@@ -1,0 +1,15 @@
+{
+  "name": "Meu Diário",
+  "short_name": "Diário",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f6fa",
+  "theme_color": "#f7f5fb",
+  "icons": [
+    {
+      "src": "assets/icon/diary-icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
