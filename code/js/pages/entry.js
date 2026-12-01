@@ -15,9 +15,11 @@ pages.entry = {
         <a class="btn" href="#notes">${t('nav.notes')}</a></div>`;
     }
     const d = fromIso(e.date);
+    const tags = await store.listTags();
     return `<article class="panel card-pad entry-view" data-id="${esc(e.id)}">
       <p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
       <h2 class="entry-view-title">${esc(entryTitle(e))}</h2>
+      ${tagLinks(e.tags, tags)}
       <div class="entry-view-body">${esc(entryBody(e))}</div>
       ${e.images.length ? `<div class="photo-grid" id="r-photos">${photoGrid(e.images)}</div>` : ''}
       <div class="entry-view-actions">

@@ -29,7 +29,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 6. **Real lists.** Home (recent) and Notes read from the store, with an empty state. Files: js/pages/home.js, notes.js, js/components.js (entry card).
 - [x] 7. **View, edit and delete.** Route `#entry/<id>`; reuse the editor for editing; delete with confirmation. Files: js/pages/entry.js, new.js, app.js.
 - [x] 8. **Favorites.** The star saves to the store; the Favorites screen filters. Files: components.js, favorites.js.
-- [ ] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js. _Partial: the store already has `listTags`, `saveTag` and `deleteTag` (with counts); the screen and the editor don't use them yet._
+- [x] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js.
 - [ ] 10. **Book.** Page through the real entries (arrows and swipe), "n / total" indicator, open an entry's page. Files: diary.js.
 - [ ] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js. _Partial: the current month is real (step 4); month navigation and entry marks are missing._
 - [ ] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, notes.js.

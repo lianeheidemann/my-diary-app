@@ -1,2 +1,52 @@
-/* Screen #tags */
-pages.tags={title:'tags.title',sub:'tags.sub',body:()=>`<div class="panel card-pad"><div class="section-head"><h2>${t('tags.yours')}</h2><button class="primary" type="button">${t('tags.new')}</button></div><div class="tag-row">${[['ideas',8],['events',5],['personal',12],['projects',4],['inspiration',6]].map(([k,n])=>`<span class="tag-chip">${t('tag.'+k)}&nbsp; · ${n}</span>`).join('')}</div></div>`};
+/* Screen #tags — your tags with entry counts (create, rename, delete).
+   #tags/<id> — the entries with that tag. */
+pages.tags = {
+  title: 'tags.title',
+  sub: 'tags.sub',
+  back: id => (id ? '#tags' : '#home'),
+
+  async body(id) {
+    const tags = await store.listTags();
+    if (id) {
+      const tag = tags.find(x => x.id === id);
+      if (!tag) {
+        return `<div class="panel simple-empty"><div class="empty-icon">${I('tag')}</div>
+          <h2>${t('tags.notFound')}</h2><a class="btn" href="#tags">${t('tags.title')}</a></div>`;
+      }
+      return `<div class="section-head tag-head"><h2>${I('tag')}${esc(tagName(tag))}</h2><span class="muted">${entryCount(tag.count)}</span></div>
+        ${entryList(await store.listEntries({ tag: id }), { title: 'tags.emptyList', hint: 'tags.emptyListHint' })}`;
+    }
+    const rows = tags.map(tag => `<div class="tag-item">
+        <a class="tag-link" href="#tags/${encodeURIComponent(tag.id)}">${I('tag')}<span class="tag-name">${esc(tagName(tag))}</span><span class="tag-count">${entryCount(tag.count)}</span></a>
+        <button class="icon-btn" type="button" data-rename="${esc(tag.id)}" aria-label="${t('tags.rename')}" title="${t('tags.rename')}">${I('pencil')}</button>
+        <button class="icon-btn btn-icon-danger" type="button" data-delete="${esc(tag.id)}" aria-label="${t('tags.delete')}" title="${t('tags.delete')}">${I('trash')}</button>
+      </div>`).join('');
+    return `<div class="panel card-pad"><div class="section-head"><h2>${t('tags.yours')}</h2><button class="primary" id="tag-new" type="button">${t('tags.new')}</button></div>
+      ${tags.length ? `<div class="tag-list">${rows}</div>` : `<p class="muted">${t('tags.emptyHint')}</p>`}</div>`;
+  },
+
+  mount(id) {
+    if (id) return;
+    document.getElementById('tag-new').addEventListener('click', async () => {
+      if (await createTagFlow()) render();
+    });
+    document.querySelectorAll('[data-rename]').forEach(b => b.addEventListener('click', async () => {
+      const tags = await store.listTags();
+      const tag = tags.find(x => x.id === b.dataset.rename);
+      const name = await promptDialog({ label: t('tags.name'), value: tagName(tag), confirmLabel: t('tags.rename') });
+      if (!name || name === tagName(tag)) return;
+      if (tags.some(x => x.id !== tag.id && tagName(x).toLocaleLowerCase() === name.toLocaleLowerCase())) { toast(t('tags.exists')); return; }
+      await store.saveTag({ id: tag.id, name });
+      toast(t('tags.renamed'));
+      render();
+    }));
+    document.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', async () => {
+      const tag = (await store.listTags()).find(x => x.id === b.dataset.delete);
+      const ok = await confirmDialog({ message: tf('tags.deleteConfirm', { name: tagName(tag) }), confirmLabel: t('tags.delete'), danger: true });
+      if (!ok) return;
+      await store.deleteTag(tag.id);
+      toast(t('tags.deleted'));
+      render();
+    }));
+  },
+};

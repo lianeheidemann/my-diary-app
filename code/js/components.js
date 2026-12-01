@@ -50,6 +50,55 @@ function confirmDialog({ message, confirmLabel, danger = false }) {
   });
 }
 
+/** Custom text input dialog (the native prompt() does not show in the Android WebView).
+    Returns a Promise<string|null> (null = cancelled; the text is trimmed). */
+function promptDialog({ label, value = '', confirmLabel, maxLength = 40 }) {
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'dialog-backdrop';
+    wrap.innerHTML = `<form class="dialog card" role="dialog" aria-modal="true" aria-labelledby="dialog-label">
+      <label class="dialog-label" id="dialog-label" for="dialog-input">${esc(label)}</label>
+      <input class="input" id="dialog-input" maxlength="${maxLength}" value="${esc(value)}" autocomplete="off">
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-answer="no">${t('action.cancel')}</button>
+        <button class="btn-primary" type="submit" data-answer="yes">${esc(confirmLabel)}</button>
+      </div></form>`;
+    const input = wrap.querySelector('input');
+    const close = answer => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(answer); };
+    const onKey = e => { if (e.key === 'Escape') close(null); };
+    wrap.querySelector('form').addEventListener('submit', e => { e.preventDefault(); close(input.value.trim() || null); });
+    wrap.addEventListener('click', e => {
+      if (e.target === wrap || e.target.closest('[data-answer="no"]')) close(null);
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(wrap);
+    input.focus();
+    input.select();
+  });
+}
+
+/* ---- Tags ---- */
+/** Displayed tag name: the one typed by the user or, for samples, the translated text. */
+const tagName = tag => tag.name || (tag.nameKey ? t(tag.nameKey) : '');
+/** "1 entry" / "3 entries". */
+const entryCount = n => (n === 1 ? t('tags.countOne') : tf('tags.countMany', { n }));
+/** Tag chips linking to each tag's list (ids not found among `tags` are skipped). */
+function tagLinks(ids, tags) {
+  const byId = Object.fromEntries(tags.map(x => [x.id, x]));
+  const chips = ids.filter(id => byId[id]).map(id => `<a class="chip" href="#tags/${encodeURIComponent(id)}">${I('tag')}${esc(tagName(byId[id]))}</a>`);
+  return chips.length ? `<div class="tag-row entry-tags">${chips.join('')}</div>` : '';
+}
+/** Asks for a tag name and creates it. Returns the new tag, or null (cancelled or name already used). */
+async function createTagFlow() {
+  const name = await promptDialog({ label: t('tags.name'), confirmLabel: t('tags.create') });
+  if (!name) return null;
+  const tags = await store.listTags();
+  if (tags.some(x => tagName(x).toLocaleLowerCase() === name.toLocaleLowerCase())) { toast(t('tags.exists')); return null; }
+  const tag = await store.saveTag({ name });
+  toast(t('tags.created'));
+  return tag;
+}
+
 /* ---- Photos ---- */
 const MAX_PHOTOS = 10;
 const PHOTO_MAX_SIDE = 1600;     // px of the longest side after resizing

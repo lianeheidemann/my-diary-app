@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- **Tags** (step 9): create, rename and delete tags on the Tags screen, with the real number of entries; open a tag to see its entries (`#tags/<id>`); choose tags (or create one) when writing an entry; the entry screen shows its tags.
+
 ### Changed
 - Home screen: the decorative ✦ symbol on the welcome card was removed.
 
