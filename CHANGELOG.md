@@ -4,6 +4,8 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-01
+
 ### Added
 - Web version published to GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`.
 
