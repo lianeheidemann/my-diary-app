@@ -16,9 +16,9 @@
 This folder holds **all the code** of the app. It is **a single app**: the interface is built with web technology (HTML, CSS and JavaScript) and Android shows it full screen. There is no "web version" separate from the "Android version".
 
 ```
-                 ┌──────────────────────────────┐
-                 │    Interface (HTML + CSS + JS)    │  ← index.html, styles/, js/
-                 └──────────────┬───────────────┘
+                 ┌─────────────────────────────┐
+                 │   Interface (HTML + CSS + JS)    │  ← index.html, styles/, js/
+                 └──────────────┬──────────────┘
            ┌───────────────────┴───────────────────┐
    in the browser (open index.html)        on the phone (APK)
    to test and generate images             android/ packages the same interface
