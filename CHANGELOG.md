@@ -4,7 +4,10 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.4.0] - 2026-12-01
+
 ### Alterado
+- Lista de registros: abaixo do título aparecem só o dia da semana e o ano (dia e mês já estão na caixa à esquerda).
 - Datas reais: tela inicial, novo registro e calendário usam a data do aparelho (antes, fixa em 1º/12/2026). O calendário monta qualquer mês, inclusive os de 6 semanas.
 
 ### Adicionado

@@ -16,6 +16,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const nodot=s=>s.replace('.','');
 function fmt(d,o){return new Intl.DateTimeFormat(t('locale'),o).format(d)}
 const dayNum=d=>fmt(d,{day:'2-digit'});
+const yearNum=d=>fmt(d,{year:'numeric'});
 const monShort=d=>nodot(fmt(d,{month:'short'}));
 const wdShort=d=>cap(nodot(fmt(d,{weekday:'short'})));
 const dateMed=d=>LANG==='pt'?fmt(d,{day:'2-digit',month:'short',year:'numeric'}):fmt(d,{month:'short',day:'numeric',year:'numeric'});
