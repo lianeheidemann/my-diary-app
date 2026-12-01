@@ -35,7 +35,7 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js`
 - [ ] 14. **Busca.** Botão de busca abre `#busca` com resultados por título, texto e tag enquanto se digita. Arquivos: busca.js, app.js.
 
 ## Fase 2 — Configurações e dados
-- [ ] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
+- [x] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
 - [ ] 16. **Backup (web).** Exportar e importar JSON em Configurações → Dados, com confirmação antes de substituir. Arquivos: configuracoes.js, store.js.
 - [ ] 17. **Backup (Android).** Ponte `AndroidApp.saveFile`/`openFile` usando o seletor de arquivos do sistema. Arquivos: MainActivity.java, configuracoes.js.
 - [ ] 18. **Armazenamento de imagens.** Mover o store para IndexedDB, migrando os dados do localStorage automaticamente. A API não muda. Arquivos: store.js.

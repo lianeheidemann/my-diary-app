@@ -4,6 +4,9 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+### Adicionado
+- Tela **Configurações** (engrenagem da tela inicial): tema, idioma, seus dados, segurança e lembrete (em breve) e versão.
+
 ## [1.5.0] - 2026-12-01
 
 ### Adicionado

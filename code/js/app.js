@@ -30,7 +30,7 @@ const headerButtons = {
   lang: () => `<button class="icon-btn lang-btn" id="lang" type="button" aria-label="${t('lang.switch')}" title="${t('lang.switch')}">${t('lang.button')}</button>`,
   theme: () => `<button class="icon-btn" id="theme" type="button" aria-label="${t('action.theme')}">${I('moon')}</button>`,
   search: () => `<button class="icon-btn" type="button" aria-label="${t('action.search')}">${I('search')}</button>`,
-  settings: () => `<button class="icon-btn" type="button" aria-label="${t('action.settings')}">${I('settings')}</button>`,
+  settings: () => `<a class="icon-btn" href="#configuracoes" aria-label="${t('action.settings')}" title="${t('action.settings')}">${I('settings')}</a>`,
 };
 
 let renderId = 0;

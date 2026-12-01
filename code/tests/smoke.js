@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['inicio', 'novo', 'novo/demo-1', 'registro/demo-1', 'registro/nao-existe', 'diario', 'visualizacao', 'notas', 'calendario', 'tags', 'favoritos'];
+const ROUTES = ['inicio', 'configuracoes', 'novo', 'novo/demo-1', 'registro/demo-1', 'registro/nao-existe', 'diario', 'visualizacao', 'notas', 'calendario', 'tags', 'favoritos'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
