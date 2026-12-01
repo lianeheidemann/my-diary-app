@@ -23,10 +23,10 @@ Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js`
 - [x] 4. **Datas.** `js/dates.js` (hoje, formatos en/pt, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*.
 
 ## Fase 1 — Registros de verdade
-- [ ] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
-- [ ] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro). _Parcial: o cartão de registro já está em `js/components.js`; falta ler do store._
-- [ ] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
-- [ ] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
+- [x] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
+- [x] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro).
+- [x] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
+- [x] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
 - [ ] 9. **Tags.** Criar, renomear e excluir tags; escolher tags no editor; a tela Tags mostra contagens e abre a lista filtrada. Arquivos: tags.js, novo.js.
 - [ ] 10. **Livro.** Folhear os registros reais (setas e deslizar o dedo), indicador "n / total", abrir a página de um registro. Arquivos: diario.js.
 - [ ] 11. **Calendário.** Mês real, navegação entre meses, dias com registro marcados; tocar num dia lista os registros dele. Arquivos: calendario.js.

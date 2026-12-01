@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.5.0] - 2026-12-01
+
+### Adicionado
+- Registros de verdade (etapas 5–8): **salvar** um registro novo (data, título, texto) com aviso "Registro salvo"; Início, Notas e Favoritos mostram os registros guardados no aparelho, com tela de lista vazia; **ver** um registro (`#registro/<id>`), **editar** (`#novo/<id>`) e **excluir** com confirmação; a **estrela** favorita e fica salva.
+- Componentes: aviso rápido (`toast`), diálogo de confirmação próprio (`confirmDialog`, funciona no Android), `entryList`/`entryCard` e `esc()` para mostrar texto digitado com segurança.
+- Teste de telas cobre o fluxo completo de um registro (criar, ver, editar, favoritar, excluir, lista vazia).
+
+### Alterado
+- `js/app.js` reorganizado: cada tela declara os próprios botões do cabeçalho (`actions`), o destino do voltar (`back`) e pode carregar dados de forma assíncrona; rotas aceitam parâmetro (`#tela/<id>`).
+
 ## [1.4.0] - 2026-12-01
 
 ### Alterado

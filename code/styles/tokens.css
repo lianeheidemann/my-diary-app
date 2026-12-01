@@ -126,6 +126,12 @@
 
   /* ---- Camadas --------------------------------------------------------- */
   --z-nav: 3;
+  --z-toast: 10;
+  --z-dialog: 20;
+
+  /* ---- Sobreposições ---- */
+  --overlay: color-mix(in srgb, #000 55%, transparent);   /* fundo atrás de diálogos */
+  --dialog-max: 420px;
 
   /* ---- Breakpoints (CSS não aceita variáveis em @media) ----------------
      celular  : max-width: 650px

@@ -1,0 +1,44 @@
+/* Tela #registro/<id>: ver um registro, editar ou excluir. */
+pages.registro = {
+  title: 'entry.title',
+  sub: '',
+  nav: 'notas',
+  back: '#notas',
+  actions: id => id ? `<a class="icon-btn" href="#novo/${encodeURIComponent(id)}" aria-label="${t('entry.edit')}" title="${t('entry.edit')}">${I('pencil')}</a>
+    <button class="icon-btn btn-icon-danger" id="delete" type="button" aria-label="${t('entry.delete')}" title="${t('entry.delete')}">${I('trash')}</button>` : '',
+
+  async body(id) {
+    const e = id ? await store.getEntry(id) : null;
+    if (!e) {
+      return `<div class="panel simple-empty"><div class="empty-icon">${I('book')}</div>
+        <h2>${t('entry.notFound')}</h2><p>${t('entry.notFoundHint')}</p>
+        <a class="btn" href="#notas">${t('nav.notes')}</a></div>`;
+    }
+    const d = fromIso(e.date);
+    return `<article class="panel card-pad entry-view" data-id="${esc(e.id)}">
+      <p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
+      <h2 class="entry-view-title">${esc(entryTitle(e))}</h2>
+      <div class="entry-view-body">${esc(entryBody(e))}</div>
+      <div class="entry-view-actions">
+        <button class="btn" id="fav" type="button" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'} ${t(e.favorite ? 'entry.unfavorite' : 'action.favorite')}</button>
+        <a class="btn" href="#novo/${encodeURIComponent(e.id)}">${I('pencil')}${t('entry.edit')}</a>
+      </div>
+    </article>`;
+  },
+
+  mount(id) {
+    if (!id) return;
+    document.getElementById('fav')?.addEventListener('click', async () => {
+      const e = await store.getEntry(id);
+      await store.saveEntry({ id, favorite: !e.favorite });
+      render();
+    });
+    document.getElementById('delete')?.addEventListener('click', async () => {
+      const ok = await confirmDialog({ message: t('entry.deleteConfirm'), confirmLabel: t('entry.delete'), danger: true });
+      if (!ok) return;
+      await store.deleteEntry(id);
+      toast(t('entry.deleted'));
+      location.hash = '#notas';
+    });
+  },
+};

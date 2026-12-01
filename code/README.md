@@ -34,8 +34,8 @@ code/
 │   ├── icons.js          Ícones SVG — I('nome')
 │   ├── dates.js          Data de hoje e formatos de data no idioma atual
 │   ├── store.js          Dados do diário salvos no aparelho (registros, tags, configurações)
-│   ├── components.js     Registro de telas (pages) e peças compartilhadas (cartão de registro)
-│   ├── pages/            Uma tela por arquivo: inicio, novo, diario, notas, calendario, tags…
+│   ├── components.js     Registro de telas (pages) e peças compartilhadas: cartão e lista de registros, aviso, diálogo, esc()
+│   ├── pages/            Uma tela por arquivo: inicio, novo (criar/editar), registro (ver), notas, favoritos…
 │   └── app.js            Navegação, cabeçalho, idioma e tema — carregado por último, liga tudo
 ├── assets/icon/          Logo (claro e escuro) e ícone usado como favicon
 ├── scripts/check.js      Verificação de padrão (valores soltos, textos nos 2 idiomas, versão)
@@ -52,9 +52,16 @@ code/
    São scripts comuns (sem `import`), porque módulos não funcionam ao abrir o arquivo direto nem dentro do app Android.
 2. Cada arquivo em `js/pages/` registra uma tela:
    ```js
-   pages.notas = { title: 'notes.title', sub: 'notes.sub', body: () => '...HTML da tela...' };
+   pages.notas = {
+     title: 'notes.title',            // chave de texto (ou função do parâmetro da rota)
+     sub: 'notes.sub',                // linha acima do título
+     body: async (param) => entryList(await store.listEntries()),   // HTML; pode esperar o store
+     actions: (param) => headerButtons.theme(),  // opcional: botões do cabeçalho
+     back: '#inicio',                 // opcional: para onde o voltar leva
+     mount: (param) => { /* opcional: liga cliques depois que a tela aparece */ },
+   };
    ```
-   `title` e `sub` são **chaves de texto** do `i18n.js`.
+   Rotas com parâmetro: `#registro/<id>` chama `body('<id>')`.
 3. O `app.js` olha o endereço (`#notas`, `#calendario`…), monta o cabeçalho e coloca o `body()` da tela no `<main>`.
    Trocar de idioma ou de tela chama `render()` de novo.
 

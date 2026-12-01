@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['inicio', 'novo', 'diario', 'visualizacao', 'notas', 'calendario', 'tags', 'favoritos'];
+const ROUTES = ['inicio', 'novo', 'novo/demo-1', 'registro/demo-1', 'registro/nao-existe', 'diario', 'visualizacao', 'notas', 'calendario', 'tags', 'favoritos'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -27,6 +27,7 @@ const THEMES = ['dark', 'light'];
     for (const route of ROUTES) {
       await page.goto(`${INDEX}#${route}`);
       await page.reload();
+      await page.waitForSelector('.topbar');
       const r = await page.evaluate(() => ({
         title: document.querySelector('.page-title')?.textContent.trim() || '',
         overflow: document.documentElement.scrollWidth > window.innerWidth,
@@ -41,6 +42,62 @@ const THEMES = ['dark', 'light'];
     }
     await context.close();
   }
+  // Fluxo completo de um registro: criar, ver, editar, favoritar, excluir.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`fluxo: erro de JS: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('fluxo: ' + msg); };
+    const texts = sel => page.$$eval(sel, els => els.map(e => e.textContent.trim()));
+    await page.goto(`${INDEX}#novo`);
+    await page.waitForSelector('#save');
+    // salvar vazio mostra erro e não sai da tela
+    await page.click('#save');
+    expect(await page.isVisible('#f-erro'), 'salvar sem texto deveria mostrar erro');
+    await page.fill('#f-titulo', 'Teste <b>sem HTML</b>');
+    await page.fill('#f-texto', 'Primeira linha\nSegunda linha');
+    await page.fill('#f-data', '2026-12-02');
+    await page.click('#save');
+    await page.waitForFunction(() => location.hash === '#inicio');
+    await page.waitForSelector('.entry');
+    expect((await texts('.entry-info strong'))[0] === 'Teste <b>sem HTML</b>', 'novo registro deveria aparecer primeiro no Início, como texto (não HTML)');
+    expect(await page.isVisible('.toast'), 'deveria mostrar o aviso "salvo"');
+    // ver
+    await page.click('.entry >> nth=0');
+    await page.waitForSelector('.entry-view');
+    expect((await texts('.entry-view-body'))[0] === 'Primeira linha\nSegunda linha', 'texto do registro deveria aparecer completo');
+    // editar
+    await page.click('a[href^="#novo/"] >> nth=0');
+    await page.waitForSelector('#entry-form[data-id]');
+    await page.fill('#f-titulo', 'Título editado');
+    await page.click('#save');
+    await page.waitForSelector('.entry-view');
+    expect((await texts('.entry-view-title'))[0] === 'Título editado', 'edição deveria aparecer na tela do registro');
+    // favoritar
+    await page.click('#fav');
+    await page.goto(`${INDEX}#favoritos`);
+    await page.waitForSelector('.entry');
+    expect((await texts('.entry-info strong')).includes('Título editado'), 'favoritado deveria aparecer em Favoritos');
+    // excluir (cancelar e depois confirmar)
+    await page.click('.entry:has-text("Título editado")');
+    await page.waitForSelector('#delete');
+    await page.click('#delete');
+    await page.click('[data-answer="no"]');
+    expect(await page.isVisible('.entry-view'), 'cancelar não deveria excluir');
+    await page.click('#delete');
+    await page.click('[data-answer="yes"]');
+    await page.waitForFunction(() => location.hash === '#notas');
+    await page.waitForSelector('.entries');
+    expect(!(await texts('.entry-info strong')).includes('Título editado'), 'registro excluído não deveria aparecer em Notas');
+    // estado vazio
+    await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
+    await page.goto(`${INDEX}#inicio`);
+    await page.reload();
+    await page.waitForSelector('.topbar');
+    expect(await page.isVisible('.simple-empty'), 'sem registros deveria mostrar o estado vazio');
+    await context.close();
+  }
+
   // Datas reais: o calendário e a tela inicial seguem a data do aparelho.
   const DATE_CASES = [
     // [data simulada, idioma, mês esperado, células do mês, coluna do dia 1 (0 = segunda)]
@@ -78,5 +135,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problema(s) em ${checked} telas.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + calendário em 3 datas).`);
+  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + fluxo de registro + calendário em 3 datas).`);
 })().catch(e => { console.error(e); process.exit(1); });

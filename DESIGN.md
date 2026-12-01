@@ -93,6 +93,12 @@ Use estas classes antes de criar uma nova:
 | `.section-head` | Título de seção + link à direita |
 | `.entries` + `.entry` | Lista de registros |
 | `.text-link` | Link de texto em destaque |
+| `.simple-empty` + `.empty-icon` | Estado vazio de uma lista (use `entryList(lista, {title, hint})`, que já monta) |
+| `toast(msg)` | Aviso rápido no rodapé, some sozinho ("Registro salvo") |
+| `confirmDialog({message, confirmLabel, danger})` | Confirmação antes de ação destrutiva; devolve `Promise<boolean>`. Não use `confirm()`/`alert()`: não aparecem no Android |
+| `.field-error` | Mensagem de erro abaixo de um campo |
+
+Texto digitado pela pessoa sempre passa por `esc()` antes de ir para o HTML.
 
 ## Logo
 O logo (pena + livro) tem duas versões em `code/assets/icon/`: `diary-icon-rosa-v3-2.png` (tema claro) e `diary-icon-rosa-v3-2-dark.png` (tema escuro, rosa claro `#f9b4d3`). Use as duas `<img>` com as classes `logo-light` / `logo-dark`; o CSS mostra a certa conforme o tema. Não use a imagem como `mask` em CSS: o WebView do Android bloqueia máscaras carregadas de arquivo local.

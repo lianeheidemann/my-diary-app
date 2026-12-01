@@ -179,3 +179,33 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 }
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ---- Estado vazio ---- */
+.simple-empty{padding:var(--space-12) var(--space-5);text-align:center}
+.empty-icon{width:var(--date-box);height:var(--date-box);margin:0 auto var(--space-4);border-radius:var(--radius-lg);background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.empty-icon .ico{width:var(--icon-lg);height:var(--icon-lg)}
+.simple-empty h2{margin:0 0 var(--space-2);font-size:var(--text-md)}
+.simple-empty p{margin:0 auto var(--space-5);color:var(--muted);max-width:var(--dialog-max)}
+
+/* ---- Aviso rápido (toast) ---- */
+.toast{position:fixed;z-index:var(--z-toast);left:50%;bottom:calc(var(--nav-pad-bottom) - var(--space-4));transform:translateX(-50%);padding:var(--space-3) var(--space-5);border:var(--border);border-radius:var(--radius-pill);background:var(--surface-2);color:var(--ink);font-size:var(--text-sm);font-weight:var(--weight-semibold);box-shadow:var(--shadow-md)}
+
+/* ---- Diálogo de confirmação ---- */
+.dialog-backdrop{position:fixed;inset:0;z-index:var(--z-dialog);display:grid;place-items:center;padding:var(--space-4);background:var(--overlay)}
+.dialog{width:min(100%,var(--dialog-max));padding:var(--space-6)}
+.dialog p{margin:0 0 var(--space-5)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
+.btn-danger{background:var(--danger);box-shadow:none}
+.btn-icon-danger:hover{color:var(--danger);border-color:var(--danger)}
+
+/* ---- Formulário de registro ---- */
+.field-error{margin:0;color:var(--danger);font-size:var(--text-sm)}
+.form-note{margin:0;font-size:var(--text-sm)}
+input[type=date].input{appearance:auto;-webkit-appearance:auto}
+
+/* ---- Ver registro ---- */
+.entry-view .eyebrow{display:block}
+.entry-view-title{font-size:var(--text-lg);letter-spacing:var(--tracking-snug);margin:0 0 var(--space-4);overflow-wrap:anywhere}
+.entry-view-body{white-space:pre-wrap;line-height:var(--leading-relaxed);overflow-wrap:anywhere}
+.entry-view-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-6);padding-top:var(--space-4);border-top:var(--border)}
+.btn .ico{width:var(--icon-sm);height:var(--icon-sm)}
