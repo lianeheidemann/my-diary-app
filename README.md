@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/pink-dark-v1.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/readme/pink-ligth-v1.png">
+    <img width="150" alt="My Diary logo: quill over an open book" src="assets/readme/pink-ligth-v1.png">
+  </picture>
+</p>
+
 <h1 align="center">My Diary</h1>
 
 <p align="center">
