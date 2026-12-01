@@ -24,6 +24,10 @@ Todos os valores visuais vivem em **`code/styles/tokens.css`**. Telas e componen
 
 O tema escuro redefine as mesmas variáveis em `[data-theme=dark]`. Componentes nunca testam o tema — só usam as variáveis.
 
+### Paleta da marca
+
+A identidade usa os rosas-framboesa e rosas claros do ícone: o tema claro combina fundos com leve tom rosado, superfícies brancas e acentos em framboesa; o tema escuro usa fundos ameixa e acentos rosa mais luminosos. Os tokens `--paper*` e `--leaf*` também acompanham essa paleta sem perder a leitura confortável da página do livro.
+
 ### Tipografia
 | Token | px | Uso |
 |---|---|---|

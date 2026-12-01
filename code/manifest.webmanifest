@@ -3,8 +3,8 @@
   "short_name": "Diário",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f7f6fa",
-  "theme_color": "#f7f6fa",
+  "background_color": "#fff7fa",
+  "theme_color": "#fff7fa",
   "icons": [
     {
       "src": "assets/icon/diary-icon-rosa-v3-1.png",

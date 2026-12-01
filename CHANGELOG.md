@@ -4,6 +4,12 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.1.2] - 2026-12-01
+
+### Alterado
+- Paleta dos temas claro/escuro alinhada aos tons rosa-framboesa do ícone do app.
+- Barras do sistema no Android usam as cores de fundo dos temas (`bg` / `bg_dark`).
+
 ## [1.1.1] - 2026-12-01
 
 ### Adicionado
