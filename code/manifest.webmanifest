@@ -7,9 +7,8 @@
   "theme_color": "#f7f6fa",
   "icons": [
     {
-      "src": "assets/icon/diary-icon.webp",
-      "sizes": "512x512",
-      "type": "image/webp"
+      "src": "assets/icon/diary-icon-rosa-v3-1.png",
+      "type": "image/png"
     }
   ]
 }

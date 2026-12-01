@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f6fa"><meta name="app-version" content="1.1.0"><link rel="icon" type="image/webp" sizes="512x512" href="assets/icon/diary-icon.webp"><link rel="manifest" href="manifest.webmanifest"><title>Meu Diário</title>
+<meta name="theme-color" content="#f7f6fa"><meta name="app-version" content="1.1.1"><link rel="icon" type="image/png" href="assets/icon/diary-icon-rosa-v3-1.png"><link rel="manifest" href="manifest.webmanifest"><title>Meu Diário</title>
 <link rel="stylesheet" href="styles/tokens.css">
 <style>
 /* Usa somente variáveis de styles/tokens.css. Guia: DESIGN.md */
@@ -185,7 +185,7 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 <body>
 <div class="app">
 <aside class="sidebar">
-<a class="brand" href="#inicio"><img class="brand-mark" src="assets/icon/diary-icon.webp" alt="">Meu Diário</a>
+<a class="brand" href="#inicio"><img class="brand-mark" src="assets/icon/diary-icon-rosa-v3-2.png" alt="">Meu Diário</a>
 <div class="nav-label">Seu espaço</div><nav class="nav">
 <a href="#inicio" data-nav="inicio"><svg class="ico" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Início</a>
 <a href="#diario" data-nav="diario"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 10h9M8 14h9M8 18h6"/></svg>Diário</a>
@@ -223,7 +223,7 @@ favoritos:{title:'Favoritos',sub:'Registros que você marcou para encontrar com 
 function entry(day,month,title,date){return '<a class="entry" href="#diario"><div class="date-box">'+day+'<small>'+month+'</small></div><div class="entry-info"><strong>'+title+'</strong><span>'+date+'</span></div><button class="star" type="button" aria-label="Favoritar" aria-pressed="false">☆</button></a>'}
 const APP_VERSION=document.querySelector('meta[name=app-version]').content;
 function render(){let key=location.hash.slice(1)||'inicio';if(key==='home')key='inicio';if(key==='livro')key='diario';if(!pages[key])key='inicio';let p=pages[key];document.title=p.title+' · Meu Diário';
-const brand='<span class="brand-inline"><img class="brand-mark" src="assets/icon/diary-icon.webp" alt="">Meu Diário</span>';
+const brand='<span class="brand-inline"><img class="brand-mark" src="assets/icon/diary-icon-rosa-v3-2.png" alt="">Meu Diário</span>';
 const back=key==='inicio'?'':'<a class="icon-btn back" href="#inicio" aria-label="Voltar">'+I('backarrow')+'</a>';
 const title=key==='inicio'?'<h1 class="page-title"><span class="desktop-title">Início</span><span class="mobile-brand">'+brand+'</span></h1>':'<h1 class="page-title">'+p.title+'</h1>';
 const theme='<button class="icon-btn" id="theme" type="button" aria-label="Alternar tema">'+I('moon')+'</button>';
