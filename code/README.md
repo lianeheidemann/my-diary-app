@@ -1,4 +1,4 @@
-<h1 align="center"># My Diary code</h1>
+<h1 align="center">My Diary code</h1>
 
 <p align="center">
   <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white">
