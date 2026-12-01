@@ -29,6 +29,19 @@ jobs:
       - name: Verificar padrão visual e versão
         run: node code/scripts/check.js
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: code/package-lock.json
+
+      - name: Teste de telas (Playwright)
+        working-directory: code
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm test
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

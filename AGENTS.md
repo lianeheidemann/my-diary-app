@@ -25,5 +25,6 @@ Estrutura da interface (`code/`): `index.html` (esqueleto e ordem dos scripts) �
 
 ## Antes de concluir
 - `node code/scripts/check.js` (tokens + versão) sem erros.
+- `cd code && npm test` (teste de telas) sem erros.
 - Para o APK: `cd code/android && ./gradlew assembleRelease lint` (lint com 0 avisos).
 - `code/index.html`, `code/styles/`, `code/js/`, `code/assets/` e `code/manifest.webmanifest` são copiados para o APK pelo Gradle; arquivos novos que a página carrega precisam entrar na tarefa `copyWebAssets` de `code/android/app/build.gradle`.
