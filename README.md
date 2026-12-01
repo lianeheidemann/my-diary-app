@@ -1,4 +1,4 @@
-# My Diary (Meu Diário)
+<h1 align="center">My Diary (Meu Diário)</h1>
 
 <p align="center">
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml"><img alt="Build do Android" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20Android"></a>
