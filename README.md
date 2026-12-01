@@ -26,6 +26,8 @@ Protótipo responsivo de interface para um aplicativo de diário, inspirado nas 
 
 ## Como visualizar
 
+Como o código está organizado: [`code/README.md`](code/README.md).
+
 Abra `code/index.html` em um navegador. O protótipo não exige instalação nem dependências.
 
 ## Padrão visual
