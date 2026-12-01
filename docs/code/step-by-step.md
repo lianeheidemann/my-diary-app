@@ -34,7 +34,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js.
 - [ ] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, notes.js.
 - [x] 13. **Rich text editor.** Replace the textarea with a `contenteditable` editor with clean (sanitized) HTML; B/I/U/S, list and checklist buttons. Hide the buttons that do nothing (π, link, microphone). Files: js/editor.js, new.js.
-- [ ] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.
+- [x] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.
 
 ## Phase 2 — Settings and data
 - [x] 15. **Settings screen.** `#settings` (gear button) with the sections Appearance (theme), Data, Security, Reminder and About (version). For now only the theme section works. Files: settings.js, app.js. _Theme, language and data (backup) work; Security and Reminder show "coming soon" until steps 21–25._

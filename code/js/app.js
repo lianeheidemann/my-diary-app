@@ -36,7 +36,7 @@ function currentRoute() {
 const headerButtons = {
   lang: () => `<button class="icon-btn lang-btn" id="lang" type="button" aria-label="${t('lang.switch')}" title="${t('lang.switch')}">${t('lang.button')}</button>`,
   theme: () => `<button class="icon-btn" id="theme" type="button" aria-label="${t('action.theme')}">${I('moon')}</button>`,
-  search: () => `<button class="icon-btn" type="button" aria-label="${t('action.search')}">${I('search')}</button>`,
+  search: () => `<a class="icon-btn" href="#search" aria-label="${t('action.search')}" title="${t('action.search')}">${I('search')}</a>`,
   settings: () => `<a class="icon-btn" href="#settings" aria-label="${t('action.settings')}" title="${t('action.settings')}">${I('settings')}</a>`,
 };
 

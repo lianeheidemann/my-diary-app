@@ -292,3 +292,11 @@ label.attach{cursor:pointer}
 .rich ul[data-type=checklist]>li[data-checked=true]{color:var(--muted);text-decoration:line-through}
 .book .rich ul[data-type=checklist]>li:before{border-color:var(--leaf-stem)}
 .book .rich ul[data-type=checklist]>li[data-checked=true]:before{background:var(--leaf-stem)}
+
+/* ---- Search ---- */
+.search-box{margin-bottom:var(--space-5)}
+.search-box .input{padding-right:var(--space-4)}
+.search-count{margin:0 0 var(--space-3);font-size:var(--text-sm);color:var(--muted)}
+.entry-info .search-snippet{display:block;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);opacity:.8}
+.search-snippet mark{background:var(--accent-soft);color:var(--accent);border-radius:var(--radius-sm);padding:0 calc(var(--space-1) / 2)}
+.search-box input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}

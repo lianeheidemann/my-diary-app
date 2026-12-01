@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'notes', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites'];
+const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'notes', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites', 'search', 'search/ideas'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -337,6 +337,39 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Search: by title, text and tag, accent-insensitive, words kept in the address.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`search: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('search: ' + msg); };
+    const titles = () => page.$$eval('#search-results .entry-info strong', els => els.map(e => e.textContent));
+    const search = async q => { await page.fill('#q', q); await page.waitForTimeout(50); };
+    await page.goto(`${INDEX}#home`);
+    await page.waitForSelector('a[href="#search"]');
+    await page.click('a[href="#search"]');
+    await page.waitForSelector('#q');
+    expect(await page.evaluate(() => document.activeElement.id === 'q'), 'search field should get the focus');
+    await search('tech');
+    expect((await titles()).join() === 'Thoughts on the tech event', `title search, got ${await titles()}`);
+    await search('innovation');
+    expect((await titles()).join() === 'Thoughts on the tech event' && (await page.textContent('.search-snippet mark')) === 'innovation', 'text search with a highlighted snippet');
+    await search('personal');
+    expect((await titles()).join() === 'Planning the week,Small wins', `tag search, got ${await titles()}`);
+    await search('PLANNING week');
+    expect((await titles()).join() === 'Planning the week', 'every word must match, case-insensitive');
+    await search('zzz');
+    expect(await page.isVisible('#search-results .simple-empty'), 'no results shows the empty state');
+    expect(await page.evaluate(() => location.hash) === '#search/zzz', 'the address keeps the words');
+    // accents, in Portuguese
+    await page.evaluate(() => localStorage.setItem('lang', 'pt'));
+    await page.goto(`${INDEX}#search/inspiracao`);
+    await page.reload();
+    await page.waitForSelector('#search-results .entry');
+    expect((await titles()).join() === 'Uma conversa que me inspirou', `accent-insensitive tag search, got ${await titles()}`);
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -392,5 +425,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -155,12 +155,12 @@ async function hydratePhotos(root) {
 /** Displayed title: the one typed by the user or, for samples, the translated text. */
 const entryTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('entry.untitled');
 
-/** Card for a store entry (Home list, Notes, Favorites…). */
-function entryCard(e) {
+/** Card for a store entry (Home list, Notes, Favorites…). `extra`: optional HTML line under the date (e.g. a search snippet). */
+function entryCard(e, extra = '') {
   const d = fromIso(e.date);
   return `<a class="entry" href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
     <div class="date-box">${dayNum(d)}<small>${monShort(d)}</small></div>
-    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${e.images && e.images.length ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: e.images.length })}">${I('image')}${e.images.length}</span>` : ''}</span></div>
+    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${e.images && e.images.length ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: e.images.length })}">${I('image')}${e.images.length}</span>` : ''}</span>${extra}</div>
     <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button>
   </a>`;
 }
