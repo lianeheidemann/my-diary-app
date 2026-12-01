@@ -31,7 +31,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 8. **Favorites.** The star saves to the store; the Favorites screen filters. Files: components.js, favorites.js.
 - [x] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js.
 - [x] 10. **Book.** Page through the real entries (arrows and swipe), "n / total" indicator, open an entry's page. Files: diary.js.
-- [ ] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js. _Partial: the current month is real (step 4); month navigation and entry marks are missing._
+- [x] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js.
 - [ ] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, notes.js.
 - [ ] 13. **Rich text editor.** Replace the textarea with a `contenteditable` editor with clean (sanitized) HTML; B/I/U/S, list and checklist buttons. Hide the buttons that do nothing (π, link, microphone). Files: js/editor.js, new.js.
 - [ ] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.

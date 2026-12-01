@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'notes', 'calendar', 'tags', 'tags/tag-ideas', 'favorites'];
+const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'notes', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -266,6 +266,32 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Calendar: month navigation, marked days, entries of a day.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`calendar: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('calendar: ' + msg); };
+    await page.clock.setFixedTime(new Date('2026-12-10T10:00:00'));
+    await page.goto(`${INDEX}#calendar`);
+    await page.waitForSelector('.calendar-grid');
+    expect((await page.textContent('.calendar-month')) === 'December 2026', 'should open the current month');
+    expect((await page.$$eval('.has-entry', els => els.map(e => e.textContent))).join() === '1', 'December should mark day 1');
+    await page.click('[aria-label="Previous month"]');
+    await page.waitForFunction(() => document.querySelector('.calendar-month')?.textContent === 'November 2026');
+    expect((await page.$$eval('.has-entry', els => els.map(e => e.textContent))).join() === '19,24,28,30', 'November should mark 19, 24, 28 and 30');
+    await page.click('.day:text-is("28")');
+    await page.waitForSelector('.calendar-day .entry');
+    expect((await page.$$eval('.calendar-day .entry-info strong', els => els.map(e => e.textContent))).join() === 'Ideas for the project', 'day 28 should list its entry');
+    await page.click('.day:text-is("27")');
+    await page.waitForSelector('.calendar-day .simple-empty');
+    expect(true, 'a day without entries shows the empty state');
+    await page.click('.calendar-foot a');
+    await page.waitForFunction(() => document.querySelector('.calendar-month')?.textContent === 'December 2026');
+    expect(true, 'Today goes back to the current month');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -298,8 +324,9 @@ const THEMES = ['dark', 'light'];
     await page.evaluate(l => localStorage.setItem('lang', l), lang);
     await page.goto(`${INDEX}#calendar`);
     await page.reload();
+    await page.waitForSelector('.calendar-month');
     const cal = await page.evaluate(() => {
-      const spans = [...document.querySelectorAll('.calendar-grid span')].slice(7);
+      const spans = [...document.querySelectorAll('.calendar-grid > *')].slice(7);
       return {
         month: document.querySelector('.calendar-month').textContent,
         cells: spans.length,
@@ -320,5 +347,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + tags + book + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + tags + book + calendar + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

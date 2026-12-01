@@ -7,6 +7,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ### Added
 - **Tags** (step 9): create, rename and delete tags on the Tags screen, with the real number of entries; open a tag to see its entries (`#tags/<id>`); choose tags (or create one) when writing an entry; the entry screen shows its tags.
 - **Book** (step 10): pages through the real entries in chronological order, opening on the newest; turn pages with the arrows, by swiping or with the ← → keys; "n / total" indicator, the entry's title and photos on the page, and a link to open the entry (`#diary/<id>` opens a given page).
+- **Calendar** (step 11): navigate between months (with a Today button), days with entries are marked and the month shows its entry count; tapping a day lists its entries (`#calendar/YYYY-MM` and `#calendar/YYYY-MM-DD`).
 
 ### Changed
 - Home screen: the decorative ✦ symbol on the welcome card was removed.
