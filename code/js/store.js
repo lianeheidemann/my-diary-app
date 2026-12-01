@@ -1,24 +1,25 @@
-/* Camada de dados do diário. Tudo fica só no aparelho.
+/* Diary data layer. Everything stays on the device.
 
-   Onde guarda:
-   - IndexedDB (banco "my-diary": "kv" com os dados e "images" com as fotos), quando disponível;
-   - localStorage como reserva (Node nos testes, ou se o IndexedDB falhar no aparelho).
-   Na primeira abertura com IndexedDB, os dados antigos do localStorage ('diario.dados') são
-   migrados automaticamente; a chave antiga só é apagada depois da gravação confirmada.
+   Where it is stored:
+   - IndexedDB (database "my-diary": "kv" with the data and "images" with the photos), when available;
+   - localStorage as a fallback (Node in the tests, or if IndexedDB fails on the device).
+   On the first launch with IndexedDB, old localStorage data ('diario.dados') is migrated
+   automatically; the old key is only removed after the write is confirmed.
+   The localStorage key names keep their original (Portuguese) spelling so existing data is found.
 
-   Formato dos dados: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
-   Entry: { id, date:'AAAA-MM-DD', title, titleKey?, body, bodyKey?, tags:[tagId], images:[imageId],
-            favorite, createdAt, updatedAt }   (titleKey/bodyKey: exemplos traduzidos via i18n)
+   Data format: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
+   Entry: { id, date:'YYYY-MM-DD', title, titleKey?, body, bodyKey?, tags:[tagId], images:[imageId],
+            favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
-   Foto:  data URL (image/jpeg), guardada à parte, pelo id.
+   Photo: data URL (image/jpeg), stored separately, by id.
 
-   API pública (toda assíncrona): listEntries, getEntry, saveEntry, deleteEntry, listTags, saveTag,
+   Public API (all asynchronous): listEntries, getEntry, saveEntry, deleteEntry, listTags, saveTag,
    deleteTag, getSetting, setSetting, saveImage, getImage, exportAll, importAll, summarize, reset. */
 const store = (() => {
   const LS_KEY = 'diario.dados';
   const LS_IMG = 'diario.img.';
   const DB_NAME = 'my-diary';
-  const SCHEMA_VERSION = 2;           // 2: registros ganharam "images"
+  const SCHEMA_VERSION = 2;           // 2: entries gained "images"
   const BACKUP_FORMAT = 1;
 
   const SEED_TAGS = ['ideas', 'events', 'personal', 'projects', 'inspiration']
@@ -45,7 +46,7 @@ const store = (() => {
   }
   const seed = () => ({ schemaVersion: SCHEMA_VERSION, entries: SEED_ENTRIES.map(normalizeEntry), tags: copy(SEED_TAGS), settings: {} });
 
-  /* Migrações do formato: MIGRATIONS[n] leva da versão n para n+1. */
+  /* Format migrations: MIGRATIONS[n] goes from version n to n+1. */
   const MIGRATIONS = {
     0: d => ({ ...seed(), ...d }),
     1: d => ({ ...d, entries: (d.entries || []).map(normalizeEntry) }),
@@ -60,7 +61,7 @@ const store = (() => {
     return data;
   }
 
-  /* ---------- Onde guardar ---------- */
+  /* ---------- Where to store ---------- */
   const lsBackend = {
     kind: 'localStorage',
     async load() { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { return null; } },
@@ -107,13 +108,13 @@ const store = (() => {
 
   function openIdb() {
     return new Promise((resolve, reject) => {
-      if (typeof indexedDB === 'undefined') return reject(new Error('sem IndexedDB'));
-      const timer = setTimeout(() => reject(new Error('IndexedDB não respondeu')), 3000);
+      if (typeof indexedDB === 'undefined') return reject(new Error('no IndexedDB'));
+      const timer = setTimeout(() => reject(new Error('IndexedDB did not respond')), 3000);
       let r;
       try { r = indexedDB.open(DB_NAME, 1); } catch (e) { clearTimeout(timer); return reject(e); }
       r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('images'); };
       r.onsuccess = () => { clearTimeout(timer); resolve(r.result); };
-      r.onerror = r.onblocked = () => { clearTimeout(timer); reject(r.error || new Error('IndexedDB bloqueado')); };
+      r.onerror = r.onblocked = () => { clearTimeout(timer); reject(r.error || new Error('IndexedDB blocked')); };
     });
   }
 
@@ -127,7 +128,7 @@ const store = (() => {
       backend = idbBackend(db);
       let data = await backend.load();
       if (!data && typeof localStorage !== 'undefined' && localStorage.getItem(LS_KEY)) {
-        // Migração localStorage → IndexedDB (dados e fotos).
+        // localStorage → IndexedDB migration (data and photos).
         data = await lsBackend.load();
         const images = await lsBackend.allImages();
         for (const [id, url] of Object.entries(images)) await backend.putImage(id, url);
@@ -148,7 +149,7 @@ const store = (() => {
   }
   function load() { return (ready = ready || init()).then(() => cache); }
   async function persist() {
-    try { await backend.save(cache); } catch (e) { console.warn('store: não foi possível gravar', e); throw e; }
+    try { await backend.save(cache); } catch (e) { console.warn('store: could not save', e); throw e; }
   }
 
   const byDateDesc = (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
@@ -156,10 +157,10 @@ const store = (() => {
 
   return {
     SCHEMA_VERSION,
-    /** 'indexedDB' ou 'localStorage' (depois do primeiro uso). */
+    /** 'indexedDB' or 'localStorage' (after first use). */
     async storageKind() { await load(); return backend.kind; },
 
-    /* ---------- Registros ---------- */
+    /* ---------- Entries ---------- */
     /** opts: { sort: 'newest'|'oldest', tag: tagId, favorite: true } */
     async listEntries(opts = {}) {
       let list = (await load()).entries.slice();
@@ -170,7 +171,7 @@ const store = (() => {
       return copy(list);
     },
     async getEntry(id) { return copy((await load()).entries.find(e => e.id === id) || null); },
-    /** Cria (sem id) ou atualiza (com id). Fotos removidas do registro são apagadas. */
+    /** Creates (no id) or updates (with id). Photos removed from the entry are deleted. */
     async saveEntry(entry) {
       const data = await load();
       const i = entry.id ? data.entries.findIndex(e => e.id === entry.id) : -1;
@@ -210,20 +211,20 @@ const store = (() => {
       await persist();
     },
 
-    /* ---------- Configurações ---------- */
+    /* ---------- Settings ---------- */
     async getSetting(key, fallback = null) {
       const v = (await load()).settings[key];
       return v === undefined ? fallback : copy(v);
     },
     async setSetting(key, value) { (await load()).settings[key] = copy(value); await persist(); },
 
-    /* ---------- Fotos ---------- */
-    /** Guarda uma foto (data URL) e devolve o id. Use o id em entry.images. */
+    /* ---------- Photos ---------- */
+    /** Stores a photo (data URL) and returns its id. Use the id in entry.images. */
     async saveImage(dataUrl) { await load(); const id = newId('img'); await backend.putImage(id, dataUrl); return id; },
     async getImage(id) { await load(); return backend.getImage(id); },
 
     /* ---------- Backup ---------- */
-    /** Tudo num objeto só (dados + fotos), pronto para JSON.stringify. */
+    /** Everything in a single object (data + photos), ready for JSON.stringify. */
     async exportAll() {
       const data = await load();
       const all = await backend.allImages();
@@ -231,19 +232,19 @@ const store = (() => {
       const images = Object.fromEntries(Object.entries(all).filter(([id]) => used.has(id)));
       return { app: 'my-diary', format: BACKUP_FORMAT, schemaVersion: SCHEMA_VERSION, exportedAt: now(), data: copy(data), images };
     },
-    /** Contagens para mostrar antes de importar. Aceita um backup ou nada (= dados atuais). */
+    /** Counts to show before importing. Accepts a backup or nothing (= current data). */
     async summarize(backup) {
       const d = backup ? backup.data : await load();
       const images = backup ? Object.keys(backup.images || {}).length : (await load()).entries.reduce((n, e) => n + e.images.length, 0);
       return { entries: d.entries.length, tags: d.tags.length, images };
     },
-    /** Confere se o objeto é um backup válido. Lança Error('invalid' | 'newer'). */
+    /** Checks that the object is a valid backup. Throws Error('invalid' | 'newer'). */
     validateBackup(backup) {
       if (!isBackup(backup)) throw new Error('invalid');
       if ((backup.schemaVersion || 0) > SCHEMA_VERSION || (backup.format || 0) > BACKUP_FORMAT) throw new Error('newer');
       return true;
     },
-    /** Substitui TODOS os dados e fotos pelos do backup. */
+    /** Replaces ALL data and photos with the backup's. */
     async importAll(backup) {
       this.validateBackup(backup);
       await load();
@@ -253,7 +254,7 @@ const store = (() => {
       await persist();
     },
 
-    /** Apaga tudo e volta aos exemplos. */
+    /** Erases everything and goes back to the samples. */
     async reset() { await load(); await backend.clearImages(); cache = seed(); await persist(); },
   };
 })();

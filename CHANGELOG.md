@@ -1,122 +1,129 @@
 # Changelog
 
-Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Não lançado]
+## [Unreleased]
 
-### Adicionado
-- Versão web publicada no GitHub Pages (`.github/workflows/pages.yml`) a cada push na `main`.
+### Added
+- Web version published to GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`.
+
+### Changed
+- Documentation, code comments, file names and messages translated to English.
+- Screen routes in English: `#home`, `#new`, `#entry/<id>`, `#diary`, `#view`, `#notes`, `#calendar`, `#tags`, `#favorites`, `#settings` (files in `code/js/pages/` renamed to match). The old Portuguese routes (`#inicio`, `#registro/<id>`, `#configuracoes`…) still work.
+- Preferences saved as `lang` and `theme`; choices saved under the old keys (`idioma`, `tema`) are still read. Stored diary data is unchanged.
+- Icon files renamed from `diary-icon-rosa-*` to `diary-icon-pink-*`; Java package `com.mydiary.app` (the Android `applicationId` stays `com.meudiario.app`, so updates install over existing installs).
+- `android.yml` workflow input renamed from `substituir_apk` to `replace_apk`.
 
 ## [1.6.0] - 2026-12-01
 
-### Adicionado
-- **Fotos nos registros**: botões galeria e câmera anexam até 10 fotos (reduzidas para no máximo 1600px), com miniaturas no formulário (com remover), na tela do registro (toque para ampliar) e um indicador nos cartões da lista. Um registro pode ter só fotos. Excluir o registro apaga as fotos; o backup as inclui.
-- Android: exportar backup abre o "Salvar como" do sistema; campos de arquivo abrem o seletor do sistema (galeria/arquivos) e a câmera quando a página pede foto.
-- **Backup**: em Configurações → Seus dados, exportar um arquivo `my-diary-backup-AAAA-MM-DD.json` (registros, tags e fotos) e importar de volta, com resumo e confirmação antes de substituir; arquivos inválidos ou de versão mais nova são recusados.
-- Dados guardados em **IndexedDB** (com espaço para fotos), com migração automática do armazenamento anterior; se o IndexedDB não estiver disponível, continua no armazenamento antigo.
-- Tela **Configurações** (engrenagem da tela inicial): tema, idioma, seus dados, segurança e lembrete (em breve) e versão.
+### Added
+- **Photos in entries**: the gallery and camera buttons attach up to 10 photos (resized to at most 1600px), with thumbnails in the form (with remove), on the entry screen (tap to enlarge) and an indicator on the list cards. An entry can have only photos. Deleting the entry deletes its photos; the backup includes them.
+- Android: exporting a backup opens the system "Save as"; file fields open the system picker (gallery/files) and the camera when the page asks for a photo.
+- **Backup**: in Settings → Your data, export a `my-diary-backup-YYYY-MM-DD.json` file (entries, tags and photos) and import it back, with a summary and confirmation before replacing; invalid or newer-version files are rejected.
+- Data stored in **IndexedDB** (with room for photos), with automatic migration from the previous storage; if IndexedDB is not available, it stays on the old storage.
+- **Settings** screen (gear on the home screen): theme, language, your data, security and reminder (coming soon) and version.
 
 ## [1.5.0] - 2026-12-01
 
-### Adicionado
-- Registros de verdade (etapas 5–8): **salvar** um registro novo (data, título, texto) com aviso "Registro salvo"; Início, Notas e Favoritos mostram os registros guardados no aparelho, com tela de lista vazia; **ver** um registro (`#registro/<id>`), **editar** (`#novo/<id>`) e **excluir** com confirmação; a **estrela** favorita e fica salva.
-- Componentes: aviso rápido (`toast`), diálogo de confirmação próprio (`confirmDialog`, funciona no Android), `entryList`/`entryCard` e `esc()` para mostrar texto digitado com segurança.
-- Teste de telas cobre o fluxo completo de um registro (criar, ver, editar, favoritar, excluir, lista vazia).
+### Added
+- Real entries (steps 5–8): **save** a new entry (date, title, text) with an "Entry saved" notice; Home, Notes and Favorites show the entries stored on the device, with an empty-list screen; **view** an entry (`#entry/<id>`), **edit** it (`#new/<id>`) and **delete** it with confirmation; the **star** favorites it and is saved.
+- Components: quick notice (`toast`), custom confirmation dialog (`confirmDialog`, works on Android), `entryList`/`entryCard` and `esc()` to show typed text safely.
+- The screen test covers the full entry flow (create, view, edit, favorite, delete, empty list).
 
-### Alterado
-- `js/app.js` reorganizado: cada tela declara os próprios botões do cabeçalho (`actions`), o destino do voltar (`back`) e pode carregar dados de forma assíncrona; rotas aceitam parâmetro (`#tela/<id>`).
+### Changed
+- `js/app.js` reorganized: each screen declares its own header buttons (`actions`), the back target (`back`) and can load data asynchronously; routes accept a parameter (`#screen/<id>`).
 
 ## [1.4.0] - 2026-12-01
 
-### Alterado
-- Lista de registros: abaixo do título aparecem só o dia da semana e o ano (dia e mês já estão na caixa à esquerda).
-- Datas reais: tela inicial, novo registro e calendário usam a data do aparelho (antes, fixa em 1º/12/2026). O calendário monta qualquer mês, inclusive os de 6 semanas.
+### Changed
+- Entry list: below the title only the weekday and year are shown (day and month are already in the box on the left).
+- Real dates: the home screen, new entry and calendar use the device's date (previously fixed at 12/1/2026). The calendar builds any month, including 6-week ones.
 
-### Adicionado
-- `code/README.md` explicando a organização do código.
-- Camada de dados `code/js/store.js` (registros, tags e configurações no aparelho, API assíncrona, `schemaVersion` e migrações), com testes em `code/tests/store.test.js`. Ainda não usada pelas telas.
-- Teste de telas (`code/tests/smoke.js`, Playwright): abre as 8 rotas em 390px e 1280px, em inglês/português e tema escuro/claro; falha com erro de JS, arquivo não carregado ou rolagem horizontal. Roda no CI (`npm test` em `code/`).
+### Added
+- `code/README.md` explaining how the code is organized.
+- Data layer `code/js/store.js` (entries, tags and settings on the device, asynchronous API, `schemaVersion` and migrations), with tests in `code/tests/store.test.js`. Not used by the screens yet.
+- Screen test (`code/tests/smoke.js`, Playwright): opens the 8 routes at 390px and 1280px, in English/Portuguese and dark/light theme; fails on a JS error, a file that didn't load or horizontal scrolling. Runs in CI (`npm test` in `code/`).
 
 ## [1.3.2] - 2026-12-01
 
-### Adicionado
-- Release automático: a cada envio para a `main`, o CI publica o release `vX.Y.Z` (do arquivo `VERSION`) com o APK `MyDiary-vX.Y.Z.apk` e o texto desta seção do CHANGELOG, se ele ainda não existir.
+### Added
+- Automatic release: on every push to `main`, CI publishes the `vX.Y.Z` release (from the `VERSION` file) with the `MyDiary-vX.Y.Z.apk` APK and the text of this CHANGELOG section, if it doesn't exist yet.
 
-### Alterado
-- Código da interface separado em arquivos: `styles/app.css`, `js/icons.js`, `js/dates.js`, `js/components.js`, `js/app.js` e uma tela por arquivo em `js/pages/` (sem mudança visual). `check.js` passa a verificar esses arquivos.
-- APK e artefato do GitHub passam a se chamar `MyDiary.apk` / `MyDiary-apk` (projeto Gradle `MyDiary`); releases com título "My Diary".
-- Actions do CI atualizadas (checkout v7, setup-java v6, setup-gradle v6, upload-artifact v7), removendo os avisos de Node.js 20 obsoleto.
+### Changed
+- Interface code split into files: `styles/app.css`, `js/icons.js`, `js/dates.js`, `js/components.js`, `js/app.js` and one screen per file in `js/pages/` (no visual change). `check.js` now checks these files.
+- APK and GitHub artifact are now named `MyDiary.apk` / `MyDiary-apk` (Gradle project `MyDiary`); releases titled "My Diary".
+- CI actions updated (checkout v7, setup-java v6, setup-gradle v6, upload-artifact v7), removing the deprecated Node.js 20 warnings.
 
 ## [1.3.1] - 2026-12-01
 
-### Corrigido
-- Ícone adaptável Android agora reserva área segura para exibir a pena e o livro sem corte no launcher.
+### Fixed
+- The Android adaptive icon now reserves a safe zone so the quill and book show without being cropped by the launcher.
 
 ## [1.3.0] - 2026-12-01
 
-### Alterado
-- Modo escuro passa a ser o padrão na primeira abertura (navegador e Android, incluindo a tela de abertura e as barras do sistema); a escolha feita no botão de tema continua salva.
+### Changed
+- Dark mode is now the default on first launch (browser and Android, including the splash screen and system bars); the choice made with the theme button is still saved.
 
-### Adicionado
-- Imagens das interfaces no README (`docs/images/`).
+### Added
+- Interface images in the README (`docs/images/`).
 
 ## [1.2.1] - 2026-12-01
 
-### Corrigido
-- Logo do cabeçalho bem mais claro no modo escuro (`diary-icon-rosa-v3-2-dark.png`, rosa `#f9b4d3`); no modo claro continua a arte original.
+### Fixed
+- Header logo much lighter in dark mode (`diary-icon-pink-v3-2-dark.png`, pink `#f9b4d3`); light mode keeps the original artwork.
 
 ## [1.2.0] - 2026-12-01
 
-### Adicionado
-- Interface em inglês por padrão ("My Diary"), com botão EN/PT no cabeçalho da tela inicial para trocar para português; a escolha fica salva.
-- Textos centralizados em `code/js/i18n.js`; datas e calendário formatados no idioma escolhido.
-- `check.js` confere se inglês e português têm as mesmas chaves de texto.
+### Added
+- Interface in English by default ("My Diary"), with an EN/PT button in the home screen header to switch to Portuguese; the choice is saved.
+- Text centralized in `code/js/i18n.js`; dates and calendar formatted in the chosen language.
+- `check.js` verifies that English and Portuguese have the same text keys.
 
-### Alterado
-- Nome do app Android e do manifest web: "My Diary".
+### Changed
+- Android app and web manifest name: "My Diary".
 
 ## [1.1.2] - 2026-12-01
 
-### Alterado
-- Paleta dos temas claro/escuro alinhada aos tons rosa-framboesa do ícone do app.
-- Barras do sistema no Android usam as cores de fundo dos temas (`bg` / `bg_dark`).
+### Changed
+- Light/dark theme palette aligned with the raspberry-pink tones of the app icon.
+- Android system bars use the themes' background colors (`bg` / `bg_dark`).
 
 ## [1.1.1] - 2026-12-01
 
-### Adicionado
-- Roteiro de implementação em etapas: `docs/code/step-by-step.md`.
+### Added
+- Step-by-step implementation roadmap: `docs/code/step-by-step.md`.
 
-### Alterado
-- Código (interface web, Android e scripts) movido para a pasta `code/`.
-- Novas artes de marca: `diary-icon-rosa-v3-2.png` como logo da interface; `diary-icon-rosa-v3-1.png` como favicon/manifest e base do ícone do app Android (pena e livro brancos sobre degradê rosa, com versão monocromática para ícones temáticos).
-- Branch de desenvolvimento passa a se chamar `develop`; `main` recebe as versões integradas.
+### Changed
+- Code (web interface, Android and scripts) moved to the `code/` folder.
+- New brand artwork: `diary-icon-pink-v3-2.png` as the interface logo; `diary-icon-pink-v3-1.png` as favicon/manifest and base of the Android app icon (white quill and book over a pink gradient, with a monochrome version for themed icons).
+- The development branch is now called `develop`; `main` receives the integrated versions.
 
 ## [1.1.0] - 2026-12-01
 
-### Adicionado
-- Padrão visual em `styles/tokens.css`: cores, escala de fontes, espaçamentos, raios, bordas, sombras e tamanhos.
-- Componentes base reutilizáveis: `.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`.
-- Guia `DESIGN.md` e instruções para assistentes em `AGENTS.md` / `CLAUDE.md`.
-- Versionamento: arquivo `VERSION` como fonte única, versão exibida no app, verificação `scripts/check.js` no CI.
+### Added
+- Visual standard in `styles/tokens.css`: colors, font scale, spacing, radii, borders, shadows and sizes.
+- Reusable base components: `.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`.
+- `DESIGN.md` guide and assistant instructions in `AGENTS.md` / `CLAUDE.md`.
+- Versioning: `VERSION` file as the single source, version shown in the app, `scripts/check.js` check in CI.
 
-### Alterado
-- Todo o CSS do `index.html` passou a usar os tokens (pequenos ajustes de 1–2px para unificar tamanhos).
-- Atalhos da tela inicial em 3 colunas no desktop.
+### Changed
+- All CSS in `index.html` now uses the tokens (small 1–2px adjustments to unify sizes).
+- Home screen shortcuts in 3 columns on desktop.
 
-### Corrigido
-- App Android: conteúdo ficava por baixo da barra de status e dos botões de navegação do sistema (Android 15+).
+### Fixed
+- Android app: content sat under the status bar and the system navigation buttons (Android 15+).
 
 ## [1.0.0] - 2026-12-01
 
-### Adicionado
-- App Android (WebView) que empacota o `index.html`, com tema sincronizado às barras do sistema e botão voltar.
-- Workflow de CI que compila o APK, roda o lint e anexa o APK a releases de tags `v*`.
+### Added
+- Android app (WebView) that packages `index.html`, with the theme synced to the system bars and the back button.
+- CI workflow that builds the APK, runs lint and attaches the APK to releases of `v*` tags.
 
-### Alterado
-- Telas de celular alinhadas às imagens de referência (cabeçalho com marca, botão voltar, barras do editor, controles do livro, opções de visualização).
+### Changed
+- Phone screens aligned with the reference images (header with brand, back button, editor bars, book controls, view options).
 
-### Corrigido
-- Rolagem horizontal no celular causada por títulos longos de registros.
-- Ícone de configurações quebrado e símbolos de tema/folha mal renderizados.
-- Estrela de favorito navegava para o livro em vez de marcar o registro.
-- Tema claro/escuro agora é lembrado.
+### Fixed
+- Horizontal scrolling on phones caused by long entry titles.
+- Broken settings icon and badly rendered theme/leaf symbols.
+- Favorite star navigated to the book instead of marking the entry.
+- Light/dark theme is now remembered.

@@ -4,16 +4,18 @@ plugins {
 
 def env = System.getenv()
 
-// Versão: fonte única no arquivo VERSION da raiz (X.Y.Z).
+// Version: single source in the root VERSION file (X.Y.Z).
 def appVersion = rootProject.file("../../VERSION").text.trim()
 def (vMajor, vMinor, vPatch) = appVersion.tokenize(".").collect { it as int }
 def hasReleaseKey = env.KEYSTORE_PATH && env.KEYSTORE_PASSWORD && env.KEY_ALIAS && env.KEY_PASSWORD
 
 android {
-    namespace "com.meudiario.app"
+    namespace "com.mydiary.app"
     compileSdk 35
 
     defaultConfig {
+        // Kept from the original Portuguese name: changing it would install a separate app
+        // and lose the data of existing installs.
         applicationId "com.meudiario.app"
         minSdk 26
         targetSdk 35
@@ -22,8 +24,8 @@ android {
     }
 
     signingConfigs {
-        // Keystore de debug fixa (senha padrão "android", não é segredo) para que
-        // todas as builds tenham a mesma assinatura e atualizem por cima da anterior.
+        // Fixed debug keystore (default password "android", not a secret) so that
+        // every build has the same signature and installs over the previous one.
         debug {
             storeFile file("debug.keystore")
             storePassword "android"
@@ -43,7 +45,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // Sem chave própria configurada, assina com a chave de debug para o APK ser instalável.
+            // Without a custom key configured, signs with the debug key so the APK is installable.
             signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
         }
     }
@@ -54,7 +56,7 @@ android {
     }
 
     sourceSets {
-        // code/index.html e code/styles/ são a única fonte da interface.
+        // code/index.html, code/styles/ and code/js/ are the only source of the interface.
         main.assets.srcDirs += ["$buildDir/generated/webAssets"]
     }
 }
@@ -65,8 +67,8 @@ def copyWebAssets = tasks.register("copyWebAssets", Copy) {
     from(rootProject.file("../js")) { into "js"; include "**/*.js" }
     from(rootProject.file("../assets")) {
         into "assets"
-        // Só usado como favicon/manifest no navegador; o app usa o ícone adaptativo (res/).
-        exclude "icon/diary-icon-rosa-v3-1.png"
+        // Only used as favicon/manifest in the browser; the app uses the adaptive icon (res/).
+        exclude "icon/diary-icon-pink-v3-1.png"
     }
     from(rootProject.file("../manifest.webmanifest"))
     into("$buildDir/generated/webAssets")

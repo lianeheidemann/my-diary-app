@@ -1,63 +1,66 @@
-# Passo a passo de implementação
+# Step-by-step implementation
 
-Caminhos de arquivos abaixo são relativos à pasta `code/` (exceto CHANGELOG.md, que fica na raiz).
+File paths below are relative to the `code/` folder (except CHANGELOG.md, which lives at the root).
 
-Peça **uma etapa por vez**: "Implemente a etapa N do docs/code/step-by-step.md".
-Regras de toda etapa: seguir AGENTS.md/DESIGN.md · textos novos em `js/i18n.js` (en + pt) · tocar só os arquivos listados · `node code/scripts/check.js` e teste de telas passando · entrada em `CHANGELOG.md` (seção Não lançado) · commit único · marcar [x] aqui.
+Ask for **one step at a time**: "Implement step N of docs/code/step-by-step.md".
+Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en + pt) · touch only the listed files · `node code/scripts/check.js` and the screen test passing · entry in `CHANGELOG.md` (Unreleased section) · a single commit · mark [x] here.
 
-## Já concluído (antes do roteiro)
-- [x] Correções iniciais da interface e alinhamento às imagens de referência (1.0.0).
-- [x] App Android (WebView) e CI que compila o APK e roda o lint (1.0.0).
-- [x] Padrão visual `styles/tokens.css`, `DESIGN.md`, `AGENTS.md`/`CLAUDE.md` e versionamento com `VERSION` + `CHANGELOG.md` (1.1.0).
-- [x] Conteúdo do app sem sobrepor as barras do Android 15 (1.1.0).
-- [x] Código movido para `code/`; branches `develop` e `main` (1.1.1).
-- [x] Interface em inglês por padrão, com botão EN/PT e textos em `js/i18n.js` (1.2.0).
-- [x] Logo claro no modo escuro (1.2.1).
-- [x] Modo escuro como padrão e imagens das telas no README (1.3.0).
-- [x] APK e artefato chamados `MyDiary`; actions do CI atualizadas (não lançado).
+## Already done (before the roadmap)
+- [x] Initial interface fixes and alignment with the reference images (1.0.0).
+- [x] Android app (WebView) and CI that builds the APK and runs lint (1.0.0).
+- [x] Visual standard `styles/tokens.css`, `DESIGN.md`, `AGENTS.md`/`CLAUDE.md` and versioning with `VERSION` + `CHANGELOG.md` (1.1.0).
+- [x] App content no longer overlaps the Android 15 bars (1.1.0).
+- [x] Code moved to `code/`; `develop` and `main` branches (1.1.1).
+- [x] Interface in English by default, with an EN/PT button and text in `js/i18n.js` (1.2.0).
+- [x] Light logo in dark mode (1.2.1).
+- [x] Dark mode as default and screen images in the README (1.3.0).
+- [x] APK and artifact named `MyDiary`; CI actions updated (1.3.2).
 
-## Fase 0 — Fundação (sem mudança visual)
-- [x] 1. **Separar arquivos.** Mover CSS para `styles/app.css` e JS para `js/icons.js`, `js/app.js` (roteador/topbar) e `js/pages/<tela>.js` (uma por tela). Gradle copia `js/`; check.js lê `styles/app.css`. Arquivos: index.html, styles/, js/, build.gradle, scripts/check.js.
-- [x] 2. **Teste de telas.** `tests/smoke.js` (Playwright): abre cada rota em 390px e 1280px, falha com erro de JS ou rolagem horizontal. Rodar no CI. Arquivos: tests/, workflow, package.json.
-- [x] 3. **Camada de dados.** `js/store.js` com API assíncrona: registros, tags e configurações em localStorage, com `schemaVersion`. Na primeira abertura, grava os registros de exemplo atuais. Nenhuma tela usa ainda. Arquivos: js/store.js, index.html.
-- [x] 4. **Datas.** `js/dates.js` (hoje, formatos en/pt, dias do mês). Trocar as datas fixas ("01 de dezembro") pela data real. Arquivos: js/dates.js, js/pages/*.
+## Phase 0 — Foundation (no visual change)
+- [x] 1. **Split files.** Move CSS to `styles/app.css` and JS to `js/icons.js`, `js/app.js` (router/topbar) and `js/pages/<screen>.js` (one per screen). Gradle copies `js/`; check.js reads `styles/app.css`. Files: index.html, styles/, js/, build.gradle, scripts/check.js.
+- [x] 2. **Screen test.** `tests/smoke.js` (Playwright): opens each route at 390px and 1280px, fails on a JS error or horizontal scrolling. Run it in CI. Files: tests/, workflow, package.json.
+- [x] 3. **Data layer.** `js/store.js` with an asynchronous API: entries, tags and settings in localStorage, with `schemaVersion`. On first launch, saves the current sample entries. No screen uses it yet. Files: js/store.js, index.html.
+- [x] 4. **Dates.** `js/dates.js` (today, en/pt formats, days of the month). Replace the fixed dates ("December 1") with the real date. Files: js/dates.js, js/pages/*.
 
-## Fase 1 — Registros de verdade
-- [x] 5. **Salvar registro.** Novo registro grava título, texto e data e volta ao Início com aviso "Salvo". Arquivos: js/pages/novo.js.
-- [x] 6. **Listas reais.** Início (recentes) e Notas leem do store, com estado vazio. Arquivos: js/pages/inicio.js, notas.js, js/components.js (cartão de registro).
-- [x] 7. **Ver, editar e excluir.** Rota `#registro/<id>`; reaproveitar o editor para edição; excluir com confirmação. Arquivos: js/pages/registro.js, novo.js, app.js.
-- [x] 8. **Favoritos.** A estrela salva no store; a tela Favoritos filtra. Arquivos: components.js, favoritos.js.
-- [ ] 9. **Tags.** Criar, renomear e excluir tags; escolher tags no editor; a tela Tags mostra contagens e abre a lista filtrada. Arquivos: tags.js, novo.js.
-- [ ] 10. **Livro.** Folhear os registros reais (setas e deslizar o dedo), indicador "n / total", abrir a página de um registro. Arquivos: diario.js.
-- [ ] 11. **Calendário.** Mês real, navegação entre meses, dias com registro marcados; tocar num dia lista os registros dele. Arquivos: calendario.js.
-- [ ] 12. **Visualização.** Salvar a escolha (livro/lista/grade/linha do tempo/calendário), a ordenação e o filtro de tag; criar os modos grade e linha do tempo. Arquivos: visualizacao.js, notas.js.
-- [ ] 13. **Editor com formatação.** Trocar o textarea por um editor `contenteditable` com HTML limpo (sanitizado); botões B/I/U/S, lista e checklist. Ocultar os botões sem função (π, link, microfone). Arquivos: js/editor.js, novo.js.
-- [ ] 14. **Busca.** Botão de busca abre `#busca` com resultados por título, texto e tag enquanto se digita. Arquivos: busca.js, app.js.
+## Phase 1 — Real entries
+- [x] 5. **Save entry.** New entry saves title, text and date and goes back to Home with a "Saved" notice. Files: js/pages/new.js.
+- [x] 6. **Real lists.** Home (recent) and Notes read from the store, with an empty state. Files: js/pages/home.js, notes.js, js/components.js (entry card).
+- [x] 7. **View, edit and delete.** Route `#entry/<id>`; reuse the editor for editing; delete with confirmation. Files: js/pages/entry.js, new.js, app.js.
+- [x] 8. **Favorites.** The star saves to the store; the Favorites screen filters. Files: components.js, favorites.js.
+- [ ] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js.
+- [ ] 10. **Book.** Page through the real entries (arrows and swipe), "n / total" indicator, open an entry's page. Files: diary.js.
+- [ ] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js.
+- [ ] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, notes.js.
+- [ ] 13. **Rich text editor.** Replace the textarea with a `contenteditable` editor with clean (sanitized) HTML; B/I/U/S, list and checklist buttons. Hide the buttons that do nothing (π, link, microphone). Files: js/editor.js, new.js.
+- [ ] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.
 
-## Fase 2 — Configurações e dados
-- [x] 15. **Tela Configurações.** `#configuracoes` (botão de engrenagem) com as seções Aparência (tema), Dados, Segurança, Lembrete e Sobre (versão). Por enquanto só a seção de tema funciona. Arquivos: configuracoes.js, app.js.
-- [x] 16. **Backup (web).** Exportar e importar JSON em Configurações → Dados, com confirmação antes de substituir. Arquivos: configuracoes.js, store.js.
-- [x] 17. **Backup (Android).** Ponte `AndroidApp.saveFile` ("Salvar como" do sistema); a importação usa o seletor da etapa 19 (sem `openFile`). Arquivos: MainActivity.java, configuracoes.js.
-- [x] 18. **Armazenamento de imagens.** Mover o store para IndexedDB, migrando os dados do localStorage automaticamente. A API não muda. Arquivos: store.js.
-- [x] 19. **Seletor de imagem no Android.** `WebChromeClient.onShowFileChooser` para galeria e câmera. Arquivos: MainActivity.java, AndroidManifest.xml, CameraPhotoProvider.java (provider próprio no lugar do FileProvider do AndroidX).
-- [x] 20. **Imagens nos registros.** Botões imagem e câmera anexam uma foto redimensionada (máx. 1600px) e exibem miniaturas no registro. Arquivos: novo.js, registro.js, components.js, store.js. _Fotos ficam como anexos abaixo do texto (o editor da etapa 13 ainda não existe); miniaturas no Livro entram na etapa 10._
+## Phase 2 — Settings and data
+- [x] 15. **Settings screen.** `#settings` (gear button) with the sections Appearance (theme), Data, Security, Reminder and About (version). For now only the theme section works. Files: settings.js, app.js.
+- [x] 16. **Backup (web).** Export and import JSON in Settings → Data, with confirmation before replacing. Files: settings.js, store.js.
+- [x] 17. **Backup (Android).** `AndroidApp.saveFile` bridge (system "Save as"); import uses the picker from step 19 (no `openFile`). Files: MainActivity.java, settings.js.
+- [x] 18. **Image storage.** Move the store to IndexedDB, migrating localStorage data automatically. The API doesn't change. Files: store.js.
+- [x] 19. **Image picker on Android.** `WebChromeClient.onShowFileChooser` for gallery and camera. Files: MainActivity.java, AndroidManifest.xml, CameraPhotoProvider.java (custom provider instead of AndroidX's FileProvider).
+- [x] 20. **Images in entries.** The image and camera buttons attach a resized photo (max. 1600px) and show thumbnails in the entry. Files: new.js, entry.js, components.js, store.js. _Photos are attachments below the text (the step 13 editor doesn't exist yet); thumbnails in the Book come in step 10._
 
-## Fase 3 — Segurança e lembrete
-- [ ] 21. **Bloqueio com PIN.** Em Configurações → Segurança: criar, trocar e remover o PIN (hash SHA-256 com sal). A tela de bloqueio aparece ao abrir e ao voltar do segundo plano. Arquivos: js/lock.js, configuracoes.js, app.js.
-- [ ] 22. **Digital/facial.** Ponte `AndroidApp.biometric()` com `BiometricPrompt` (Android 9+). Opção liga/desliga, só disponível com PIN ativo; o PIN fica como alternativa. Arquivos: MainActivity.java, lock.js, configuracoes.js.
-- [ ] 23. **Proteger conteúdo.** Com bloqueio ativo, usar `FLAG_SECURE` para esconder o app na lista de recentes e impedir prints. Arquivos: MainActivity.java.
-- [ ] 24. **Lembrete (Android).** `AlarmManager` + canal de notificação + permissão `POST_NOTIFICATIONS`; reagendar ao reiniciar o aparelho. A ponte fica `setReminder(hora)`/`cancelReminder()`. Arquivos: Java (novo ReminderReceiver), Manifest.
-- [ ] 25. **Lembrete (tela).** Em Configurações → Lembrete: liga/desliga e horário. No navegador, mostrar "disponível no app". Arquivos: configuracoes.js.
+## Phase 3 — Security and reminder
+- [ ] 21. **PIN lock.** In Settings → Security: create, change and remove the PIN (salted SHA-256 hash). The lock screen appears on launch and when returning from the background. Files: js/lock.js, settings.js, app.js.
+- [ ] 22. **Fingerprint/face.** `AndroidApp.biometric()` bridge with `BiometricPrompt` (Android 9+). On/off option, only available with an active PIN; the PIN stays as the alternative. Files: MainActivity.java, lock.js, settings.js.
+- [ ] 23. **Protect content.** With the lock active, use `FLAG_SECURE` to hide the app in the recents list and block screenshots. Files: MainActivity.java.
+- [ ] 24. **Reminder (Android).** `AlarmManager` + notification channel + `POST_NOTIFICATIONS` permission; reschedule after the device restarts. The bridge is `setReminder(time)`/`cancelReminder()`. Files: Java (new ReminderReceiver), Manifest.
+- [ ] 25. **Reminder (screen).** In Settings → Reminder: on/off and time. In the browser, show "available in the app". Files: settings.js.
 
-## Fase 4 — Lançamento
-- [ ] 26. **Revisão final.** Acessibilidade (rótulos, foco, contraste), textos e testes. Atualizar README e DESIGN.md.
-- [ ] 27. **Lançar 2.0.0.** Mover o Não lançado do CHANGELOG para 2.0.0, atualizar VERSION e meta e criar a tag v2.0.0.
+## Phase 4 — Launch
+- [ ] 26. **Final review.** Accessibility (labels, focus, contrast), text and tests. Update README and DESIGN.md.
+- [ ] 27. **Release 2.0.0.** Move Unreleased in the CHANGELOG to 2.0.0, update VERSION and meta and create the v2.0.0 tag.
 
-## Ajuste de identidade visual
-- [x] 28. **Ícones rosa v3.** Usar `diary-icon-rosa-v3-1.png` como ícone do app e `diary-icon-rosa-v3-2.png` na interface. Arquivos: `index.html`, `manifest.webmanifest`, `assets/icon/`, `android/app/src/main/res/mipmap-*/ic_launcher_foreground.png`, `android/app/src/main/res/drawable/ic_launcher_background.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+## Visual identity adjustment
+- [x] 28. **Pink v3 icons.** Use `diary-icon-pink-v3-1.png` as the app icon and `diary-icon-pink-v3-2.png` in the interface. Files: `index.html`, `manifest.webmanifest`, `assets/icon/`, `android/app/src/main/res/mipmap-*/ic_launcher_foreground.png`, `android/app/src/main/res/drawable/ic_launcher_background.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
 
-## Ajuste de paleta
-- [x] 29. **Paleta rosa-framboesa.** Harmonizar os tokens claro/escuro com o ícone e alinhar cores de fundo do manifesto e das barras Android. Arquivos: `styles/tokens.css`, `index.html`, `manifest.webmanifest`, `android/app/src/main/res/values/colors.xml`, `android/app/src/main/java/com/meudiario/app/MainActivity.java`, `../../DESIGN.md`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+## Palette adjustment
+- [x] 29. **Raspberry-pink palette.** Harmonize the light/dark tokens with the icon and align the background colors of the manifest and the Android bars. Files: `styles/tokens.css`, `index.html`, `manifest.webmanifest`, `android/app/src/main/res/values/colors.xml`, `android/app/src/main/java/com/mydiary/app/MainActivity.java`, `../../DESIGN.md`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
 
-## Ajuste do ícone Android
-- [x] 30. **Ícone sem cortes.** Reservar a zona segura do primeiro plano do ícone adaptável para evitar que o launcher corte a pena ou o livro. Arquivos: `index.html`, `android/app/src/main/res/drawable/ic_launcher_foreground_safe.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+## Android icon adjustment
+- [x] 30. **Uncropped icon.** Reserve the safe zone of the adaptive icon's foreground so the launcher doesn't crop the quill or the book. Files: `index.html`, `android/app/src/main/res/drawable/ic_launcher_foreground_safe.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
+
+## English codebase
+- [x] 31. **Translate to English.** Documentation, comments, file and folder names, routes (`#home`, `#entry/<id>`…), preference keys and the Java package in English, keeping the old routes, keys and stored data working. Files: all documentation and code files.

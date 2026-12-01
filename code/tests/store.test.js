@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Testes da camada de dados (js/store.js) com um localStorage simulado.
-   Uso (dentro de code/): node tests/store.test.js  (também roda em npm test) */
+/* Data layer tests (js/store.js) with a simulated localStorage.
+   Usage (inside code/): node tests/store.test.js  (also runs in npm test) */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -19,102 +19,102 @@ function freshStore(initial = {}) {
 }
 
 const tests = {
-  async 'primeira abertura grava os exemplos'() {
+  async 'first launch saves the samples'() {
     const { store, mem } = freshStore();
     const list = await store.listEntries();
     assert.equal(list.length, 5);
-    assert.equal(list[0].date, '2026-12-01');                    // mais recente primeiro
+    assert.equal(list[0].date, '2026-12-01');                    // newest first
     assert.ok(JSON.parse(mem['diario.dados']).schemaVersion >= 1);
   },
-  async 'ordenação, filtro de tag e favoritos'() {
+  async 'sorting, tag filter and favorites'() {
     const { store } = freshStore();
     assert.equal((await store.listEntries({ sort: 'oldest' }))[0].date, '2026-11-19');
     assert.equal((await store.listEntries({ favorite: true })).length, 2);
     assert.deepEqual((await store.listEntries({ tag: 'tag-ideas' })).map(e => e.id), ['demo-3']);
   },
-  async 'criar, editar e excluir registro'() {
+  async 'create, edit and delete an entry'() {
     const { store } = freshStore();
-    const e = await store.saveEntry({ date: '2026-12-02', title: 'Hoje', body: 'Texto' });
+    const e = await store.saveEntry({ date: '2026-12-02', title: 'Today', body: 'Text' });
     assert.ok(e.id && e.createdAt);
-    await store.saveEntry({ id: e.id, title: 'Hoje (editado)' });
+    await store.saveEntry({ id: e.id, title: 'Today (edited)' });
     const got = await store.getEntry(e.id);
-    assert.equal(got.title, 'Hoje (editado)');
-    assert.equal(got.body, 'Texto');                              // edição parcial mantém o resto
+    assert.equal(got.title, 'Today (edited)');
+    assert.equal(got.body, 'Text');                               // a partial edit keeps the rest
     await store.deleteEntry(e.id);
     assert.equal(await store.getEntry(e.id), null);
   },
-  async 'dados persistem entre aberturas'() {
+  async 'data persists between launches'() {
     const a = freshStore();
-    await a.store.saveEntry({ date: '2026-12-03', title: 'Persistente' });
+    await a.store.saveEntry({ date: '2026-12-03', title: 'Persistent' });
     const b = freshStore(a.mem);
-    assert.ok((await b.store.listEntries()).some(e => e.title === 'Persistente'));
+    assert.ok((await b.store.listEntries()).some(e => e.title === 'Persistent'));
   },
-  async 'tags com contagem; excluir tag remove dos registros'() {
+  async 'tags with counts; deleting a tag removes it from entries'() {
     const { store } = freshStore();
     const tags = await store.listTags();
     assert.equal(tags.find(x => x.id === 'tag-personal').count, 2);
     await store.deleteTag('tag-personal');
     assert.ok(!(await store.listEntries()).some(e => e.tags.includes('tag-personal')));
-    const novo = await store.saveTag({ name: 'Viagens' });
-    assert.ok((await store.listTags()).some(x => x.id === novo.id && x.name === 'Viagens'));
+    const created = await store.saveTag({ name: 'Travel' });
+    assert.ok((await store.listTags()).some(x => x.id === created.id && x.name === 'Travel'));
   },
-  async 'configurações'() {
+  async 'settings'() {
     const { store } = freshStore();
     assert.equal(await store.getSetting('view', 'book'), 'book');
     await store.setSetting('view', 'grid');
     assert.equal(await store.getSetting('view'), 'grid');
   },
-  async 'devolve cópias (alterar o objeto não muda o salvo)'() {
+  async 'returns copies (changing the object does not change what is saved)'() {
     const { store } = freshStore();
     const [first] = await store.listEntries();
-    first.title = 'mudado sem salvar';
-    assert.notEqual((await store.getEntry(first.id)).title, 'mudado sem salvar');
+    first.title = 'changed without saving';
+    assert.notEqual((await store.getEntry(first.id)).title, 'changed without saving');
   },
-  async 'sem IndexedDB (Node) usa o localStorage como reserva'() {
+  async 'without IndexedDB (Node) it falls back to localStorage'() {
     const { store } = freshStore();
     assert.equal(await store.storageKind(), 'localStorage');
   },
-  async 'formato antigo (versão 1, sem fotos) é migrado'() {
-    const old = { schemaVersion: 1, entries: [{ id: 'x', date: '2026-01-02', title: 'Antigo', body: 'b', tags: [], favorite: false, createdAt: 'a', updatedAt: 'a' }], tags: [], settings: {} };
+  async 'old format (version 1, no photos) is migrated'() {
+    const old = { schemaVersion: 1, entries: [{ id: 'x', date: '2026-01-02', title: 'Old', body: 'b', tags: [], favorite: false, createdAt: 'a', updatedAt: 'a' }], tags: [], settings: {} };
     const { store, mem } = freshStore({ 'diario.dados': JSON.stringify(old) });
     const e = await store.getEntry('x');
     assert.deepEqual(e.images, []);
     assert.equal(JSON.parse(mem['diario.dados']).schemaVersion, store.SCHEMA_VERSION);
   },
-  async 'fotos: salvar, ler e apagar junto com o registro'() {
+  async 'photos: save, read and delete together with the entry'() {
     const { store, mem } = freshStore();
     const img = await store.saveImage('data:image/jpeg;base64,AAAA');
-    const e = await store.saveEntry({ date: '2026-12-05', body: 'com foto', images: [img] });
+    const e = await store.saveEntry({ date: '2026-12-05', body: 'with photo', images: [img] });
     assert.equal(await store.getImage(img), 'data:image/jpeg;base64,AAAA');
-    await store.saveEntry({ id: e.id, images: [] });                 // remover a foto do registro apaga a foto
+    await store.saveEntry({ id: e.id, images: [] });                 // removing the photo from the entry deletes the photo
     assert.equal(await store.getImage(img), null);
     const img2 = await store.saveImage('data:image/jpeg;base64,BBBB');
     await store.saveEntry({ id: e.id, images: [img2] });
-    await store.deleteEntry(e.id);                                   // excluir o registro apaga as fotos
+    await store.deleteEntry(e.id);                                   // deleting the entry deletes its photos
     assert.ok(!Object.keys(mem).some(k => k.includes(img2)));
   },
-  async 'backup: exportar e importar em outro aparelho'() {
+  async 'backup: export and import on another device'() {
     const a = freshStore();
     const img = await a.store.saveImage('data:image/jpeg;base64,CCCC');
-    await a.store.saveEntry({ date: '2026-12-06', title: 'Viagem', body: 'texto', images: [img] });
+    await a.store.saveEntry({ date: '2026-12-06', title: 'Trip', body: 'text', images: [img] });
     const backup = JSON.parse(JSON.stringify(await a.store.exportAll()));
     assert.equal(backup.app, 'my-diary');
     assert.deepEqual(JSON.parse(JSON.stringify(await a.store.summarize(backup))), { entries: 6, tags: 5, images: 1 });
     const b = freshStore();
-    await b.store.saveEntry({ date: '2026-12-07', title: 'Será substituído', body: 'x' });
+    await b.store.saveEntry({ date: '2026-12-07', title: 'Will be replaced', body: 'x' });
     await b.store.importAll(backup);
     const list = await b.store.listEntries();
-    assert.ok(list.some(e => e.title === 'Viagem') && !list.some(e => e.title === 'Será substituído'));
+    assert.ok(list.some(e => e.title === 'Trip') && !list.some(e => e.title === 'Will be replaced'));
     assert.equal(await b.store.getImage(img), 'data:image/jpeg;base64,CCCC');
   },
-  async 'backup inválido ou de versão mais nova é recusado'() {
+  async 'an invalid or newer backup is rejected'() {
     const { store } = freshStore();
     await assert.rejects(store.importAll({ hello: 1 }), /invalid/);
     await assert.rejects(store.importAll({ app: 'my-diary', schemaVersion: 99, data: { entries: [], tags: [] } }), /newer/);
-    assert.equal((await store.listEntries()).length, 5);             // nada mudou
+    assert.equal((await store.listEntries()).length, 5);             // nothing changed
   },
-  async 'dados corrompidos voltam aos exemplos'() {
-    const { store } = freshStore({ 'diario.dados': '{quebrado' });
+  async 'corrupted data goes back to the samples'() {
+    const { store } = freshStore({ 'diario.dados': '{broken' });
     assert.equal((await store.listEntries()).length, 5);
   },
 };
@@ -123,8 +123,8 @@ const tests = {
   let fail = 0;
   for (const [name, fn] of Object.entries(tests)) {
     try { await fn(); console.log('  ok  ', name); }
-    catch (e) { fail++; console.error('  FALHOU', name, '\n   ', e.message); }
+    catch (e) { fail++; console.error('  FAILED', name, '\n   ', e.message); }
   }
-  if (fail) { console.error(`\n${fail} teste(s) da camada de dados falharam.`); process.exit(1); }
-  console.log(`OK: ${Object.keys(tests).length} testes da camada de dados.`);
+  if (fail) { console.error(`\n${fail} data layer test(s) failed.`); process.exit(1); }
+  console.log(`OK: ${Object.keys(tests).length} data layer tests.`);
 })();

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reserva a zona segura do ícone adaptável para evitar cortes na máscara do launcher. -->
+<!-- Reserves the adaptive icon's safe zone so the launcher mask does not crop it. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@mipmap/ic_launcher_foreground"
     android:insetLeft="18dp"

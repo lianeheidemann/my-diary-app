@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Degradê rosa da arte diary-icon-rosa-v3-1.png -->
+<!-- Pink gradient from the diary-icon-pink-v3-1.png artwork -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient android:angle="315" android:startColor="#F26DB9" android:endColor="#A70558"/>
 </shape>

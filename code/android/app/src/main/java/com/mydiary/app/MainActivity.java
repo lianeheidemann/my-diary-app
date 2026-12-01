@@ -1,4 +1,4 @@
-package com.meudiario.app;
+package com.mydiary.app;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -31,19 +31,19 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private FrameLayout root;
-    /** Arquivo/foto que a página pediu (<input type="file">); precisa receber resposta, mesmo vazia. */
+    /** File/photo the page asked for (<input type="file">); it must get an answer, even an empty one. */
     private ValueCallback<Uri[]> fileCallback;
-    /** Foto da câmera em andamento (arquivo temporário servido pelo CameraPhotoProvider). */
+    /** Camera photo in progress (temporary file served by CameraPhotoProvider). */
     private Uri cameraUri;
-    /** Conteúdo do backup aguardando o "Salvar como". */
+    /** Backup content waiting for "Save as". */
     private String pendingSaveContent;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // O WebView ignora padding no conteúdo; por isso ele fica dentro de um
-        // contêiner que recebe os recuos das barras do sistema.
+        // The WebView ignores padding on its content, so it sits inside a
+        // container that receives the system bar insets.
         root = new FrameLayout(this);
         webView = new WebView(this);
         root.addView(webView, new FrameLayout.LayoutParams(
@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
-        // Necessário para a página ler arquivos e fotos escolhidos no seletor do sistema (content://).
+        // Needed for the page to read files and photos chosen in the system picker (content://).
         s.setAllowContentAccess(true);
 
         webView.addJavascriptInterface(new Bridge(), "AndroidApp");
@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Seletor de arquivos e câmera para <input type="file"> (backup e fotos dos registros).
+        // File picker and camera for <input type="file"> (backup and entry photos).
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Android 15+ desenha atrás das barras do sistema: aplica os recuos como padding.
+        // Android 15+ draws behind the system bars: apply the insets as padding.
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 android.graphics.Insets i = insets.getInsets(
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
             }
             return insets;
         });
-        applySystemBars(true); // tema escuro é o padrão; o index.html corrige se o usuário escolheu o claro
+        applySystemBars(true); // dark theme is the default; index.html corrects it if the user chose light
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Abre o app de câmera do sistema, gravando a foto num arquivo temporário. */
+    /** Opens the system camera app, writing the photo to a temporary file. */
     private boolean openCamera() {
         try {
             File photo = CameraPhotoProvider.newPhotoFile(this);
@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
             return true;
         } catch (Exception e) {
             cameraUri = null;
-            return false; // sem app de câmera: cai no seletor de arquivos
+            return false; // no camera app: falls back to the file picker
         }
     }
 
@@ -185,14 +185,14 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Ponte chamada pela página (window.AndroidApp): tema das barras e salvar arquivo. */
+    /** Bridge called by the page (window.AndroidApp): bar theme and saving a file. */
     private class Bridge {
         @JavascriptInterface
         public void setTheme(final String theme) {
             runOnUiThread(() -> applySystemBars("dark".equals(theme)));
         }
 
-        /** Abre o "Salvar como" do sistema e grava o conteúdo (backup). Responde em window.onAndroidFileSaved(ok). */
+        /** Opens the system "Save as" and writes the content (backup). Replies via window.onAndroidFileSaved(ok). */
         @JavascriptInterface
         public void saveFile(final String name, final String mime, final String content) {
             runOnUiThread(() -> {

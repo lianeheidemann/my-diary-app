@@ -17,7 +17,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Arquivo temporário para a foto tirada pela câmera (ver CameraPhotoProvider). -->
+        <!-- Temporary file for the photo taken by the camera (see CameraPhotoProvider). -->
         <provider
             android:name=".CameraPhotoProvider"
             android:authorities="${applicationId}.camera"

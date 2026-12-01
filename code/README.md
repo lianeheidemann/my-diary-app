@@ -1,90 +1,98 @@
-# Código do My Diary
+# My Diary code
 
-Esta pasta tem **todo o código** do app. É **um app só**: a interface é feita com tecnologia web (HTML, CSS e JavaScript) e o Android a mostra em tela cheia. Não existe uma "versão web" separada da "versão Android".
+This folder holds **all the code** of the app. It is **a single app**: the interface is built with web technology (HTML, CSS and JavaScript) and Android shows it full screen. There is no "web version" separate from the "Android version".
 
 ```
                  ┌──────────────────────────────┐
                  │  Interface (HTML + CSS + JS)  │  ← index.html, styles/, js/
                  └──────────────┬───────────────┘
             ┌───────────────────┴───────────────────┐
-   no navegador (abrir index.html)        no celular (APK)
-   para testar e gerar imagens            android/ empacota a mesma interface
+   in the browser (open index.html)        on the phone (APK)
+   to test and generate images             android/ packages the same interface
 ```
 
-## Como rodar
+## How to run
 
-| O quê | Como |
+| What | How |
 |---|---|
-| Ver no navegador | Abra `code/index.html` (não precisa instalar nada). |
-| Verificar o padrão | `node code/scripts/check.js` |
-| Rodar os testes | `cd code && npm install && npm test` |
-| Gerar o APK | `cd code/android && ./gradlew assembleRelease` → `android/app/build/outputs/apk/release/app-release.apk` |
+| View in the browser | Open `code/index.html` (nothing to install). |
+| Check the standard | `node code/scripts/check.js` |
+| Run the tests | `cd code && npm install && npm test` |
+| Build the APK | `cd code/android && ./gradlew assembleRelease` → `android/app/build/outputs/apk/release/app-release.apk` |
 
-## Estrutura
+## Structure
 
 ```
 code/
-├── index.html            Esqueleto da página e ORDEM de carregamento dos scripts
-├── manifest.webmanifest  Nome e ícone quando instalado pelo navegador
+├── index.html            Page skeleton and script LOAD ORDER
+├── manifest.webmanifest  Name and icon when installed from the browser
 ├── styles/
-│   ├── tokens.css        Valores visuais: cores, fontes, espaçamentos, bordas (DESIGN.md)
-│   └── app.css           Estilos das telas (só usa variáveis do tokens.css)
+│   ├── tokens.css        Visual values: colors, fonts, spacing, borders (DESIGN.md)
+│   └── app.css           Screen styles (uses only tokens.css variables)
 ├── js/
-│   ├── i18n.js           Todos os textos, em inglês (padrão) e português
-│   ├── icons.js          Ícones SVG — I('nome')
-│   ├── dates.js          Data de hoje e formatos de data no idioma atual
-│   ├── store.js          Dados no aparelho (IndexedDB, reserva localStorage): registros, tags, fotos, backup
-│   ├── components.js     Registro de telas (pages) e peças compartilhadas: cartão e lista de registros, aviso, diálogo, esc()
-│   ├── pages/            Uma tela por arquivo: inicio, novo (criar/editar), registro (ver), notas, favoritos…
-│   └── app.js            Navegação, cabeçalho, idioma e tema — carregado por último, liga tudo
-├── assets/icon/          Logo (claro e escuro) e ícone usado como favicon
-├── scripts/check.js      Verificação de padrão (valores soltos, textos nos 2 idiomas, versão)
+│   ├── i18n.js           All text, in English (default) and Portuguese
+│   ├── icons.js          SVG icons — I('name')
+│   ├── dates.js          Today's date and date formats in the current language
+│   ├── store.js          Data on the device (IndexedDB, localStorage fallback): entries, tags, photos, backup
+│   ├── components.js     Screen registry (pages) and shared pieces: entry card and list, notice, dialog, esc()
+│   ├── pages/            One screen per file: home, new (create/edit), entry (view), notes, favorites, settings…
+│   └── app.js            Navigation, header, language and theme — loaded last, ties it all together
+├── assets/icon/          Logo (light and dark) and icon used as favicon
+├── scripts/check.js      Standard check (loose values, text in both languages, version)
 ├── tests/
-│   ├── store.test.js     Testes da camada de dados
-│   └── smoke.js          Abre todas as telas (celular/computador, EN/PT, escuro/claro)
-├── package.json          Comandos npm (check, test) e a ferramenta de testes (Playwright)
-└── android/              Projeto Android que empacota a interface no APK
+│   ├── store.test.js     Data layer tests
+│   └── smoke.js          Opens every screen (phone/desktop, EN/PT, dark/light)
+├── package.json          npm commands (check, test) and the test tool (Playwright)
+└── android/              Android project that packages the interface into the APK
 ```
 
-## Como as peças se encaixam
+## How the pieces fit together
 
-1. O `index.html` carrega os scripts **nesta ordem**: `i18n` → `icons` → `dates` → `store` → `components` → `pages/*` → `app`.
-   São scripts comuns (sem `import`), porque módulos não funcionam ao abrir o arquivo direto nem dentro do app Android.
-2. Cada arquivo em `js/pages/` registra uma tela:
+1. `index.html` loads the scripts **in this order**: `i18n` → `icons` → `dates` → `store` → `components` → `pages/*` → `app`.
+   They are plain scripts (no `import`), because modules don't work when opening the file directly or inside the Android app.
+2. Each file in `js/pages/` registers a screen:
    ```js
-   pages.notas = {
-     title: 'notes.title',            // chave de texto (ou função do parâmetro da rota)
-     sub: 'notes.sub',                // linha acima do título
-     body: async (param) => entryList(await store.listEntries()),   // HTML; pode esperar o store
-     actions: (param) => headerButtons.theme(),  // opcional: botões do cabeçalho
-     back: '#inicio',                 // opcional: para onde o voltar leva
-     mount: (param) => { /* opcional: liga cliques depois que a tela aparece */ },
+   pages.notes = {
+     title: 'notes.title',            // text key (or a function of the route parameter)
+     sub: 'notes.sub',                // line above the title
+     body: async (param) => entryList(await store.listEntries()),   // HTML; may await the store
+     actions: (param) => headerButtons.theme(),  // optional: header buttons
+     back: '#home',                   // optional: where the back button goes
+     mount: (param) => { /* optional: wires up clicks once the screen is shown */ },
    };
    ```
-   Rotas com parâmetro: `#registro/<id>` chama `body('<id>')`.
-3. O `app.js` olha o endereço (`#notas`, `#calendario`…), monta o cabeçalho e coloca o `body()` da tela no `<main>`.
-   Trocar de idioma ou de tela chama `render()` de novo.
+   Routes with a parameter: `#entry/<id>` calls `body('<id>')`.
+3. `app.js` reads the address (`#notes`, `#calendar`…), builds the header and puts the screen's `body()` into `<main>`.
+   Switching language or screen calls `render()` again.
 
-## Regras do dia a dia
+## Everyday rules
 
-- **Textos:** nunca escreva frases direto no código. Crie a chave em `js/i18n.js` nos dois idiomas e use `t('chave')`.
-- **Visual:** nada de `px` ou cores `#...` soltos. Use `var(--token)` do `styles/tokens.css`. O `check.js` acusa.
-- **Datas:** use `today()` e os formatos de `js/dates.js` (`dateMed`, `dateLong`…). Não monte datas à mão.
-- **Dados:** use a API do `store` (`await store.listEntries()`, `saveEntry`, `listTags`, `saveImage`, `exportAll`…). Não acesse IndexedDB/localStorage direto. Mudou o formato? Aumente `SCHEMA_VERSION` e adicione uma migração em `MIGRATIONS`.
-- **Tela nova:** crie `js/pages/<tela>.js`, adicione o `<script>` no `index.html` antes do `app.js`, coloque os estilos no `app.css` e a rota em `tests/smoke.js`.
-- **Arquivo novo carregado pela página:** confira se a tarefa `copyWebAssets` do `android/app/build.gradle` o inclui no APK.
+- **Text:** never write phrases directly in the code. Create the key in `js/i18n.js` in both languages and use `t('key')`.
+- **Visuals:** no loose `px` values or `#...` colors. Use `var(--token)` from `styles/tokens.css`. `check.js` flags them.
+- **Dates:** use `today()` and the formats in `js/dates.js` (`dateMed`, `dateLong`…). Don't build dates by hand.
+- **Data:** use the `store` API (`await store.listEntries()`, `saveEntry`, `listTags`, `saveImage`, `exportAll`…). Don't access IndexedDB/localStorage directly. Changed the format? Bump `SCHEMA_VERSION` and add a migration to `MIGRATIONS`.
+- **New screen:** create `js/pages/<screen>.js`, add the `<script>` to `index.html` before `app.js`, put the styles in `app.css` and the route in `tests/smoke.js`.
+- **New file loaded by the page:** make sure the `copyWebAssets` task in `android/app/build.gradle` includes it in the APK.
 
-## O que é só do Android (`android/`)
+## Android-only parts (`android/`)
 
-- `MainActivity.java`: abre a interface em tela cheia, trata o botão voltar e respeita as barras do sistema. Pontes chamadas pela página (`window.AndroidApp`): `setTheme(tema)` e `saveFile(nome, tipo, conteúdo)` ("Salvar como" do sistema; responde em `window.onAndroidFileSaved(ok)`). Também abre o seletor de arquivos e a câmera para `<input type="file">`.
-- `CameraPhotoProvider.java`: entrega ao app de câmera um arquivo temporário para a foto.
-- `res/`: ícone do app (pena e livro sobre degradê rosa), cores das barras e o nome "My Diary".
-- O Gradle copia `index.html`, `styles/`, `js/`, `assets/` e o manifest para dentro do APK a cada build.
-- A versão do APK vem do arquivo `VERSION` na raiz do repositório.
+- `MainActivity.java`: opens the interface full screen, handles the back button and respects the system bars. Bridges called by the page (`window.AndroidApp`): `setTheme(theme)` and `saveFile(name, type, content)` (system "Save as"; replies via `window.onAndroidFileSaved(ok)`). It also opens the file picker and the camera for `<input type="file">`.
+- `CameraPhotoProvider.java`: hands the camera app a temporary file for the photo.
+- `res/`: app icon (quill and book over a pink gradient), bar colors and the name "My Diary".
+- Gradle copies `index.html`, `styles/`, `js/`, `assets/` and the manifest into the APK on every build.
+- The APK version comes from the `VERSION` file at the repository root.
+- The Java package is `com.mydiary.app`; the `applicationId` stays `com.meudiario.app` so updates install over existing installs.
 
-## Mais detalhes
+## Names kept for compatibility
 
-- Padrão visual e componentes: [`../DESIGN.md`](../DESIGN.md)
-- Regras para assistentes de código: [`../AGENTS.md`](../AGENTS.md)
-- Roteiro do que falta fazer: [`../docs/code/step-by-step.md`](../docs/code/step-by-step.md)
-- Histórico de versões: [`../CHANGELOG.md`](../CHANGELOG.md)
+Up to 1.6.0 routes, files and keys had Portuguese names. So nothing breaks for existing users:
+- `app.js` maps the old routes (`#inicio`, `#registro/<id>`, `#configuracoes`…) to the new ones (`ALIASES`).
+- Preferences are saved as `lang`/`theme`, and the old `idioma`/`tema` are still read.
+- The store's localStorage keys (`diario.dados`, `diario.img.*`, fallback and migration source) and the Android `applicationId` keep their original names.
+
+## More details
+
+- Visual standard and components: [`../DESIGN.md`](../DESIGN.md)
+- Rules for coding assistants: [`../AGENTS.md`](../AGENTS.md)
+- Roadmap of what's left to do: [`../docs/code/step-by-step.md`](../docs/code/step-by-step.md)
+- Version history: [`../CHANGELOG.md`](../CHANGELOG.md)

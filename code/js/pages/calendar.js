@@ -1,5 +1,5 @@
-/* Tela #calendario — mês atual (navegação entre meses: etapa 11). */
-pages.calendario = {
+/* Screen #calendar — current month (month navigation: step 11). */
+pages.calendar = {
   title: 'cal.title',
   sub: 'cal.sub',
   body: () => {
@@ -7,7 +7,7 @@ pages.calendario = {
     const month = firstOfMonth(now);
     const offset = mondayOffset(month);
     const days = daysInMonth(month);
-    const cells = Math.ceil((offset + days) / 7) * 7;   // 5 ou 6 semanas
+    const cells = Math.ceil((offset + days) / 7) * 7;   // 5 or 6 weeks
     const heads = weekdayHeads().map(w => `<span>${w}</span>`).join('');
     const grid = Array.from({ length: cells }, (_, i) => {
       const n = i - offset + 1;

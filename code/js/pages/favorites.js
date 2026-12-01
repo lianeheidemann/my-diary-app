@@ -1,5 +1,5 @@
-/* Tela #favoritos — registros marcados com a estrela. */
-pages.favoritos = {
+/* Screen #favorites — entries marked with the star. */
+pages.favorites = {
   title: 'fav.title',
   sub: 'fav.sub',
   body: async () => entryList(await store.listEntries({ favorite: true }), { title: 'fav.empty', hint: 'fav.emptyHint' }),

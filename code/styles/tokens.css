@@ -1,30 +1,30 @@
 /* ==========================================================================
-   Meu Diário: design tokens
-   Fonte ÚNICA de valores visuais (cores, fontes, espaçamentos, bordas,
-   sombras, tamanhos). Interfaces novas usam só estas variáveis, sem px ou
-   cores soltas. Guia de uso: DESIGN.md
+   My Diary: design tokens
+   The SINGLE source of visual values (colors, fonts, spacing, borders,
+   shadows, sizes). New interfaces use only these variables, with no loose
+   px or colors. Usage guide: DESIGN.md
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* ---- Cores: superfícies e texto -------------------------------------- */
-  --bg: #fff7fa;            /* fundo com leve tom de rosa */
-  --surface: #ffffff;       /* cartões, painéis, campos */
-  --surface-2: #fff0f6;     /* superfície secundária em rosa suave */
-  --ink: #30222a;           /* texto principal em ameixa escura */
-  --muted: #816d77;         /* texto secundário em malva */
-  --line: #eddce3;          /* bordas e divisórias em rosa claro */
+  /* ---- Colors: surfaces and text -------------------------------------- */
+  --bg: #fff7fa;            /* background with a light pink tint */
+  --surface: #ffffff;       /* cards, panels, fields */
+  --surface-2: #fff0f6;     /* secondary surface in soft pink */
+  --ink: #30222a;           /* main text in dark plum */
+  --muted: #816d77;         /* secondary text in mauve */
+  --line: #eddce3;          /* borders and dividers in light pink */
 
-  /* ---- Cores: marca ---------------------------------------------------- */
-  --accent: #c42a70;        /* rosa-framboesa do ícone (links, ativo, foco) */
-  --accent-2: #ed6ca7;      /* rosa claro do gradiente e hover de borda */
-  --accent-soft: #fce7f0;   /* fundo de item ativo/selecionado */
-  --on-accent: #ffffff;     /* texto/ícone sobre --accent */
+  /* ---- Colors: brand ---------------------------------------------------- */
+  --accent: #c42a70;        /* raspberry pink from the icon (links, active, focus) */
+  --accent-2: #ed6ca7;      /* light pink for the gradient and border hover */
+  --accent-soft: #fce7f0;   /* background of an active/selected item */
+  --on-accent: #ffffff;     /* text/icon on --accent */
   --gradient-accent: linear-gradient(135deg, var(--accent), var(--accent-2));
   --danger: #bf3b5b;
 
-  /* ---- Cores: livro (papel, igual nos dois temas) ---------------------- */
+  /* ---- Colors: book (paper, same in both themes) ----------------------- */
   --paper: #fffafc;
   --paper-ink: #34242d;
   --paper-line: #e4ced8;
@@ -34,18 +34,18 @@
   --leaf: #da82a9;
   --leaf-stem: #c85f91;
 
-  /* ---- Tipografia ------------------------------------------------------ */
+  /* ---- Typography ------------------------------------------------------ */
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 
-  --text-2xs: 10px;   /* rótulos da navegação inferior */
-  --text-xs: 11px;    /* legendas, rótulos em caixa alta */
-  --text-sm: 13px;    /* texto auxiliar, labels, links, chips */
-  --text-base: 15px;  /* corpo de texto padrão */
-  --text-md: 17px;    /* destaque leve, título de seção */
-  --text-lg: 21px;    /* títulos de cartão, ícones de texto */
-  --text-xl: 28px;    /* título de página (celular), data do livro */
-  --text-2xl: 36px;   /* título de página (desktop) */
+  --text-2xs: 10px;   /* bottom navigation labels */
+  --text-xs: 11px;    /* captions, uppercase labels */
+  --text-sm: 13px;    /* helper text, labels, links, chips */
+  --text-base: 15px;  /* default body text */
+  --text-md: 17px;    /* light emphasis, section title */
+  --text-lg: 21px;    /* card titles, text icons */
+  --text-xl: 28px;    /* page title (phone), book date */
+  --text-2xl: 36px;   /* page title (desktop) */
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -57,11 +57,11 @@
   --leading-normal: 1.5;
   --leading-relaxed: 1.75;
 
-  --tracking-tight: -0.035em;  /* títulos grandes */
-  --tracking-snug: -0.02em;    /* títulos de seção */
-  --tracking-wide: 0.08em;     /* rótulos em caixa alta */
+  --tracking-tight: -0.035em;  /* large titles */
+  --tracking-snug: -0.02em;    /* section titles */
+  --tracking-wide: 0.08em;     /* uppercase labels */
 
-  /* ---- Espaçamento (base 4px) ----------------------------------------- */
+  /* ---- Spacing (4px base) --------------------------------------------- */
   --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;
@@ -75,36 +75,36 @@
   --space-16: 64px;
   --space-24: 96px;
 
-  /* ---- Raios de borda -------------------------------------------------- */
-  --radius-sm: 8px;      /* botões pequenos de ferramenta, dias do calendário */
-  --radius-md: 12px;     /* botões, campos, itens de navegação */
-  --radius-lg: 16px;     /* cartões (quick, entry, view-option) */
-  --radius-xl: 20px;     /* painéis e janelas */
-  --radius-2xl: 28px;    /* lombada do livro */
+  /* ---- Border radii ---------------------------------------------------- */
+  --radius-sm: 8px;      /* small tool buttons, calendar days */
+  --radius-md: 12px;     /* buttons, fields, navigation items */
+  --radius-lg: 16px;     /* cards (quick, entry, view-option) */
+  --radius-xl: 20px;     /* panels and windows */
+  --radius-2xl: 28px;    /* book spine */
   --radius-pill: 999px;  /* chips, tags */
-  --radius-round: 50%;   /* avatares, botões circulares */
+  --radius-round: 50%;   /* avatars, round buttons */
 
-  /* ---- Bordas ---------------------------------------------------------- */
+  /* ---- Borders --------------------------------------------------------- */
   --border-width: 1px;
   --border-width-strong: 2px;
   --border: var(--border-width) solid var(--line);
   --border-strong: var(--border-width-strong) solid var(--accent);
 
-  /* ---- Sombras e foco -------------------------------------------------- */
+  /* ---- Shadows and focus ----------------------------------------------- */
   --shadow-sm: 0 2px 8px #31234a0d;
-  --shadow-md: 0 14px 40px #31234a12;   /* painéis */
+  --shadow-md: 0 14px 40px #31234a12;   /* panels */
   --shadow-accent: 0 8px 20px color-mix(in srgb, var(--accent) 22%, transparent);
   --focus-ring: 0 0 0 3px var(--accent-soft);
   --selected-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
 
-  /* ---- Tamanhos de controles e ícones --------------------------------- */
-  --control-h: 44px;     /* botões, campos, botões de ícone */
-  --control-h-sm: 36px;  /* botões de ferramenta (editor) */
+  /* ---- Control and icon sizes ----------------------------------------- */
+  --control-h: 44px;     /* buttons, fields, icon buttons */
+  --control-h-sm: 36px;  /* tool buttons (editor) */
   --icon-xs: 14px;
   --icon-sm: 18px;
-  --icon-md: 20px;       /* padrão */
+  --icon-md: 20px;       /* default */
   --icon-lg: 24px;
-  --icon-xl: 32px;       /* marca */
+  --icon-xl: 32px;       /* brand */
   --icon-stroke: 1.8;
   --avatar: 36px;
   --date-box: 48px;
@@ -112,33 +112,33 @@
   /* ---- Layout ---------------------------------------------------------- */
   --content-max: 1440px;
   --sidebar-w: 250px;
-  --reading-max: 600px;      /* largura máxima de leitura (livro) */
-  --card-min-h: 112px;       /* cartões de atalho */
-  --option-min-h: 136px;     /* cartões de opção (visualização) */
+  --reading-max: 600px;      /* maximum reading width (book) */
+  --card-min-h: 112px;       /* shortcut cards */
+  --option-min-h: 136px;     /* option cards (view) */
   --editor-min-h: 288px;
   --book-min-h: 480px;
-  --nav-pad-bottom: 100px;   /* espaço para a barra inferior no celular */
+  --nav-pad-bottom: 100px;   /* room for the bottom bar on phones */
 
-  /* ---- Movimento ------------------------------------------------------- */
+  /* ---- Motion ---------------------------------------------------------- */
   --duration-fast: .15s;
   --duration-base: .2s;
   --ease: ease;
 
-  /* ---- Camadas --------------------------------------------------------- */
+  /* ---- Layers ---------------------------------------------------------- */
   --z-nav: 3;
   --z-toast: 10;
   --z-dialog: 20;
 
-  /* ---- Sobreposições ---- */
-  --overlay: color-mix(in srgb, #000 55%, transparent);   /* fundo atrás de diálogos */
+  /* ---- Overlays ---- */
+  --overlay: color-mix(in srgb, #000 55%, transparent);   /* background behind dialogs */
   --dialog-max: 420px;
-  --photo-thumb: 96px;      /* miniatura de foto (lado) */
+  --photo-thumb: 96px;      /* photo thumbnail (side) */
   --z-lightbox: 30;
 
-  /* ---- Breakpoints (CSS não aceita variáveis em @media) ----------------
-     celular  : max-width: 650px
-     tablet   : max-width: 980px  (some a barra lateral, aparece a inferior)
-     desktop  : acima de 980px
+  /* ---- Breakpoints (CSS does not accept variables in @media) -----------
+     phone    : max-width: 650px
+     tablet   : max-width: 980px  (sidebar hidden, bottom bar shown)
+     desktop  : above 980px
      ---------------------------------------------------------------------- */
 }
 

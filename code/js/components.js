@@ -1,20 +1,20 @@
-/* Registro de telas (cada js/pages/<tela>.js adiciona a sua) e componentes compartilhados. */
+/* Screen registry (each js/pages/<screen>.js adds its own) and shared components. */
 const pages = {};
 
-/* ---- Dados de exemplo (só o Livro ainda usa; sai na etapa 10) ---- */
+/* ---- Sample data (only the Book still uses it; removed in step 10) ---- */
 const DEMO = [{ d: D(2026, 12, 1), k: 'demo.e1' }];
 
-/** Texto do i18n com valores: tf('backup.summary', {entries: 3}) troca {entries} por 3. */
+/** i18n text with values: tf('backup.summary', {entries: 3}) replaces {entries} with 3. */
 function tf(key, vars = {}) {
   return t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
 
-/** Escapa texto digitado pela pessoa antes de colocar no HTML. */
+/** Escapes text typed by the user before putting it into HTML. */
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/** Aviso rápido no rodapé ("Salvo", "Excluído"…). */
+/** Quick notice at the bottom ("Saved", "Deleted"…). */
 function toast(message) {
   document.querySelector('.toast')?.remove();
   const el = document.createElement('div');
@@ -25,8 +25,8 @@ function toast(message) {
   setTimeout(() => el.remove(), 2600);
 }
 
-/** Diálogo de confirmação próprio (o confirm() nativo não aparece no WebView do Android).
-    Devolve uma Promise<boolean>. */
+/** Custom confirmation dialog (the native confirm() does not show in the Android WebView).
+    Returns a Promise<boolean>. */
 function confirmDialog({ message, confirmLabel, danger = false }) {
   return new Promise(resolve => {
     const wrap = document.createElement('div');
@@ -50,12 +50,12 @@ function confirmDialog({ message, confirmLabel, danger = false }) {
   });
 }
 
-/* ---- Fotos ---- */
+/* ---- Photos ---- */
 const MAX_PHOTOS = 10;
-const PHOTO_MAX_SIDE = 1600;     // px do maior lado depois de reduzir
+const PHOTO_MAX_SIDE = 1600;     // px of the longest side after resizing
 const PHOTO_QUALITY = 0.85;      // JPEG
 
-/** Reduz uma foto escolhida (File) para no máximo PHOTO_MAX_SIDE e devolve um data URL JPEG. */
+/** Shrinks a chosen photo (File) to at most PHOTO_MAX_SIDE and returns a JPEG data URL. */
 function resizeImage(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -69,12 +69,12 @@ function resizeImage(file) {
       URL.revokeObjectURL(url);
       resolve(canvas.toDataURL('image/jpeg', PHOTO_QUALITY));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('imagem inválida')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('invalid image')); };
     img.src = url;
   });
 }
 
-/** Grade de miniaturas (as imagens são carregadas depois por hydratePhotos). */
+/** Thumbnail grid (images are loaded afterwards by hydratePhotos). */
 function photoGrid(ids, { removable = false } = {}) {
   return ids.map(id => `<div class="photo">
     <button class="photo-open" type="button" data-photo="${esc(id)}" aria-label="${t('photo.open')}"><img alt="" data-img="${esc(id)}"></button>
@@ -82,7 +82,7 @@ function photoGrid(ids, { removable = false } = {}) {
   </div>`).join('');
 }
 
-/** Carrega as fotos do store nas miniaturas e liga o toque para ampliar. */
+/** Loads the photos from the store into the thumbnails and wires up tap-to-enlarge. */
 async function hydratePhotos(root) {
   for (const img of root.querySelectorAll('img[data-img]')) {
     const url = await store.getImage(img.dataset.img);
@@ -104,32 +104,32 @@ async function hydratePhotos(root) {
   }));
 }
 
-/* ---- Registros ---- */
-/** Título exibido: o escrito pela pessoa ou, nos exemplos, o texto traduzido. */
+/* ---- Entries ---- */
+/** Displayed title: the one typed by the user or, for samples, the translated text. */
 const entryTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('entry.untitled');
 const entryBody = e => e.body || (e.bodyKey ? t(e.bodyKey) : '');
 
-/** Cartão de um registro do store (lista do Início, Notas, Favoritos…). */
+/** Card for a store entry (Home list, Notes, Favorites…). */
 function entryCard(e) {
   const d = fromIso(e.date);
-  return `<a class="entry" href="#registro/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
+  return `<a class="entry" href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
     <div class="date-box">${dayNum(d)}<small>${monShort(d)}</small></div>
     <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${e.images && e.images.length ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: e.images.length })}">${I('image')}${e.images.length}</span>` : ''}</span></div>
     <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button>
   </a>`;
 }
 
-/** Lista de registros, ou o estado vazio (chaves de texto do título e da dica). */
+/** Entry list, or the empty state (text keys for the title and the hint). */
 function entryList(list, empty = { title: 'list.empty', hint: 'list.emptyHint' }) {
   if (!list.length) {
     return `<div class="panel simple-empty"><div class="empty-icon">${I('book')}</div>
       <h2>${t(empty.title)}</h2><p>${t(empty.hint)}</p>
-      <a class="btn-primary" href="#novo">${I('plus')}${t('home.new')}</a></div>`;
+      <a class="btn-primary" href="#new">${I('plus')}${t('home.new')}</a></div>`;
   }
   return `<div class="entries">${list.map(entryCard).join('')}</div>`;
 }
 
-/** Liga a estrela dos cartões: marca/desmarca e salva no store. */
+/** Wires up the cards' star: toggles it and saves to the store. */
 function bindEntryCards(root) {
   root.querySelectorAll('.entry .star').forEach(b => b.addEventListener('click', async ev => {
     ev.preventDefault();
@@ -140,6 +140,6 @@ function bindEntryCards(root) {
     b.setAttribute('aria-pressed', on);
     const id = b.closest('.entry')?.dataset.id;
     if (id) await store.saveEntry({ id, favorite: on });
-    if (currentRoute().key === 'favoritos') render();   // desmarcado some da lista de favoritos
+    if (currentRoute().key === 'favorites') render();   // an unstarred entry leaves the favorites list
   }));
 }

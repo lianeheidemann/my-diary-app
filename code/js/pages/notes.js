@@ -1,5 +1,5 @@
-/* Tela #notas — todos os registros, do mais recente ao mais antigo. */
-pages.notas = {
+/* Screen #notes — all entries, newest first. */
+pages.notes = {
   title: 'notes.title',
   sub: 'notes.sub',
   body: async () => entryList(await store.listEntries()),

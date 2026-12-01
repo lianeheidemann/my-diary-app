@@ -1,124 +1,124 @@
-# Padrão visual — Meu Diário
+# Visual standard — My Diary
 
-Todos os valores visuais vivem em **`code/styles/tokens.css`**. Telas e componentes novos usam **somente** essas variáveis: nada de `px` ou cores (`#...`) soltos em `code/index.html`, `code/styles/app.css` ou `code/js/`. O comando `node code/scripts/check.js` (também roda no CI) acusa qualquer valor fora do padrão.
+All visual values live in **`code/styles/tokens.css`**. New screens and components use **only** these variables: no loose `px` values or colors (`#...`) in `code/index.html`, `code/styles/app.css` or `code/js/`. The `node code/scripts/check.js` command (also run in CI) flags any value outside the standard.
 
-> Precisa de um valor que não existe? Adicione um token em `code/styles/tokens.css` (com comentário de uso) e documente aqui — não escreva o número direto no componente.
+> Need a value that doesn't exist? Add a token to `code/styles/tokens.css` (with a usage comment) and document it here — don't write the number directly in the component.
 
 ## Tokens
 
-### Cores
-| Token | Uso |
+### Colors
+| Token | Use |
 |---|---|
-| `--bg` | Fundo da página |
-| `--surface` | Cartões, painéis, campos, botões |
-| `--surface-2` | Superfície secundária: barra de ferramentas, caixa de data, hover de navegação |
-| `--ink` | Texto principal |
-| `--muted` | Texto secundário, ícones inativos, placeholders |
-| `--line` | Bordas e divisórias |
-| `--accent` / `--accent-2` | Cor da marca (ativo, links, foco) / segunda cor do gradiente e hover de borda |
-| `--accent-soft` | Fundo de item ativo ou selecionado |
-| `--on-accent` | Texto/ícone sobre `--accent` ou `--gradient-accent` |
-| `--gradient-accent` | Fundo de botão primário e atalho principal |
-| `--danger` | Ações destrutivas e erros |
-| `--paper*`, `--leaf*` | Exclusivos do livro (iguais nos dois temas) |
+| `--bg` | Page background |
+| `--surface` | Cards, panels, fields, buttons |
+| `--surface-2` | Secondary surface: toolbar, date box, navigation hover |
+| `--ink` | Main text |
+| `--muted` | Secondary text, inactive icons, placeholders |
+| `--line` | Borders and dividers |
+| `--accent` / `--accent-2` | Brand color (active, links, focus) / second gradient color and border hover |
+| `--accent-soft` | Background of an active or selected item |
+| `--on-accent` | Text/icon on `--accent` or `--gradient-accent` |
+| `--gradient-accent` | Primary button and main shortcut background |
+| `--danger` | Destructive actions and errors |
+| `--paper*`, `--leaf*` | Book only (same in both themes) |
 
-O tema **escuro é o padrão** (`<html data-theme="dark">`); o claro é opcional pelo botão de tema. O tema escuro redefine as mesmas variáveis em `[data-theme=dark]`. Componentes nunca testam o tema — só usam as variáveis.
+The **dark theme is the default** (`<html data-theme="dark">`); light is optional via the theme button. The dark theme redefines the same variables in `[data-theme=dark]`. Components never test the theme — they only use the variables.
 
-### Paleta da marca
+### Brand palette
 
-A identidade usa os rosas-framboesa e rosas claros do ícone: o tema claro combina fundos com leve tom rosado, superfícies brancas e acentos em framboesa; o tema escuro usa fundos ameixa e acentos rosa mais luminosos. Os tokens `--paper*` e `--leaf*` também acompanham essa paleta sem perder a leitura confortável da página do livro.
+The identity uses the icon's raspberry and light pinks: the light theme combines backgrounds with a slight pink tint, white surfaces and raspberry accents; the dark theme uses plum backgrounds and brighter pink accents. The `--paper*` and `--leaf*` tokens follow this palette too, without losing the comfortable reading of the book page.
 
-### Tipografia
-| Token | px | Uso |
+### Typography
+| Token | px | Use |
 |---|---|---|
-| `--text-2xs` | 10 | Rótulos da barra inferior |
-| `--text-xs` | 11 | Legendas, metadados, rótulos em caixa alta |
-| `--text-sm` | 13 | Labels, links, chips, títulos de cartão |
-| `--text-base` | 15 | Corpo de texto (padrão do `body`) |
-| `--text-md` | 17 | Título de seção, texto do livro |
-| `--text-lg` | 21 | Marca, título de página no celular |
-| `--text-xl` | 28 | Data do livro, título de página (mínimo no desktop) |
-| `--text-2xl` | 36 | Título de página no desktop |
+| `--text-2xs` | 10 | Bottom bar labels |
+| `--text-xs` | 11 | Captions, metadata, uppercase labels |
+| `--text-sm` | 13 | Labels, links, chips, card titles |
+| `--text-base` | 15 | Body text (`body` default) |
+| `--text-md` | 17 | Section title, book text |
+| `--text-lg` | 21 | Brand, page title on phones |
+| `--text-xl` | 28 | Book date, page title (minimum on desktop) |
+| `--text-2xl` | 36 | Page title on desktop |
 
-Pesos: `--weight-regular` 400 · `--weight-medium` 500 · `--weight-semibold` 650 (botões, labels, links) · `--weight-bold` 700 · `--weight-heading` 720 (títulos).
-Entrelinhas: `--leading-tight` 1.2 (títulos) · `--leading-normal` 1.5 · `--leading-relaxed` 1.75 (texto longo).
-Fontes: `--font-sans` (interface) e `--font-serif` (somente o livro).
+Weights: `--weight-regular` 400 · `--weight-medium` 500 · `--weight-semibold` 650 (buttons, labels, links) · `--weight-bold` 700 · `--weight-heading` 720 (titles).
+Line heights: `--leading-tight` 1.2 (titles) · `--leading-normal` 1.5 · `--leading-relaxed` 1.75 (long text).
+Fonts: `--font-sans` (interface) and `--font-serif` (book only).
 
-### Espaçamento (base 4px)
+### Spacing (4px base)
 `--space-1` 4 · `--space-2` 8 · `--space-3` 12 · `--space-4` 16 · `--space-5` 20 · `--space-6` 24 · `--space-8` 32 · `--space-10` 40 · `--space-12` 48 · `--space-16` 64 · `--space-24` 96
 
-Referência rápida:
-- Dentro de um componente (ícone ↔ texto): `--space-2`
-- Entre itens de uma lista/grade: `--space-3` (celular `--space-2`)
-- Padding de cartão: `--space-4`–`--space-5`; de painel: `--space-6` (celular `--space-4`)
-- Entre seções da página: `--space-8`–`--space-10`
+Quick reference:
+- Inside a component (icon ↔ text): `--space-2`
+- Between items in a list/grid: `--space-3` (phone `--space-2`)
+- Card padding: `--space-4`–`--space-5`; panel: `--space-6` (phone `--space-4`)
+- Between page sections: `--space-8`–`--space-10`
 
-### Raios, bordas e sombras
-| Token | Uso |
+### Radii, borders and shadows
+| Token | Use |
 |---|---|
-| `--radius-sm` (8) | Botões de ferramenta, dias do calendário |
-| `--radius-md` (12) | Botões, campos, itens de navegação, caixa de data |
-| `--radius-lg` (16) | Cartões: atalho, registro, opção |
-| `--radius-xl` (20) | Painéis e janelas (`.card`) |
-| `--radius-pill` / `--radius-round` | Chips / avatares e botões circulares |
-| `--border` | Borda padrão de tudo (1px `--line`) |
-| `--border-strong` | Item selecionado (2px `--accent`) |
-| `--shadow-md` | Painéis; `--shadow-accent` em botões primários |
-| `--focus-ring` / `--selected-ring` | Foco de campo / item selecionado |
+| `--radius-sm` (8) | Tool buttons, calendar days |
+| `--radius-md` (12) | Buttons, fields, navigation items, date box |
+| `--radius-lg` (16) | Cards: shortcut, entry, option |
+| `--radius-xl` (20) | Panels and windows (`.card`) |
+| `--radius-pill` / `--radius-round` | Chips / avatars and round buttons |
+| `--border` | Default border for everything (1px `--line`) |
+| `--border-strong` | Selected item (2px `--accent`) |
+| `--shadow-md` | Panels; `--shadow-accent` on primary buttons |
+| `--focus-ring` / `--selected-ring` | Field focus / selected item |
 
-### Tamanhos
-- Controles: `--control-h` 44 (botões, campos, botões de ícone — alvo de toque mínimo) e `--control-h-sm` 36 (ferramentas do editor).
-- Ícones: `--icon-xs` 14 · `--icon-sm` 18 (dentro de botões) · `--icon-md` 20 (padrão) · `--icon-lg` 24 (cartões) · `--icon-xl` 32 (marca).
+### Sizes
+- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools).
+- Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
 - Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
 
 ### Breakpoints
-CSS não aceita variáveis em `@media`, então são fixos:
-- `max-width: 980px` — some a barra lateral, aparece a barra inferior.
-- `max-width: 650px` — celular: grades de 3/2 colunas, títulos menores, padding menor.
+CSS does not accept variables in `@media`, so these are fixed:
+- `max-width: 980px` — the sidebar disappears, the bottom bar appears.
+- `max-width: 650px` — phone: 3/2-column grids, smaller titles, less padding.
 
-Sempre teste em **390px** (celular) e **1280px** (desktop), nos temas **claro e escuro**.
+Always test at **390px** (phone) and **1280px** (desktop), in the **light and dark** themes.
 
-## Componentes base
-Use estas classes antes de criar uma nova:
+## Base components
+Use these classes before creating a new one:
 
-| Classe | O que é |
+| Class | What it is |
 |---|---|
-| `.card` (alias `.panel`) | Janela/painel: superfície, borda, `--radius-xl`, sombra. Some `.card-pad` para padding |
-| `.btn` | Botão secundário com borda |
-| `.btn-primary` (alias `.primary`) | Botão principal com gradiente |
-| `.btn-icon` (alias `.icon-btn`) | Botão quadrado só com ícone; some `.btn-round` para circular |
-| `.chip` (alias `.tag-chip`) | Etiqueta arredondada; `.selected` para ativa |
-| `.field` + `label` + `.input`/`select`/`textarea` | Campo de formulário; `.field-ico` para ícone à esquerda |
-| `.form-stack` | Pilha vertical de campos |
-| `.section-head` | Título de seção + link à direita |
-| `.entries` + `.entry` | Lista de registros |
-| `.text-link` | Link de texto em destaque |
-| `.simple-empty` + `.empty-icon` | Estado vazio de uma lista (use `entryList(lista, {title, hint})`, que já monta) |
-| `toast(msg)` | Aviso rápido no rodapé, some sozinho ("Registro salvo") |
-| `confirmDialog({message, confirmLabel, danger})` | Confirmação antes de ação destrutiva; devolve `Promise<boolean>`. Não use `confirm()`/`alert()`: não aparecem no Android |
-| `.field-error` | Mensagem de erro abaixo de um campo |
-| `photoGrid(ids)` + `hydratePhotos(el)` | Miniaturas de fotos (toque amplia em `.lightbox`); `{removable:true}` mostra o botão remover |
-| `resizeImage(file)` | Reduz a foto (máx. `PHOTO_MAX_SIDE`) antes de guardar |
-| `tf('chave', {valor})` | Texto do i18n com valores (`{n} fotos`) |
-| `.visually-hidden` | Esconde um elemento (ex.: `<input type="file">` aberto por um `<label>`) sem tirá-lo dos leitores de tela |
+| `.card` (alias `.panel`) | Window/panel: surface, border, `--radius-xl`, shadow. Add `.card-pad` for padding |
+| `.btn` | Secondary button with a border |
+| `.btn-primary` (alias `.primary`) | Main button with gradient |
+| `.btn-icon` (alias `.icon-btn`) | Square icon-only button; add `.btn-round` for a round one |
+| `.chip` (alias `.tag-chip`) | Rounded label; `.selected` when active |
+| `.field` + `label` + `.input`/`select`/`textarea` | Form field; `.field-ico` for a left icon |
+| `.form-stack` | Vertical stack of fields |
+| `.section-head` | Section title + link on the right |
+| `.entries` + `.entry` | Entry list |
+| `.text-link` | Highlighted text link |
+| `.simple-empty` + `.empty-icon` | Empty state of a list (use `entryList(list, {title, hint})`, which builds it) |
+| `toast(msg)` | Quick notice at the bottom that disappears on its own ("Entry saved") |
+| `confirmDialog({message, confirmLabel, danger})` | Confirmation before a destructive action; returns `Promise<boolean>`. Don't use `confirm()`/`alert()`: they don't show on Android |
+| `.field-error` | Error message below a field |
+| `photoGrid(ids)` + `hydratePhotos(el)` | Photo thumbnails (tap enlarges in `.lightbox`); `{removable:true}` shows the remove button |
+| `resizeImage(file)` | Shrinks the photo (max. `PHOTO_MAX_SIDE`) before storing it |
+| `tf('key', {value})` | i18n text with values (`{n} photos`) |
+| `.visually-hidden` | Hides an element (e.g. an `<input type="file">` opened by a `<label>`) without removing it from screen readers |
 
-Texto digitado pela pessoa sempre passa por `esc()` antes de ir para o HTML.
+Text typed by the user always goes through `esc()` before going into HTML.
 
 ## Logo
-O logo (pena + livro) tem duas versões em `code/assets/icon/`: `diary-icon-rosa-v3-2.png` (tema claro) e `diary-icon-rosa-v3-2-dark.png` (tema escuro, rosa claro `#f9b4d3`). Use as duas `<img>` com as classes `logo-light` / `logo-dark`; o CSS mostra a certa conforme o tema. Não use a imagem como `mask` em CSS: o WebView do Android bloqueia máscaras carregadas de arquivo local.
+The logo (quill + book) has two versions in `code/assets/icon/`: `diary-icon-pink-v3-2.png` (light theme) and `diary-icon-pink-v3-2-dark.png` (dark theme, light pink `#f9b4d3`). Use both `<img>` with the `logo-light` / `logo-dark` classes; the CSS shows the right one for the theme. Don't use the image as a CSS `mask`: the Android WebView blocks masks loaded from a local file.
 
-## Ícones
-SVG 24×24, traço (`stroke`) de `--icon-stroke` (1.8), cantos arredondados, sem preenchimento. Ficam no objeto `icon` de `code/js/icons.js` e são inseridos com `I('nome')`. Cor sempre via `currentColor`.
+## Icons
+24×24 SVG, `stroke` of `--icon-stroke` (1.8), rounded corners, no fill. They live in the `icon` object in `code/js/icons.js` and are inserted with `I('name')`. Color always via `currentColor`.
 
-## Textos e idiomas
-- Inglês é o idioma padrão; português (pt-BR) é escolhido pelo botão EN/PT na tela inicial (salvo em `localStorage`).
-- Todo texto vem de `code/js/i18n.js` com `t('chave')` (ou `data-i18n="chave"` em HTML fixo). Cada chave existe em `en` e `pt`; `check.js` acusa se faltar.
-- Frases curtas; maiúscula só na primeira palavra ("New entry" / "Novo registro").
-- Datas com os helpers de formatação (`Intl`), nunca montadas à mão.
+## Text and languages
+- English is the default language; Portuguese (pt-BR) is chosen with the EN/PT button on the home screen (saved in `localStorage`).
+- All text comes from `code/js/i18n.js` with `t('key')` (or `data-i18n="key"` in static HTML). Every key exists in `en` and `pt`; `check.js` flags it if one is missing.
+- Short phrases; capitalize only the first word ("New entry" / "Novo registro").
+- Dates with the formatting helpers (`Intl`), never built by hand.
 
-## Checklist para uma tela nova
-1. Crie `code/js/pages/<tela>.js` com `pages.<tela>={title,sub,body}`, carregue-o no `code/index.html` antes de `js/app.js` (e adicione na navegação, se precisar). Estilos da tela vão em `code/styles/app.css`.
-2. Monte com os componentes base acima; estilos novos só com tokens; textos novos em `code/js/i18n.js` (en + pt).
-3. `node code/scripts/check.js` sem erros.
-4. Confira em 390px e 1280px, claro e escuro, sem rolagem horizontal.
-5. Atualize `VERSION` e `CHANGELOG.md` (veja README → "Como lançar uma versão").
+## New screen checklist
+1. Create `code/js/pages/<screen>.js` with `pages.<screen>={title,sub,body}`, load it in `code/index.html` before `js/app.js` (and add it to the navigation, if needed). The screen's styles go in `code/styles/app.css`.
+2. Build it with the base components above; new styles only with tokens; new text in `code/js/i18n.js` (en + pt).
+3. `node code/scripts/check.js` with no errors.
+4. Check at 390px and 1280px, light and dark, with no horizontal scrolling.
+5. Update `VERSION` and `CHANGELOG.md` (see README → "How to release a version").

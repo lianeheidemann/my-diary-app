@@ -1,30 +1,31 @@
-# Instruções para assistentes de código
+# Instructions for coding assistants
 
-Projeto: **My Diary (Meu Diário)**, protótipo de interface de diário, empacotado como app Android em `code/android/`.
+Project: **My Diary**, a diary interface prototype, packaged as an Android app in `code/android/`.
 
-Estrutura da interface (`code/`): `index.html` (esqueleto e ordem dos scripts) · `styles/tokens.css` (valores) · `styles/app.css` (estilos) · `js/i18n.js` (textos) · `js/icons.js` · `js/dates.js` · `js/components.js` (registro `pages` e componentes) · `js/pages/<tela>.js` (uma tela por arquivo) · `js/app.js` (roteador, cabeçalho, idioma, tema; carregado por último). Scripts comuns, sem módulos ES (não funcionam via `file://` nem no WebView). Todo o código fica em `code/`; documentação, `VERSION` e `CHANGELOG.md` na raiz.
+Interface structure (`code/`): `index.html` (skeleton and script order) · `styles/tokens.css` (values) · `styles/app.css` (styles) · `js/i18n.js` (text) · `js/icons.js` · `js/dates.js` · `js/components.js` (`pages` registry and components) · `js/pages/<screen>.js` (one screen per file) · `js/app.js` (router, header, language, theme; loaded last). Plain scripts, no ES modules (they don't work via `file://` or in the WebView). All code lives in `code/`; documentation, `VERSION` and `CHANGELOG.md` live at the root.
 
 ## Branches
-- Trabalhe no branch `develop`; a `main` recebe o `develop` quando uma etapa ou versão está pronta.
-- `assets/` na raiz guarda material de referência (imagens de interface, variações de ícone). Arquivos usados pelo app ficam em `code/assets/`.
+- Work on the `develop` branch; `main` receives `develop` when a step or version is ready.
+- `assets/` at the root holds reference material (interface images, icon variations). Files used by the app live in `code/assets/`.
 
-## Roteiro
-- Roteiro: `docs/code/step-by-step.md`. Implementar uma etapa por pedido, tocando só os arquivos listados nela, e marcar [x] ao concluir.
+## Roadmap
+- Roadmap: `docs/code/step-by-step.md`. Implement one step per request, touching only the files listed in it, and mark it [x] when done.
 
-## Padrão visual (obrigatório)
-- Todo valor visual vem de `code/styles/tokens.css`. Não escreva `px` ou cores `#...` soltos em `code/index.html`, `code/styles/app.css` ou `code/js/` — use `var(--token)`. Se faltar um valor, crie o token em `code/styles/tokens.css` e documente em `DESIGN.md`.
-- Siga `DESIGN.md`: escala de fontes, espaçamentos, raios, componentes base (`.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`, `.field`) e o checklist de tela nova.
-- Telas novas devem seguir o estilo das existentes e funcionar em 390px e 1280px, nos temas claro e escuro.
-- Idiomas: inglês é o padrão e português (pt-BR) é alternativo. Nenhum texto fixo no HTML/JS: toda frase nova vira uma chave em `code/js/i18n.js`, nos dois idiomas (`en` e `pt`), usada com `t('chave')` ou `data-i18n`. Datas via `fmt()`/`Intl`, nunca escritas à mão.
+## Visual standard (required)
+- Every visual value comes from `code/styles/tokens.css`. Don't write loose `px` values or `#...` colors in `code/index.html`, `code/styles/app.css` or `code/js/` — use `var(--token)`. If a value is missing, create the token in `code/styles/tokens.css` and document it in `DESIGN.md`.
+- Follow `DESIGN.md`: font scale, spacing, radii, base components (`.card`, `.btn`, `.btn-primary`, `.btn-icon`, `.chip`, `.field`) and the new-screen checklist.
+- New screens must follow the style of the existing ones and work at 390px and 1280px, in the light and dark themes.
+- Languages: English is the default and Portuguese (pt-BR) is the alternative. No hard-coded text in HTML/JS: every new phrase becomes a key in `code/js/i18n.js`, in both languages (`en` and `pt`), used with `t('key')` or `data-i18n`. Dates via `fmt()`/`Intl`, never written by hand.
+- Code, comments, file names and documentation are written in English.
 
-## Versionamento
-- Versão semântica no arquivo `VERSION` (fonte única) e em `<meta name="app-version">` do `code/index.html` — os dois devem ser iguais.
-- Toda mudança visível ganha uma entrada em `CHANGELOG.md`: correção → PATCH, tela/componente novo → MINOR, mudança incompatível → MAJOR.
-- O Android lê `VERSION` para `versionName`/`versionCode`.
-- Releases são automáticos: ao chegar na `main`, o CI cria o release `vX.Y.Z` com o APK se ele ainda não existir. Para um novo release, aumente `VERSION` (e a seção no CHANGELOG).
+## Versioning
+- Semantic version in the `VERSION` file (single source) and in `<meta name="app-version">` in `code/index.html` — the two must match.
+- Every visible change gets an entry in `CHANGELOG.md`: fix → PATCH, new screen/component → MINOR, breaking change → MAJOR.
+- Android reads `VERSION` for `versionName`/`versionCode`.
+- Releases are automatic: when it reaches `main`, CI creates the `vX.Y.Z` release with the APK if it doesn't exist yet. For a new release, bump `VERSION` (and the CHANGELOG section).
 
-## Antes de concluir
-- `node code/scripts/check.js` (tokens + versão) sem erros.
-- `cd code && npm test` (teste de telas) sem erros.
-- Para o APK: `cd code/android && ./gradlew assembleRelease lint` (lint com 0 avisos).
-- `code/index.html`, `code/styles/`, `code/js/`, `code/assets/` e `code/manifest.webmanifest` são copiados para o APK pelo Gradle; arquivos novos que a página carrega precisam entrar na tarefa `copyWebAssets` de `code/android/app/build.gradle`.
+## Before finishing
+- `node code/scripts/check.js` (tokens + version) with no errors.
+- `cd code && npm test` (screen test) with no errors.
+- For the APK: `cd code/android && ./gradlew assembleRelease lint` (lint with 0 warnings).
+- `code/index.html`, `code/styles/`, `code/js/`, `code/assets/` and `code/manifest.webmanifest` are copied into the APK by Gradle; new files loaded by the page must be added to the `copyWebAssets` task in `code/android/app/build.gradle`.

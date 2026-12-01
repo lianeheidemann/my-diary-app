@@ -1,4 +1,4 @@
-package com.meudiario.app;
+package com.mydiary.app;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -14,9 +14,9 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 
 /**
- * Provider mínimo que entrega ao app de câmera um arquivo temporário para gravar a foto
- * (substitui o FileProvider do AndroidX, que este projeto não usa).
- * Só serve arquivos da pasta cache/camera/ do próprio app; não é exportado (acesso só por permissão concedida).
+ * Minimal provider that hands the camera app a temporary file to write the photo to
+ * (replaces AndroidX's FileProvider, which this project does not use).
+ * Only serves files from the app's own cache/camera/ folder; not exported (access only via granted permission).
  */
 public class CameraPhotoProvider extends ContentProvider {
     private static final String DIR = "camera";
@@ -26,7 +26,7 @@ public class CameraPhotoProvider extends ContentProvider {
     static File newPhotoFile(Context c) throws IOException {
         File dir = new File(c.getCacheDir(), DIR);
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("sem pasta de cache");
-        File[] old = dir.listFiles();          // apaga fotos temporárias antigas
+        File[] old = dir.listFiles();          // deletes old temporary photos
         if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
             f.delete();
         return new File(dir, "photo-" + System.currentTimeMillis() + ".jpg");

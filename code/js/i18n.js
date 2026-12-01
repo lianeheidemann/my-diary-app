@@ -1,5 +1,5 @@
-/* Textos da interface. Inglês (en) é o idioma padrão; português (pt) é alternativo.
-   Toda chave precisa existir nos dois idiomas (scripts/check.js confere). */
+/* Interface text. English (en) is the default language; Portuguese (pt) is the alternative.
+   Every key must exist in both languages (scripts/check.js verifies this). */
 window.I18N = {
   en: {
     'locale': 'en-US',

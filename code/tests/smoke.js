@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-/* Teste de telas: abre cada rota em celular (390px) e computador (1280px),
-   nos dois idiomas e nos dois temas. Falha se houver erro de JavaScript,
-   arquivo que não carregou ou rolagem horizontal.
-   Uso (dentro de code/): npm test   ou   node tests/smoke.js */
+/* Screen test: opens every route on phone (390px) and desktop (1280px),
+   in both languages and both themes. Fails on a JavaScript error,
+   a file that did not load or horizontal scrolling.
+   Usage (inside code/): npm test   or   node tests/smoke.js */
 const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['inicio', 'configuracoes', 'novo', 'novo/demo-1', 'registro/demo-1', 'registro/nao-existe', 'diario', 'visualizacao', 'notas', 'calendario', 'tags', 'favoritos'];
+const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'view', 'notes', 'calendar', 'tags', 'favorites'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -20,10 +20,10 @@ const THEMES = ['dark', 'light'];
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
     const page = await context.newPage();
     const label = `${viewport.width}px ${lang} ${theme}`;
-    page.on('pageerror', e => failures.push(`${label}: erro de JS: ${e.message}`));
-    page.on('requestfailed', r => failures.push(`${label}: não carregou ${r.url()}`));
+    page.on('pageerror', e => failures.push(`${label}: JS error: ${e.message}`));
+    page.on('requestfailed', r => failures.push(`${label}: failed to load ${r.url()}`));
     await page.goto(INDEX);
-    await page.evaluate(([l, th]) => { localStorage.setItem('idioma', l); localStorage.setItem('tema', th); }, [lang, theme]);
+    await page.evaluate(([l, th]) => { localStorage.setItem('lang', l); localStorage.setItem('theme', th); }, [lang, theme]);
     for (const route of ROUTES) {
       await page.goto(`${INDEX}#${route}`);
       await page.reload();
@@ -35,154 +35,171 @@ const THEMES = ['dark', 'light'];
         lang: document.documentElement.lang,
       }));
       checked++;
-      if (!r.title) failures.push(`${label} #${route}: tela sem título (não renderizou)`);
-      if (r.overflow) failures.push(`${label} #${route}: rolagem horizontal`);
-      if (r.theme !== theme) failures.push(`${label} #${route}: tema "${r.theme}" em vez de "${theme}"`);
-      if (!r.lang.startsWith(lang)) failures.push(`${label} #${route}: idioma "${r.lang}" em vez de "${lang}"`);
+      if (!r.title) failures.push(`${label} #${route}: screen without a title (did not render)`);
+      if (r.overflow) failures.push(`${label} #${route}: horizontal scrolling`);
+      if (r.theme !== theme) failures.push(`${label} #${route}: theme "${r.theme}" instead of "${theme}"`);
+      if (!r.lang.startsWith(lang)) failures.push(`${label} #${route}: language "${r.lang}" instead of "${lang}"`);
     }
     await context.close();
   }
-  // Fluxo completo de um registro: criar, ver, editar, favoritar, excluir.
+  // Full entry flow: create, view, edit, favorite, delete.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    page.on('pageerror', e => failures.push(`fluxo: erro de JS: ${e.message}`));
-    const expect = (ok, msg) => { checked++; if (!ok) failures.push('fluxo: ' + msg); };
+    page.on('pageerror', e => failures.push(`flow: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('flow: ' + msg); };
     const texts = sel => page.$$eval(sel, els => els.map(e => e.textContent.trim()));
-    await page.goto(`${INDEX}#novo`);
+    await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#save');
-    // salvar vazio mostra erro e não sai da tela
+    // saving empty shows an error and stays on the screen
     await page.click('#save');
-    expect(await page.isVisible('#f-erro'), 'salvar sem texto deveria mostrar erro');
-    await page.fill('#f-titulo', 'Teste <b>sem HTML</b>');
-    await page.fill('#f-texto', 'Primeira linha\nSegunda linha');
-    await page.fill('#f-data', '2026-12-02');
+    expect(await page.isVisible('#f-error'), 'saving without text should show an error');
+    await page.fill('#f-title', 'Test <b>no HTML</b>');
+    await page.fill('#f-body', 'First line\nSecond line');
+    await page.fill('#f-date', '2026-12-02');
     await page.click('#save');
-    await page.waitForFunction(() => location.hash === '#inicio');
+    await page.waitForFunction(() => location.hash === '#home');
     await page.waitForSelector('.entry');
-    expect((await texts('.entry-info strong'))[0] === 'Teste <b>sem HTML</b>', 'novo registro deveria aparecer primeiro no Início, como texto (não HTML)');
-    expect(await page.isVisible('.toast'), 'deveria mostrar o aviso "salvo"');
-    // ver
+    expect((await texts('.entry-info strong'))[0] === 'Test <b>no HTML</b>', 'new entry should appear first on Home, as text (not HTML)');
+    expect(await page.isVisible('.toast'), 'should show the "saved" notice');
+    // view
     await page.click('.entry >> nth=0');
     await page.waitForSelector('.entry-view');
-    expect((await texts('.entry-view-body'))[0] === 'Primeira linha\nSegunda linha', 'texto do registro deveria aparecer completo');
-    // editar
-    await page.click('a[href^="#novo/"] >> nth=0');
+    expect((await texts('.entry-view-body'))[0] === 'First line\nSecond line', 'entry text should appear in full');
+    // edit
+    await page.click('a[href^="#new/"] >> nth=0');
     await page.waitForSelector('#entry-form[data-id]');
-    await page.fill('#f-titulo', 'Título editado');
+    await page.fill('#f-title', 'Edited title');
     await page.click('#save');
     await page.waitForSelector('.entry-view');
-    expect((await texts('.entry-view-title'))[0] === 'Título editado', 'edição deveria aparecer na tela do registro');
-    // favoritar
+    expect((await texts('.entry-view-title'))[0] === 'Edited title', 'the edit should appear on the entry screen');
+    // favorite
     await page.click('#fav');
-    await page.goto(`${INDEX}#favoritos`);
+    await page.goto(`${INDEX}#favorites`);
     await page.waitForSelector('.entry');
-    expect((await texts('.entry-info strong')).includes('Título editado'), 'favoritado deveria aparecer em Favoritos');
-    // excluir (cancelar e depois confirmar)
-    await page.click('.entry:has-text("Título editado")');
+    expect((await texts('.entry-info strong')).includes('Edited title'), 'favorited entry should appear in Favorites');
+    // delete (cancel, then confirm)
+    await page.click('.entry:has-text("Edited title")');
     await page.waitForSelector('#delete');
     await page.click('#delete');
     await page.click('[data-answer="no"]');
-    expect(await page.isVisible('.entry-view'), 'cancelar não deveria excluir');
+    expect(await page.isVisible('.entry-view'), 'cancelling should not delete');
     await page.click('#delete');
     await page.click('[data-answer="yes"]');
-    await page.waitForFunction(() => location.hash === '#notas');
+    await page.waitForFunction(() => location.hash === '#notes');
     await page.waitForSelector('.entries');
-    expect(!(await texts('.entry-info strong')).includes('Título editado'), 'registro excluído não deveria aparecer em Notas');
-    // estado vazio
+    expect(!(await texts('.entry-info strong')).includes('Edited title'), 'deleted entry should not appear in Notes');
+    // empty state
     await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
-    await page.goto(`${INDEX}#inicio`);
+    await page.goto(`${INDEX}#home`);
     await page.reload();
     await page.waitForSelector('.topbar');
-    expect(await page.isVisible('.simple-empty'), 'sem registros deveria mostrar o estado vazio');
+    expect(await page.isVisible('.simple-empty'), 'no entries should show the empty state');
     await context.close();
   }
 
-  // Backup: exportar (download), importar com confirmação, arquivo inválido.
+  // Backup: export (download), import with confirmation, invalid file.
   {
     const context = await browser.newContext({ acceptDownloads: true, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    page.on('pageerror', e => failures.push(`backup: erro de JS: ${e.message}`));
+    page.on('pageerror', e => failures.push(`backup: JS error: ${e.message}`));
     const expect = (ok, msg) => { checked++; if (!ok) failures.push('backup: ' + msg); };
-    await page.goto(`${INDEX}#configuracoes`);
+    await page.goto(`${INDEX}#settings`);
     await page.waitForSelector('#backup-export');
-    await page.evaluate(() => store.saveEntry({ date: '2026-12-09', title: 'No backup', body: 'texto' }));
+    await page.evaluate(() => store.saveEntry({ date: '2026-12-09', title: 'No backup', body: 'text' }));
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#backup-export')]);
     const backup = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
-    expect(/^my-diary-backup-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()), 'nome do arquivo de backup');
-    expect(backup.app === 'my-diary' && backup.data.entries.some(e => e.title === 'No backup'), 'backup deveria conter os registros');
-    // apaga tudo e importa de volta
+    expect(/^my-diary-backup-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()), 'backup file name');
+    expect(backup.app === 'my-diary' && backup.data.entries.some(e => e.title === 'No backup'), 'backup should contain the entries');
+    // delete everything and import it back
     await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
     await page.setInputFiles('#backup-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     await page.waitForSelector('.dialog');
-    expect((await page.textContent('.dialog')).includes('6'), 'confirmação deveria mostrar o resumo do backup');
+    expect((await page.textContent('.dialog')).includes('6'), 'confirmation should show the backup summary');
     await page.click('[data-answer="yes"]');
     await page.waitForFunction(async () => (await store.listEntries()).some(e => e.title === 'No backup'));
     checked++;
-    // arquivo inválido: avisa e não muda nada
+    // invalid file: warns and changes nothing
     await page.setInputFiles('#backup-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
     await page.waitForSelector('.toast');
-    expect(!(await page.isVisible('.dialog')), 'arquivo inválido não deveria pedir confirmação');
-    expect((await page.evaluate(async () => (await store.listEntries()).length)) === 6, 'arquivo inválido não deveria mudar os dados');
-    expect((await page.evaluate(() => store.storageKind())) === 'indexedDB', 'no navegador o store deveria usar IndexedDB');
+    expect(!(await page.isVisible('.dialog')), 'an invalid file should not ask for confirmation');
+    expect((await page.evaluate(async () => (await store.listEntries()).length)) === 6, 'an invalid file should not change the data');
+    expect((await page.evaluate(() => store.storageKind())) === 'indexedDB', 'in the browser the store should use IndexedDB');
     await context.close();
   }
 
-  // Migração: dados antigos do localStorage passam para o IndexedDB.
+  // Migration: old localStorage data moves to IndexedDB.
   {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await page.goto(`${INDEX}#configuracoes`);
-    await page.evaluate(() => localStorage.setItem('diario.dados', JSON.stringify({ schemaVersion: 1, entries: [{ id: 'old', date: '2025-01-01', title: 'Antigo', body: 'x', tags: [] }], tags: [], settings: {} })));
-    await page.goto(`${INDEX}#notas`);
+    await page.goto(`${INDEX}#settings`);
+    await page.evaluate(() => localStorage.setItem('diario.dados', JSON.stringify({ schemaVersion: 1, entries: [{ id: 'old', date: '2025-01-01', title: 'Old', body: 'x', tags: [] }], tags: [], settings: {} })));
+    await page.goto(`${INDEX}#notes`);
     await page.reload();
     await page.waitForSelector('.entry');
     const r = await page.evaluate(async () => ({ titles: [...document.querySelectorAll('.entry-info strong')].map(e => e.textContent), kind: await store.storageKind(), old: localStorage.getItem('diario.dados') }));
     checked++;
-    if (r.titles.join() !== 'Antigo' || r.kind !== 'indexedDB' || r.old !== null) failures.push('migração localStorage → IndexedDB: ' + JSON.stringify(r));
+    if (r.titles.join() !== 'Old' || r.kind !== 'indexedDB' || r.old !== null) failures.push('localStorage → IndexedDB migration: ' + JSON.stringify(r));
     await context.close();
   }
 
-  // Fotos: anexar (reduzida para 1600px), miniatura, persistir, ampliar, apagar com o registro.
+  // Photos: attach (resized to 1600px), thumbnail, persist, enlarge, delete with the entry.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    page.on('pageerror', e => failures.push(`fotos: erro de JS: ${e.message}`));
-    const expect = (ok, msg) => { checked++; if (!ok) failures.push('fotos: ' + msg); };
-    await page.goto(`${INDEX}#novo`);
+    page.on('pageerror', e => failures.push(`photos: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('photos: ' + msg); };
+    await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#pick-image');
     const png = Buffer.from(await page.evaluate(() => {
       const c = Object.assign(document.createElement('canvas'), { width: 2400, height: 1200 });
       const g = c.getContext('2d'); g.fillStyle = '#c42a70'; g.fillRect(0, 0, 2400, 1200);
       return c.toDataURL('image/png').split(',')[1];
     }), 'base64');
-    await page.setInputFiles('#pick-image', { name: 'foto.png', mimeType: 'image/png', buffer: png });
-    await page.waitForSelector('#f-fotos img[src^="data:image/jpeg"]');
-    const size = await page.evaluate(() => { const i = document.querySelector('#f-fotos img'); return [i.naturalWidth, i.naturalHeight]; });
-    expect(size[0] === 1600 && size[1] === 800, `foto deveria ser reduzida para 1600×800, ficou ${size}`);
-    await page.click('#save');                                     // só foto, sem texto: permitido
-    await page.waitForFunction(() => location.hash === '#inicio');
+    await page.setInputFiles('#pick-image', { name: 'photo.png', mimeType: 'image/png', buffer: png });
+    await page.waitForSelector('#f-photos img[src^="data:image/jpeg"]');
+    const size = await page.evaluate(() => { const i = document.querySelector('#f-photos img'); return [i.naturalWidth, i.naturalHeight]; });
+    expect(size[0] === 1600 && size[1] === 800, `photo should be resized to 1600×800, got ${size}`);
+    await page.click('#save');                                     // photo only, no text: allowed
+    await page.waitForFunction(() => location.hash === '#home');
     await page.waitForSelector('.entry .entry-photos');
-    expect(true, 'cartão deveria indicar a foto');
+    expect(true, 'card should show the photo indicator');
     await page.click('.entry >> nth=0');
-    await page.waitForSelector('#r-fotos img[src^="data:"]');
+    await page.waitForSelector('#r-photos img[src^="data:"]');
     await page.reload();
-    await page.waitForSelector('#r-fotos img[src^="data:"]');
-    expect(true, 'foto deveria continuar depois de recarregar');
-    await page.click('#r-fotos [data-photo]');
-    expect(await page.isVisible('.lightbox img'), 'tocar na miniatura deveria ampliar a foto');
+    await page.waitForSelector('#r-photos img[src^="data:"]');
+    expect(true, 'photo should still be there after reloading');
+    await page.click('#r-photos [data-photo]');
+    expect(await page.isVisible('.lightbox img'), 'tapping the thumbnail should enlarge the photo');
     await page.click('.lightbox');
-    const imgId = await page.getAttribute('#r-fotos img', 'data-img');
+    const imgId = await page.getAttribute('#r-photos img', 'data-img');
     await page.click('#delete');
     await page.click('[data-answer="yes"]');
-    await page.waitForFunction(() => location.hash === '#notas');
-    expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'excluir o registro deveria apagar a foto');
+    await page.waitForFunction(() => location.hash === '#notes');
+    expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'deleting the entry should delete the photo');
     await context.close();
   }
 
-  // Datas reais: o calendário e a tela inicial seguem a data do aparelho.
+  // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(INDEX);
+    await page.evaluate(() => { localStorage.setItem('idioma', 'pt'); localStorage.setItem('tema', 'light'); });
+    for (const [old, nav] of [['calendario', 'calendar'], ['registro/demo-1', 'notes'], ['configuracoes', 'home']]) {
+      await page.goto(`${INDEX}#${old}`);
+      await page.reload();
+      await page.waitForSelector('.topbar');
+      const r = await page.evaluate(() => ({ lang: document.documentElement.lang, theme: document.documentElement.dataset.theme, nav: document.querySelector('[data-nav].active')?.dataset.nav }));
+      checked++;
+      if (r.lang !== 'pt-BR' || r.theme !== 'light' || r.nav !== nav) failures.push(`old route #${old}: ${JSON.stringify(r)}`);
+    }
+    await context.close();
+  }
+
+  // Real dates: the calendar and the home screen follow the device's date.
   const DATE_CASES = [
-    // [data simulada, idioma, mês esperado, células do mês, coluna do dia 1 (0 = segunda)]
+    // [simulated date, language, expected month, month cells, column of the 1st (0 = Monday)]
     ['2026-08-15T10:00:00', 'pt', 'Agosto de 2026', 42, 5],
     ['2027-01-01T09:00:00', 'en', 'January 2027', 35, 4],
     ['2028-02-29T12:00:00', 'pt', 'Fevereiro de 2028', 35, 1],
@@ -192,8 +209,8 @@ const THEMES = ['dark', 'light'];
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(iso));
     await page.goto(INDEX);
-    await page.evaluate(l => localStorage.setItem('idioma', l), lang);
-    await page.goto(`${INDEX}#calendario`);
+    await page.evaluate(l => localStorage.setItem('lang', l), lang);
+    await page.goto(`${INDEX}#calendar`);
     await page.reload();
     const cal = await page.evaluate(() => {
       const spans = [...document.querySelectorAll('.calendar-grid span')].slice(7);
@@ -207,15 +224,15 @@ const THEMES = ['dark', 'light'];
     checked++;
     const day = String(new Date(iso).getDate());
     const expect = { month, cells, first, today: day };
-    if (JSON.stringify(cal) !== JSON.stringify(expect)) failures.push(`calendário em ${iso.slice(0, 10)}: ${JSON.stringify(cal)} ≠ ${JSON.stringify(expect)}`);
+    if (JSON.stringify(cal) !== JSON.stringify(expect)) failures.push(`calendar on ${iso.slice(0, 10)}: ${JSON.stringify(cal)} ≠ ${JSON.stringify(expect)}`);
     await context.close();
   }
 
   await browser.close();
   if (failures.length) {
     console.error(failures.join('\n'));
-    console.error(`\n${failures.length} problema(s) em ${checked} telas.`);
+    console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} verificações sem erros (${ROUTES.length} rotas × 2 tamanhos × 2 idiomas × 2 temas + fluxo de registro + backup + migração + fotos + calendário em 3 datas).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
