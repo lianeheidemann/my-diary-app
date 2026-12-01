@@ -4,6 +4,9 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+### Adicionado
+- Versão web publicada no GitHub Pages (`.github/workflows/pages.yml`) a cada push na `main`.
+
 ## [1.6.0] - 2026-12-01
 
 ### Adicionado
