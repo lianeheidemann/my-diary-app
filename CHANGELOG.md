@@ -5,6 +5,7 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 ## [Não lançado]
 
 ### Adicionado
+- Camada de dados `code/js/store.js` (registros, tags e configurações no aparelho, API assíncrona, `schemaVersion` e migrações), com testes em `code/tests/store.test.js`. Ainda não usada pelas telas.
 - Teste de telas (`code/tests/smoke.js`, Playwright): abre as 8 rotas em 390px e 1280px, em inglês/português e tema escuro/claro; falha com erro de JS, arquivo não carregado ou rolagem horizontal. Roda no CI (`npm test` em `code/`).
 
 ## [1.3.2] - 2026-12-01
