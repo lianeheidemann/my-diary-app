@@ -4,6 +4,8 @@ Todas as mudanças relevantes do Meu Diário. Formato baseado em [Keep a Changel
 
 ## [Não lançado]
 
+## [1.3.1] - 2026-12-01
+
 ### Corrigido
 - Ícone adaptável Android agora reserva área segura para exibir a pena e o livro sem corte no launcher.
 
