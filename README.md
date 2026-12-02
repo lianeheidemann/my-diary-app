@@ -9,7 +9,7 @@
 <h1 align="center">My Diary</h1>
 
 <p align="center">
-   <img width="200" src="assets/badge/In-development-animated-v3.svg" />
+   <img width="200" src="assets/badge/In-development-animated-v3-2.svg" />
 </p>
 
 <p align="center">
