@@ -547,6 +547,7 @@ const THEMES = ['dark', 'light'];
     await page.waitForSelector('#pin-set');
     await page.evaluate(async () => { await lock.setPin('1234'); render(); });
     await page.waitForSelector('#bio-toggle[aria-pressed="false"]');
+    expect(await page.evaluate(() => window.__secure === true), 'with a PIN, the app asks Android to protect the content (FLAG_SECURE)');
     await page.click('#bio-toggle');
     await page.waitForSelector('#bio-toggle[aria-pressed="true"]');
     expect(await page.evaluate(() => window.__bio.calls === 1), 'turning it on asks for the fingerprint first');
@@ -563,6 +564,8 @@ const THEMES = ['dark', 'light'];
     await page.keyboard.press('Enter');
     await page.waitForSelector('.lock-screen', { state: 'detached' });
     expect(true, 'the PIN still unlocks');
+    await page.evaluate(() => lock.remove());
+    expect(await page.evaluate(() => window.__secure === false), 'without a PIN, the content protection is turned off');
     await context.close();
   }
 

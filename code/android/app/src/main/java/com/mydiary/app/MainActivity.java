@@ -2,7 +2,9 @@ package com.mydiary.app;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
@@ -12,6 +14,7 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
@@ -32,6 +35,8 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE_FILE = 1;
     private static final int REQ_CHOOSE_FILE = 2;
     private static final int REQ_CAMERA = 3;
+    private static final String PREFS = "app";
+    private static final String PREF_SECURE = "secure";
 
     private WebView webView;
     private FrameLayout root;
@@ -46,6 +51,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // With the PIN lock on, hide the content from the recents list and block screenshots from the start.
+        applySecure(prefs().getBoolean(PREF_SECURE, false));
         // The WebView ignores padding on its content, so it sits inside a
         // container that receives the system bar insets.
         root = new FrameLayout(this);
@@ -106,6 +113,34 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(HOME);
+        }
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private void applySecure(boolean on) {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
+    /** Tells the page the app went to the background / came back (the PIN lock uses it). */
+    @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript("window.onAndroidPause && window.onAndroidPause()", null);
+            webView.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+            webView.evaluateJavascript("window.onAndroidResume && window.onAndroidResume()", null);
         }
     }
 
@@ -234,8 +269,15 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript("window.onAndroidBiometric && window.onAndroidBiometric('" + result + "')", null);
     }
 
-    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, fingerprint/face. */
+    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, content protection, fingerprint/face. */
     private class Bridge {
+        /** Content protection (FLAG_SECURE) while the PIN lock is on; remembered for the next launch. */
+        @JavascriptInterface
+        public void setSecure(final boolean on) {
+            prefs().edit().putBoolean(PREF_SECURE, on).apply();
+            runOnUiThread(() -> applySecure(on));
+        }
+
         @JavascriptInterface
         public boolean canUseBiometric() {
             return biometricAvailable();
