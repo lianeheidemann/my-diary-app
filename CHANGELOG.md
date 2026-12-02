@@ -8,6 +8,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **PIN lock** (step 21): in Settings → Security, set, change or remove a PIN (4 to 8 digits, typed twice). The lock screen appears when the app opens and when you come back after more than 10 seconds away (not after taking a photo or picking a file); "Lock now" shows it right away. Only a salted PBKDF2-SHA-256 hash of the PIN is stored, on this device only (not in backups). After 5 wrong attempts the app waits 30 seconds. "Forgot PIN?" erases the diary on this device (a backup can then be imported).
 - **Fingerprint or face** (step 22, Android 9+): with a PIN set, Settings → Security can turn on unlocking with the fingerprint or face registered on the phone (it asks for it once to confirm it works). The lock screen then opens the system prompt by itself; the PIN keeps working as the alternative.
 - **Content protection** (step 23, Android): while the PIN lock is on, the app shows a blank preview in the recent apps list and screenshots are blocked; it applies from the moment the app opens.
+- **Daily reminder, Android side** (step 24): a daily notification at the chosen time (inexact alarm, so it needs no special permission and may arrive a few minutes late), scheduled again after a restart, an app update or a time-zone change; asks for the notification permission on Android 13+; tapping it opens the app.
 
 ## [1.8.0] - 2026-12-02
 

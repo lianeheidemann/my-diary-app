@@ -1,5 +1,6 @@
 package com.mydiary.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE_FILE = 1;
     private static final int REQ_CHOOSE_FILE = 2;
     private static final int REQ_CAMERA = 3;
+    private static final int REQ_NOTIFICATIONS = 4;
     private static final String PREFS = "app";
     private static final String PREF_SECURE = "secure";
 
@@ -214,6 +216,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_NOTIFICATIONS) return;
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (!granted) ReminderReceiver.disable(this);   // no notifications allowed: the reminder stays off
+        replyReminder(granted ? "ok" : "denied");
+    }
+
+    private void replyReminder(String result) {
+        webView.evaluateJavascript("window.onAndroidReminder && window.onAndroidReminder('" + result + "')", null);
+    }
+
     private void notifySaved(boolean ok) {
         webView.evaluateJavascript("window.onAndroidFileSaved && window.onAndroidFileSaved(" + ok + ")", null);
     }
@@ -269,13 +284,38 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript("window.onAndroidBiometric && window.onAndroidBiometric('" + result + "')", null);
     }
 
-    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, content protection, fingerprint/face. */
+    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, content protection, fingerprint/face, daily reminder. */
     private class Bridge {
         /** Content protection (FLAG_SECURE) while the PIN lock is on; remembered for the next launch. */
         @JavascriptInterface
         public void setSecure(final boolean on) {
             prefs().edit().putBoolean(PREF_SECURE, on).apply();
             runOnUiThread(() -> applySecure(on));
+        }
+
+        /** Daily reminder at hour:minute; texts in the app's language. Replies via window.onAndroidReminder('ok' | 'denied'). */
+        @JavascriptInterface
+        public void setReminder(final int hour, final int minute, final String title, final String text, final String channelName) {
+            runOnUiThread(() -> {
+                ReminderReceiver.enable(MainActivity.this, hour, minute, title, text, channelName);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFICATIONS);
+                } else {
+                    replyReminder("ok");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelReminder() {
+            ReminderReceiver.disable(MainActivity.this);
+        }
+
+        /** {"enabled":…,"hour":…,"minute":…} */
+        @JavascriptInterface
+        public String getReminder() {
+            return ReminderReceiver.stateJson(MainActivity.this);
         }
 
         @JavascriptInterface

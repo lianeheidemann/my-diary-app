@@ -1,4 +1,5 @@
 <resources>
     <color name="bg">#FFF7FA</color>
     <color name="bg_dark">#171119</color>
+    <color name="accent">#C42A70</color>
 </resources>
