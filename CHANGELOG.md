@@ -4,6 +4,8 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-02
+
 ### Changed
 - Home screen: the shortcuts that repeated the menu (Notes, Book, Calendar, Tags, Favorites) were removed; "New entry" is now a wide banner with soft waves and a feather.
 - Phone bottom bar: Tags and Favorites joined Home, Diary, Notes and Calendar (6 items).
