@@ -347,6 +347,8 @@ const THEMES = ['dark', 'light'];
     const search = async q => { await page.fill('#q', q); await page.waitForTimeout(50); };
     await page.goto(`${INDEX}#home`);
     await page.waitForSelector('a[href="#search"]');
+    const dateLines = await page.$$eval('.entry-info > span', els => els.map(e => e.textContent.trim()));
+    expect(dateLines.length === 3 && dateLines.every(s => /^\p{L}{3} · \d{4}$/u.test(s)), `card date lines should be "Tue · 2026", got ${JSON.stringify(dateLines)}`);
     await page.click('a[href="#search"]');
     await page.waitForSelector('#q');
     expect(await page.evaluate(() => document.activeElement.id === 'q'), 'search field should get the focus');

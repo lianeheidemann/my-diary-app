@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Fixed
+- Entry lists: a stray number (0, 1, 2…) appeared after the year under each entry title.
+
 ## [1.9.0] - 2026-12-02
 
 ### Added

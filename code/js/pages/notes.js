@@ -18,7 +18,7 @@ pages.notes = {
     if (!list.length) {
       return bar + entryList([], tag ? { title: 'tags.emptyList', hint: 'tags.emptyListHint' } : undefined);
     }
-    if (mode === 'grid') return bar + `<div class="entries entries-grid">${list.map(pages.notes.gridCard).join('')}</div>`;
+    if (mode === 'grid') return bar + `<div class="entries entries-grid">${list.map(e => pages.notes.gridCard(e)).join('')}</div>`;
     if (mode === 'timeline') return bar + pages.notes.timeline(list);
     return bar + entryList(list);
   },

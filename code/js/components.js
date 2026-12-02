@@ -193,7 +193,7 @@ function entryList(list, empty = { title: 'list.empty', hint: 'list.emptyHint' }
       <h2>${t(empty.title)}</h2><p>${t(empty.hint)}</p>
       <a class="btn-primary" href="#new">${I('plus')}${t('home.new')}</a></div>`;
   }
-  return `<div class="entries">${list.map(entryCard).join('')}</div>`;
+  return `<div class="entries">${list.map(e => entryCard(e)).join('')}</div>`;
 }
 
 /** Wires up the cards' star: toggles it and saves to the store. */
