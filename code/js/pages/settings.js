@@ -3,6 +3,7 @@ pages.settings = {
   title: 'settings.title',
   sub: 'settings.sub',
   nav: 'home',
+  actions: () => '',   // no theme/search buttons: the theme is chosen in Appearance below
 
   body: async () => {
     const name = await store.getSetting('name', '');
