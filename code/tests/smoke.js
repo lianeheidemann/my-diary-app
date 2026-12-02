@@ -264,6 +264,56 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Text size per entry: editor preview, entry screen, book, default, checklist alignment.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`size: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('size: ' + msg); };
+    const size = sel => page.$eval(sel, el => getComputedStyle(el).fontSize);
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-size');
+    expect((await page.$$eval('#f-size option', o => o.map(x => x.value))).join() === ',7,8,9,10,11,12,13,14,15,16', 'options: default + 7 to 16');
+    expect((await size('#f-body')) === '15px', 'default size is 15px');
+    await page.selectOption('#f-size', '9');
+    expect((await size('#f-body')) === '9px', 'the editor previews the chosen size');
+    await page.fill('#f-title', 'Small text');
+    await page.click('#f-body');
+    await page.keyboard.type('tiny');
+    await page.click('#save');
+    await page.waitForFunction(() => location.hash === '#home');
+    const id = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Small text').id);
+    expect((await page.evaluate(async i => (await store.getEntry(i)).fontSize, id)) === 9, 'fontSize saved');
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.waitForSelector('.entry-view-body');
+    expect((await size('.entry-view-body')) === '9px', 'entry screen uses the size');
+    await page.goto(`${INDEX}#diary/${id}`);
+    await page.waitForSelector('.book-copy');
+    expect((await size('.book-copy')) === '9px', 'book uses the size');
+    // back to the default
+    await page.goto(`${INDEX}#new/${id}`);
+    await page.waitForSelector('#f-size');
+    expect((await page.$eval('#f-size', s => s.value)) === '9', 'editing shows the saved size');
+    await page.selectOption('#f-size', '');
+    await page.click('#save');
+    await page.waitForSelector('.entry-view');
+    expect((await page.evaluate(async i => (await store.getEntry(i)).fontSize, id)) === null, '"Default" saves null');
+    // checklist box stays on the text line at 7 and 16
+    for (const n of [7, 16]) {
+      await page.evaluate(async ([i, n]) => { await store.saveEntry({ id: i, fontSize: n, body: '<ul data-type="checklist"><li>item</li></ul>' }); }, [id, n]);
+      await page.goto(`${INDEX}#entry/${id}`);
+      await page.reload();
+      await page.waitForSelector('.entry-view-body li');
+      const off = await page.$eval('.entry-view-body li', li => {
+        const range = document.createRange(); range.selectNodeContents(li.firstChild);
+        const text = range.getClientRects()[0], box = getComputedStyle(li, '::before');
+        return Math.abs(li.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height) / 2 - (text.top + text.height / 2));
+      });
+      expect(off <= 2, `checklist box centered at ${n}px (off by ${off}px)`);
+    }
+    await context.close();
+  }
+
   // Tags: create, choose in the editor, filtered list, rename, delete.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -738,5 +788,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

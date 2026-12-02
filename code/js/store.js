@@ -9,7 +9,7 @@
 
    Data format: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
    Entry: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
-            background ('' | preset name | 'img:<imageId>'),
+            background ('' | preset name | 'img:<imageId>'), fontSize (7–16 px, or null = default),
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
    Photo: data URL (image/jpeg), stored separately, by id.
@@ -47,6 +47,7 @@ const store = (() => {
       ...(e.titleKey ? { titleKey: e.titleKey } : {}), ...(e.bodyKey ? { bodyKey: e.bodyKey } : {}),
       tags: Array.isArray(e.tags) ? e.tags : [], images: Array.isArray(e.images) ? e.images : [],
       background: typeof e.background === 'string' ? e.background : '',
+      fontSize: Number.isInteger(e.fontSize) && e.fontSize >= 7 && e.fontSize <= 16 ? e.fontSize : null,
       favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };
   }

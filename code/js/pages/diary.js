@@ -22,7 +22,7 @@ pages.diary = {
         <div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
-        <div class="book-copy rich">${entryHtml(e)}</div>
+        <div class="book-copy rich"${fontSizeAttr(e)}>${entryHtml(e)}</div>
         ${e.images.length ? `<div class="photo-grid book-photos" id="book-photos">${photoGrid(e.images)}</div>` : ''}
         <svg class="book-branch" viewBox="0 0 110 130" fill="currentColor" aria-hidden="true"><path d="M30 128C45 95 62 62 98 8" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="88" cy="22" rx="6" ry="16" transform="rotate(35 88 22)"/><ellipse cx="72" cy="38" rx="6" ry="16" transform="rotate(-30 72 38)"/><ellipse cx="80" cy="54" rx="6" ry="17" transform="rotate(60 80 54)"/><ellipse cx="56" cy="62" rx="6" ry="17" transform="rotate(-40 56 62)"/><ellipse cx="66" cy="82" rx="6" ry="18" transform="rotate(70 66 82)"/><ellipse cx="40" cy="92" rx="6" ry="17" transform="rotate(-50 40 92)"/><ellipse cx="50" cy="108" rx="5" ry="15" transform="rotate(75 50 108)"/></svg>
       </article></div>

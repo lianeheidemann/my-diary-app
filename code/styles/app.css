@@ -284,8 +284,8 @@ label.attach{cursor:pointer}
 .rich p{margin:0 0 var(--space-3)}
 .rich ul,.rich ol{margin:var(--space-2) 0;padding-left:var(--space-6)}
 .rich ul[data-type=checklist]{list-style:none;padding-left:0}
-.rich ul[data-type=checklist]>li{position:relative;line-height:var(--leading-relaxed);padding-left:var(--space-8);margin:var(--space-1) 0}
-.rich ul[data-type=checklist]>li:before{content:"";position:absolute;left:0;top:calc((1em * var(--leading-relaxed) - var(--icon-sm)) / 2);width:var(--icon-sm);height:var(--icon-sm);box-sizing:border-box;border:var(--border-width-strong) solid var(--accent);border-radius:calc(var(--radius-sm) / 2);display:grid;place-items:center;font-size:inherit;font-weight:var(--weight-bold);line-height:1;color:var(--on-accent);cursor:pointer}
+.rich ul[data-type=checklist]>li{position:relative;line-height:var(--leading-relaxed);padding-left:calc(1.2em + var(--space-3));margin:var(--space-1) 0}
+.rich ul[data-type=checklist]>li:before{content:"";position:absolute;left:0;top:calc((1em * var(--leading-relaxed) - 1.2em) / 2);width:1.2em;height:1.2em;box-sizing:border-box;border:var(--border-width-strong) solid var(--accent);border-radius:0.25em;display:grid;place-items:center;font-size:inherit;font-weight:var(--weight-bold);line-height:1;color:var(--on-accent);cursor:pointer}
 .rich ul[data-type=checklist]>li[data-checked=true]:before{content:"✓";background:var(--accent)}
 .rich ul[data-type=checklist]>li[data-checked=true]{color:var(--muted);text-decoration:line-through}
 .book .rich ul[data-type=checklist]>li:before{border-color:var(--leaf-stem)}
@@ -383,3 +383,16 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .rich [data-align=right]{text-align:right}
 .rich [data-align=justify]{text-align:justify}
 .rich ol>li{padding-left:var(--space-1)}
+
+/* ---- Entry text size (data-size on .rich; tokens --entry-text-*) ---- */
+.rich[data-size="7"]{font-size:var(--entry-text-7)}
+.rich[data-size="8"]{font-size:var(--entry-text-8)}
+.rich[data-size="9"]{font-size:var(--entry-text-9)}
+.rich[data-size="10"]{font-size:var(--entry-text-10)}
+.rich[data-size="11"]{font-size:var(--entry-text-11)}
+.rich[data-size="12"]{font-size:var(--entry-text-12)}
+.rich[data-size="13"]{font-size:var(--entry-text-13)}
+.rich[data-size="14"]{font-size:var(--entry-text-14)}
+.rich[data-size="15"]{font-size:var(--entry-text-15)}
+.rich[data-size="16"]{font-size:var(--entry-text-16)}
+.size-select{width:auto;min-width:calc(var(--control-h) * 4)}

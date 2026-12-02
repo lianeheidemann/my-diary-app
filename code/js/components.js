@@ -118,6 +118,12 @@ async function hydrateNoteBackgrounds(root) {
   }
 }
 
+/* ---- Entry text size (entry.fontSize: 7–16 px, or null for the default) ---- */
+const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const DEFAULT_FONT_SIZE = 15;
+/** ` data-size="N"` for an entry with a chosen size, '' otherwise. */
+const fontSizeAttr = e => (e && FONT_SIZES.includes(e.fontSize) ? ` data-size="${e.fontSize}"` : '');
+
 /* ---- Photos ---- */
 const MAX_PHOTOS = 10;
 const PHOTO_MAX_SIDE = 1600;     // px of the longest side after resizing

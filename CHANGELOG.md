@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- **Text size per entry**: in the editor, "Text size" chooses the size of the entry's text from 7 to 16 (default 15), with a live preview; the entry screen and the book use it too. Checklist boxes scale with the text.
+
 ## [1.10.0] - 2026-12-02
 
 ### Added

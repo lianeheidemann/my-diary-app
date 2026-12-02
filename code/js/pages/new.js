@@ -33,8 +33,10 @@ pages.new = {
         <input id="f-title" class="input" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholder')}"></div>
       <div class="field"><span class="field-label" id="f-body-label">${t('new.body')}</span>
         ${richToolbar()}
-        <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body" class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
+        <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
+      <div class="field"><label for="f-size">${t('new.size')}</label>
+        <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: DEFAULT_FONT_SIZE })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="field"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
         <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
           <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></div>
@@ -81,6 +83,12 @@ pages.new = {
       input.addEventListener('change', () => addFiles(input));
     });
     showPhotos();
+
+    // Text size: live preview in the editor.
+    const sizeSelect = document.getElementById('f-size');
+    sizeSelect.addEventListener('change', () => {
+      if (sizeSelect.value) text.dataset.size = sizeSelect.value; else delete text.dataset.size;
+    });
 
     // Background: a preset, none, or an image from the gallery (resized and stored like a photo).
     const editorBox = document.getElementById('f-editor');
@@ -132,6 +140,7 @@ pages.new = {
         body,
         images,
         background: editorBox.dataset.bg || '',
+        fontSize: sizeSelect.value ? Number(sizeSelect.value) : null,
         tags: [...picker.querySelectorAll('[data-tag].selected')].map(b => b.dataset.tag),
         titleKey: undefined,
         bodyKey: undefined,

@@ -69,3 +69,4 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 
 ## Extras
 - [x] 32. **Entry backgrounds.** In the editor, choose one of 10 backgrounds (rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset, night) or an image from the gallery; shown in the entry, the book and the grid cards. Files: `styles/tokens.css`, `styles/app.css`, `js/components.js`, `js/store.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `notes.js`, `../../DESIGN.md`.
+- [x] 33. **Entry text size.** In the editor, choose the size of the entry's text, 7 to 16 (default 15); shown in the editor, the entry and the book. Files: `styles/tokens.css`, `styles/app.css`, `js/store.js`, `js/components.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `../../DESIGN.md`.

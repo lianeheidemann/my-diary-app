@@ -98,6 +98,13 @@ const tests = {
     await store.deleteEntry(e.id);                                   // deleting the entry deletes its photos
     assert.ok(!Object.keys(mem).some(k => k.includes(img2)));
   },
+  async 'font size: 7 to 16, anything else is the default (null)'() {
+    const { store } = freshStore();
+    for (const [given, kept] of [[7, 7], [16, 16], [12, 12], [5, null], [17, null], ['12', null], [12.5, null], [undefined, null]]) {
+      const e = await store.saveEntry({ date: '2026-12-12', body: 'x', fontSize: given });
+      assert.equal((await store.getEntry(e.id)).fontSize, kept, `fontSize ${given}`);
+    }
+  },
   async 'background: kept, replaced image is deleted, exported in backups'() {
     const { store } = freshStore();
     const img = await store.saveImage('data:image/jpeg;base64,DDDD');
