@@ -11,6 +11,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Daily reminder, Android side** (step 24): a daily notification at the chosen time (inexact alarm, so it needs no special permission and may arrive a few minutes late), scheduled again after a restart, an app update or a time-zone change; asks for the notification permission on Android 13+; tapping it opens the app.
 - **Daily reminder** (step 25): in Settings → Daily reminder (Android app), turn the reminder on or off and choose the time; the notification text follows the app's language. In the browser, the section says it is available in the Android app. The "Coming soon" labels in Security and Daily reminder are gone.
 
+### Changed
+- Settings: removed the explanatory texts under Your data, Export backup, Import backup and About.
+
 ## [1.8.0] - 2026-12-02
 
 ### Added
@@ -24,7 +27,6 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ### Changed
 - Home screen: the decorative ✦ symbol on the welcome card was removed.
-- Settings: removed the explanatory texts under Your data, Export backup, Import backup and About.
 - Editor: the buttons that did nothing (text color, highlight, formula, more, text size, link, record audio) were removed.
 
 ## [1.7.0] - 2026-12-01
