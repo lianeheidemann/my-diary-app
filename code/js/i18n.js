@@ -42,8 +42,8 @@ window.I18N = {
     'tool.italic': 'Italic',
     'tool.underline': 'Underline',
     'tool.strike': 'Strikethrough',
-    'attach.image': 'Image',
-    'attach.camera': 'Camera',
+    'attach.image': 'Insert a photo from the gallery',
+    'attach.camera': 'Take a photo and insert it',
     'attach.checklist': 'Checklist',
     'attach.list': 'List',
 
@@ -301,8 +301,8 @@ window.I18N = {
     'tool.italic': 'Itálico',
     'tool.underline': 'Sublinhado',
     'tool.strike': 'Tachado',
-    'attach.image': 'Imagem',
-    'attach.camera': 'Câmera',
+    'attach.image': 'Inserir foto da galeria',
+    'attach.camera': 'Tirar foto e inserir',
     'attach.checklist': 'Lista de tarefas',
     'attach.list': 'Lista',
 

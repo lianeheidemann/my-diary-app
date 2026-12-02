@@ -42,6 +42,7 @@ pages.diary = {
     if (!book) return;
     const photos = document.getElementById('book-photos');
     if (photos) hydratePhotos(photos);
+    hydrateRichImages(book);
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => location.replace('#diary/' + encodeURIComponent(b.dataset.go))));
     // Swipe: a mostly horizontal move of at least 50 CSS pixels turns the page.
     let start = null;

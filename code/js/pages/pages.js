@@ -31,7 +31,7 @@ pages.pages = {
         <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button></div>
       <strong>${esc(entryTitle(e))}</strong>
       ${text ? `<p class="entry-card-text">${esc(text)}</p>` : ''}
-      ${e.images.length ? `<span class="entry-photos">${I('image')}${e.images.length}</span>` : ''}
+      ${entryPhotoCount(e) ? `<span class="entry-photos">${I('image')}${entryPhotoCount(e)}</span>` : ''}
     </a>`;
   },
 

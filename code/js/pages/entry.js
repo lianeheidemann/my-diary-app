@@ -33,6 +33,8 @@ pages.entry = {
     if (!id) return;
     const photos = document.getElementById('r-photos');
     if (photos) hydratePhotos(photos);
+    const body = document.querySelector('.entry-view-body');
+    if (body) hydrateRichImages(body);
     document.getElementById('fav')?.addEventListener('click', async () => {
       const e = await store.getEntry(id);
       await store.saveEntry({ id, favorite: !e.favorite });

@@ -181,21 +181,38 @@ async function hydratePhotos(root) {
     const url = await store.getImage(img.dataset.img);
     if (url) img.src = url; else img.closest('.photo')?.classList.add('photo-missing');
   }
-  root.querySelectorAll('[data-photo]').forEach(b => b.addEventListener('click', () => {
-    const src = b.querySelector('img')?.src;
-    if (!src) return;
-    const view = document.createElement('div');
-    view.className = 'lightbox';
-    view.setAttribute('role', 'dialog');
-    view.setAttribute('aria-label', t('photo.open'));
-    view.innerHTML = `<img alt="" src="${src}"><button class="icon-btn lightbox-close" type="button" aria-label="${t('photo.close')}">✕</button>`;
-    const close = () => { view.remove(); document.removeEventListener('keydown', onKey); };
-    const onKey = ev => { if (ev.key === 'Escape') close(); };
-    view.addEventListener('click', close);
-    document.addEventListener('keydown', onKey);
-    document.body.appendChild(view);
-  }));
+  root.querySelectorAll('[data-photo]').forEach(b => b.addEventListener('click', () => openLightbox(b.querySelector('img')?.src)));
 }
+
+/** Shows a photo full screen; a tap or Escape closes it. */
+function openLightbox(src) {
+  if (!src) return;
+  const view = document.createElement('div');
+  view.className = 'lightbox';
+  view.setAttribute('role', 'dialog');
+  view.setAttribute('aria-label', t('photo.open'));
+  view.innerHTML = `<img alt="" src="${src}"><button class="icon-btn lightbox-close" type="button" aria-label="${t('photo.close')}">✕</button>`;
+  const close = () => { view.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = ev => { if (ev.key === 'Escape') close(); };
+  view.addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(view);
+}
+
+/** Loads the photos placed in an entry's text (img[data-img] inside `root`) from the store.
+    zoom: a tap opens the photo full screen (not in the editor). */
+async function hydrateRichImages(root, { zoom = true } = {}) {
+  for (const img of root.querySelectorAll('img[data-img]')) {
+    if (!img.getAttribute('src')) {
+      const url = await store.getImage(img.dataset.img);
+      if (url) img.src = url; else img.classList.add('rich-img-missing');
+    }
+    if (zoom && !img.dataset.zoom) { img.dataset.zoom = '1'; img.addEventListener('click', () => openLightbox(img.src)); }
+  }
+}
+
+/** Number of photos of an entry: attachments plus the ones in the text. */
+const entryPhotoCount = e => (e.images ? e.images.length : 0) + (e.body ? (String(e.body).match(/data-img="/g) || []).length : 0);
 
 /* ---- Entries ---- */
 /** Displayed title: the one typed by the user or, for samples, the translated text. */
@@ -206,7 +223,7 @@ function entryCard(e, extra = '') {
   const d = fromIso(e.date);
   return `<a class="entry" href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
     <div class="date-box">${dayNum(d)}<small>${monShort(d)}</small></div>
-    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${e.images && e.images.length ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: e.images.length })}">${I('image')}${e.images.length}</span>` : ''}</span>${extra}</div>
+    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${entryPhotoCount(e) ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: entryPhotoCount(e) })}">${I('image')}${entryPhotoCount(e)}</span>` : ''}</span>${extra}</div>
     <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button>
   </a>`;
 }

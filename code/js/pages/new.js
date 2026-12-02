@@ -53,7 +53,31 @@ pages.new = {
     const error = document.getElementById('f-error');
     mountRichEditor(text, document.querySelector('#entry-form .toolbar'), () => { error.hidden = true; });
 
-    // The entry's photos (ids in the store). New photos are resized and saved right away.
+    // Photos placed in the text: loaded from the store; the gallery/camera buttons insert at the cursor.
+    hydrateRichImages(text, { zoom: false });
+    let caret = null;                                   // last cursor position inside the text
+    const inserted = [];                                // photos saved while editing (deleted on save if removed)
+    const keepCaret = () => {
+      const sel = document.getSelection();
+      if (sel && sel.rangeCount && text.contains(sel.getRangeAt(0).startContainer)) caret = sel.getRangeAt(0).cloneRange();
+    };
+    ['keyup', 'mouseup', 'touchend', 'input', 'focusout'].forEach(ev => text.addEventListener(ev, keepCaret));
+    const insertPhoto = (id, url) => {
+      text.focus();
+      const sel = document.getSelection();
+      sel.removeAllRanges();
+      if (caret && text.contains(caret.startContainer)) sel.addRange(caret);
+      else { const r = document.createRange(); r.selectNodeContents(text); r.collapse(false); sel.addRange(r); }
+      const html = `<img data-img="${esc(id)}" src="${url}" alt="">`;
+      if (!document.execCommand('insertHTML', false, html)) {
+        const r = sel.getRangeAt(0); r.deleteContents();
+        const img = document.createElement('img'); img.dataset.img = id; img.src = url; img.alt = '';
+        r.insertNode(img); r.setStartAfter(img); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+      }
+      keepCaret();
+    };
+
+    // Older entries may have photos attached below the text (ids in the store); they stay, can be removed.
     let images = JSON.parse(form.dataset.images || '[]');
     const grid = document.getElementById('f-photos');
     const showPhotos = () => {
@@ -68,9 +92,12 @@ pages.new = {
       const files = [...(input.files || [])];
       input.value = '';
       for (const file of files) {
-        if (images.length >= MAX_PHOTOS) { toast(tf('photo.limit', { max: MAX_PHOTOS })); break; }
+        if (images.length + text.querySelectorAll('img[data-img]').length >= MAX_PHOTOS) { toast(tf('photo.limit', { max: MAX_PHOTOS })); break; }
         try {
-          images.push(await store.saveImage(await resizeImage(file)));
+          const url = await resizeImage(file);
+          const id = await store.saveImage(url);
+          inserted.push(id);
+          insertPhoto(id, url);
           error.hidden = true;
         } catch (err) {
           toast(t('photo.failed'));
@@ -145,6 +172,7 @@ pages.new = {
         titleKey: undefined,
         bodyKey: undefined,
       });
+      await store.discardImages(inserted);              // photos removed from the text before saving
       toast(t('new.saved'));
       location.hash = form.dataset.id ? '#entry/' + encodeURIComponent(saved.id) : '#home';
     };

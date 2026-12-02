@@ -15,7 +15,7 @@
    Photo: data URL (image/jpeg), stored separately, by id.
 
    Public API (all asynchronous): listEntries, getEntry, saveEntry, deleteEntry, listTags, saveTag,
-   deleteTag, getSetting, setSetting, saveImage, getImage, exportAll, importAll, summarize, reset. */
+   deleteTag, getSetting, setSetting, saveImage, getImage, discardImages, exportAll, importAll, summarize, reset. */
 const store = (() => {
   const LS_KEY = 'diario.dados';
   const LS_IMG = 'diario.img.';
@@ -51,8 +51,10 @@ const store = (() => {
       favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };
   }
-  /** Photos an entry owns: its attachments plus its background image, if any. */
-  const ownedImages = e => (e.images || []).concat(e.background && e.background.startsWith('img:') ? [e.background.slice(4)] : []);
+  /** Photos placed in the text of an entry (img data-img="…" in its HTML body). */
+  const bodyImages = e => [...String(e.body || '').matchAll(/data-img="(img-[a-z0-9-]+)"/g)].map(m => m[1]);
+  /** Photos an entry owns: its attachments, the photos in its text and its background image, if any. */
+  const ownedImages = e => (e.images || []).concat(bodyImages(e), e.background && e.background.startsWith('img:') ? [e.background.slice(4)] : []);
   const seed = () => ({ schemaVersion: SCHEMA_VERSION, entries: SEED_ENTRIES.map(normalizeEntry), tags: copy(SEED_TAGS), settings: {} });
 
   /* Format migrations: MIGRATIONS[n] goes from version n to n+1. */
@@ -231,6 +233,12 @@ const store = (() => {
 
     /* ---------- Photos ---------- */
     /** Stores a photo (data URL) and returns its id. Use the id in entry.images. */
+    /** Deletes photos that were saved but not kept by any entry (e.g. inserted in the editor, then removed). */
+    async discardImages(ids) {
+      const data = await load();
+      const used = new Set(data.entries.flatMap(ownedImages));
+      for (const id of ids) if (!used.has(id)) await backend.deleteImage(id);
+    },
     async saveImage(dataUrl) { await load(); const id = newId('img'); await backend.putImage(id, dataUrl); return id; },
     async getImage(id) { await load(); return backend.getImage(id); },
 
@@ -246,7 +254,7 @@ const store = (() => {
     /** Counts to show before importing. Accepts a backup or nothing (= current data). */
     async summarize(backup) {
       const d = backup ? backup.data : await load();
-      const images = backup ? Object.keys(backup.images || {}).length : (await load()).entries.reduce((n, e) => n + e.images.length, 0);
+      const images = backup ? Object.keys(backup.images || {}).length : (await load()).entries.reduce((n, e) => n + ownedImages(e).length, 0);
       return { entries: d.entries.length, tags: d.tags.length, images };
     },
     /** Checks that the object is a valid backup. Throws Error('invalid' | 'newer'). */

@@ -4,7 +4,9 @@
      div, p, br, b, i, u, s, ul, ol, li
      ul[data-type="checklist"] + li[data-checked="true"]  — the checklist
      data-align="center" | "right" | "justify" on div, p, li, ul, ol  — text alignment (left is the default)
-   No other attribute survives, so scripts, event handlers, links and images can never get in,
+     img[data-img="img-…"]  — a photo placed in the text; only the id of a photo saved in the store
+                               (src is never kept: the page loads it from the store, see hydrateRichImages)
+   No other attribute survives, so scripts, event handlers, links and outside images can never get in,
    whether the HTML comes from the editor, a paste or an imported backup. */
 
 const RICH_TAGS = { DIV: 'div', P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li' };
@@ -12,6 +14,8 @@ const RICH_ALIGN = new Set(['center', 'right', 'justify']);
 const RICH_BLOCKS = new Set(['div', 'p', 'li', 'ul', 'ol']);
 /** Alignment of an element: data-align, or text-align from the editor (as left by execCommand). */
 const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n.style.textAlign) || ''; return RICH_ALIGN.has(a) ? a : ''; };
+/** Id of a photo saved by store.saveImage ("img-<time>-<random>"). */
+const RICH_IMG_ID = /^img-[a-z0-9]+-[a-z0-9]+$/;
 const RICH_DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'HEAD', 'TITLE', 'NOSCRIPT']);
 
 /** Returns a safe copy of `html` that only uses the allowlist above. */
@@ -23,6 +27,11 @@ function sanitizeHtml(html) {
     for (const n of src.childNodes) {
       if (n.nodeType === Node.TEXT_NODE) { dst.appendChild(document.createTextNode(n.nodeValue)); continue; }
       if (n.nodeType !== Node.ELEMENT_NODE || RICH_DROP.has(n.tagName)) continue;
+      if (n.tagName === 'IMG') {                       // only our own photos, by id
+        const id = n.getAttribute('data-img') || '';
+        if (RICH_IMG_ID.test(id)) { const img = document.createElement('img'); img.setAttribute('data-img', id); img.setAttribute('alt', ''); dst.appendChild(img); }
+        continue;
+      }
       const name = RICH_TAGS[n.tagName];
       if (!name) { walk(n, dst); continue; }          // unknown element: keep only its content
       const el = document.createElement(name);
@@ -48,8 +57,8 @@ function htmlToText(html) {
 const entryHtml = e => (e.body ? sanitizeHtml(e.body) : (e.bodyKey ? store.textToHtml(t(e.bodyKey)) : ''));
 /** Plain text of an entry. */
 const entryText = e => htmlToText(entryHtml(e));
-/** True when the editor has no text and no list item (photos are checked apart). */
-const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li');
+/** True when the editor has no text, no list item and no photo. */
+const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li, img[data-img]');
 
 /** Toolbar HTML for the editor: B/I/U/S, bulleted list and checklist. */
 /* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
