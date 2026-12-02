@@ -9,6 +9,10 @@
 <h1 align="center">My Diary</h1>
 
 <p align="center">
+   <img width="200" src="https://github.com/user-attachments/assets/87f62317-c3c5-4709-a4a1-3fbdce1dfd3a" />
+</p>
+
+<p align="center">
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Adevelop"><img alt="Android build — develop" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20develop"></a>
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Amain"><img alt="Android build — main" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20main"><br></a>
   <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Current app version" src="https://img.shields.io/badge/version-1.11.0-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
