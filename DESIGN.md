@@ -95,7 +95,7 @@ Use these classes before creating a new one:
 | `.field` + `label` + `.input`/`select`/`textarea` | Form field; `.field-ico` for a left icon |
 | `.form-stack` | Vertical stack of fields |
 | `.section-head` | Section title + link on the right |
-| `.entries` + `.entry` | Entry list |
+| `.entries` + `.entry` | Entry list (compact cards: `--date-box-sm`, small padding, so they stay lower than the home shortcuts) |
 | `.text-link` | Highlighted text link |
 | `.simple-empty` + `.empty-icon` | Empty state of a list (use `entryList(list, {title, hint})`, which builds it) |
 | `toast(msg)` | Quick notice at the bottom that disappears on its own ("Entry saved") |

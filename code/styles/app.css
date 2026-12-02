@@ -404,3 +404,11 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .settings{grid-template-columns:minmax(0,1fr)}
 .settings-control{min-width:0;max-width:100%}
 .settings-control .input{max-width:100%}
+
+/* ---- Entry lists: compact cards (lower than the shortcuts above, for a clearer hierarchy) ---- */
+.entries{gap:var(--space-2)}
+.entries-grid{gap:var(--space-3)}
+.entry:not(.entry-card){padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);gap:var(--space-3);border-radius:var(--radius-md)}
+.entry:not(.entry-card) .date-box{width:var(--date-box-sm);height:var(--date-box-sm);font-size:var(--text-sm);border-radius:var(--radius-sm)}
+.entry:not(.entry-card) .date-box small{font-size:var(--text-2xs)}
+.entry:not(.entry-card) .star{font-size:var(--text-md)}

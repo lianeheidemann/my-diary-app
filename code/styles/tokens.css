@@ -139,6 +139,7 @@
   --icon-stroke: 1.8;
   --avatar: 36px;
   --date-box: 48px;
+  --date-box-sm: 38px;      /* date box in entry lists (compact cards) */
 
   /* ---- Layout ---------------------------------------------------------- */
   --content-max: 1440px;
