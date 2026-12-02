@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- Tags: the list shows only the number of entries in parentheses, e.g. "(1)" (screen readers still hear "1 entry").
+
 ### Fixed
 - Book: the plant at the bottom of the page was drawn over the last lines of long entries; it now always stays behind the text.
 

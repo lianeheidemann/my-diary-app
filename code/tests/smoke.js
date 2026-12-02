@@ -479,7 +479,7 @@ function a11yAudit() {
     const texts = sel => page.$$eval(sel, els => els.map(e => e.textContent.trim()));
     await page.goto(`${INDEX}#tags`);
     await page.waitForSelector('#tag-new');
-    expect((await texts('.tag-count'))[0] === '1 entry', 'sample tag "Ideas" should count 1 entry');
+    expect((await texts('.tag-count [aria-hidden]'))[0] === '(1)' && (await texts('.tag-count .visually-hidden'))[0] === '1 entry', 'sample tag "Ideas" shows (1), read as "1 entry"');
     await page.click('#tag-new');
     await page.fill('#dialog-input', 'Travel');
     await page.click('.dialog [data-answer="yes"]');
