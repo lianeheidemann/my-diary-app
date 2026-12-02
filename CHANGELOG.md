@@ -5,6 +5,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- View: removed the Book and Calendar options, which repeat the Diary and Calendar items of the menu; View now only chooses how Notes are shown (list, grid, timeline), the sorting and the tag filter.
 - README: new interface screenshots (v2.1), with the dark and light images under the right labels.
 
 ## [2.1.0] - 2026-12-02

@@ -98,9 +98,9 @@ async function createTagFlow() {
 }
 
 /* ---- View preferences (#view) ---- */
-/** mode: 'book' | 'list' | 'grid' | 'timeline' | 'calendar'; sort: 'newest' | 'oldest'; tag: tag id or '' (all). */
+/** mode: 'list' | 'grid' | 'timeline' (older saves may hold 'book'/'calendar': treated as list); sort: 'newest' | 'oldest'; tag: tag id or '' (all). */
 const VIEW_DEFAULT = { mode: 'list', sort: 'newest', tag: '' };
-const VIEW_ROUTES = { book: '#diary', list: '#notes', grid: '#notes', timeline: '#notes', calendar: '#calendar' };
+const VIEW_ROUTES = { list: '#notes', grid: '#notes', timeline: '#notes' };
 async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSetting('view', {})) }; }
 async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
 

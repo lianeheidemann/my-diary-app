@@ -517,7 +517,7 @@ function a11yAudit() {
     await context.close();
   }
 
-  // View: saved mode (grid, timeline, book), sorting and tag filter applied in Notes.
+  // View: saved mode (grid, timeline; no book/calendar), sorting and tag filter applied in Notes.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -550,10 +550,15 @@ function a11yAudit() {
     await page.waitForFunction(() => document.querySelectorAll('.timeline-item').length === 5);
     expect(true, 'removing the tag filter shows all entries');
     await page.goto(`${INDEX}#view`);
-    await page.waitForSelector('[data-mode="book"]');
-    await page.click('[data-mode="book"]');
-    await page.waitForSelector('.book');
-    expect(await page.evaluate(() => location.hash) === '#diary', 'book mode opens the book');
+    await page.waitForSelector('[data-mode="list"]');
+    expect((await page.$$eval('[data-mode]', els => els.map(e => e.dataset.mode))).join() === 'list,grid,timeline', 'only list, grid and timeline (book and calendar are in the menu)');
+    await page.evaluate(() => store.setSetting('view', { mode: 'book', sort: 'newest', tag: '' }));   // saved by an older version
+    await page.reload();
+    await page.waitForSelector('[data-mode="list"]');
+    expect(await page.getAttribute('[data-mode="list"]', 'aria-pressed') === 'true', 'an old "book" mode shows List selected');
+    await page.goto(`${INDEX}#notes`);
+    await page.waitForSelector('.topbar');
+    expect((await page.$$('.entries-grid, .timeline')).length === 0 && (await page.$$('.entry')).length === 5, 'an old "book" mode shows Notes as a list');
     await context.close();
   }
 
