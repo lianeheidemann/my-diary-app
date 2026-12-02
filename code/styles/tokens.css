@@ -157,6 +157,9 @@
 
   /* ---- Layers ---------------------------------------------------------- */
   --z-nav: 3;
+
+  /* ---- Zoom (Settings → Appearance; set on <html> by js/app.js) ---- */
+  --zoom: 1;                /* screen-height values (100vh) are divided by it */
   --z-toast: 10;
   --z-dialog: 20;
 

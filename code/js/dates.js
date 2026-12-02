@@ -15,6 +15,8 @@ const mondayOffset=d=>(firstOfMonth(d).getDay()+6)%7;
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const nodot=s=>s.replace('.','');
 function fmt(d,o){return new Intl.DateTimeFormat(t('locale'),o).format(d)}
+/** Numbers in the current language (e.g. percentages: fmtNum(1.2, {style:'percent'}) → "120%"). */
+function fmtNum(n,o){return new Intl.NumberFormat(t('locale'),o).format(n)}
 const dayNum=d=>fmt(d,{day:'2-digit'});
 const yearNum=d=>fmt(d,{year:'numeric'});
 const monShort=d=>nodot(fmt(d,{month:'short'}));

@@ -94,6 +94,17 @@ function toggleTheme() {
 }
 /* Theme: dark by default; the button's choice is saved in localStorage ('theme') */
 applyTheme(pref('theme', 'tema') === 'light' ? 'light' : 'dark');
+
+/* ---- Zoom of the whole app (Settings → Appearance), saved in localStorage ('zoom') ---- */
+const ZOOM_MIN = 80, ZOOM_MAX = 150, ZOOM_STEP = 10, ZOOM_DEFAULT = 100;
+function currentZoom() { const z = Number(pref('zoom')); return z >= ZOOM_MIN && z <= ZOOM_MAX ? z : ZOOM_DEFAULT; }
+function applyZoom(pct) {
+  const f = pct / 100;
+  document.documentElement.style.zoom = f === 1 ? '' : String(f);
+  document.documentElement.style.setProperty('--zoom', String(f));   // screen heights divide by it (styles/app.css)
+}
+function saveZoom(pct) { try { localStorage.setItem('zoom', String(pct)); } catch (e) {} }
+applyZoom(currentZoom());
 window.addEventListener('hashchange', render);
 lock.init();      // shows the lock screen first when a PIN is set
 render();

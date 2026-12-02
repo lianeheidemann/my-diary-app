@@ -39,8 +39,8 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .select-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-top:var(--space-6)}
 
 /* ---- Layout ---- */
-.app{min-height:100vh;max-width:var(--content-max);margin:auto;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
-.sidebar{height:100vh;position:sticky;top:0;padding:var(--space-8) var(--space-4) var(--space-5);border-right:var(--border);display:flex;flex-direction:column;background:var(--surface)}
+.app{min-height:calc(100vh / var(--zoom));max-width:var(--content-max);margin:auto;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
+.sidebar{height:calc(100vh / var(--zoom));position:sticky;top:0;padding:var(--space-8) var(--space-4) var(--space-5);border-right:var(--border);display:flex;flex-direction:column;background:var(--surface)}
 .brand{display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-lg);font-weight:var(--weight-heading);letter-spacing:var(--tracking-snug);padding:0 var(--space-3) var(--space-8)}
 .brand-mark{width:var(--icon-xl);height:var(--icon-xl);object-fit:contain}
 /* Logo: original version in the light theme, lighter version (…-dark.png) in the dark theme */
@@ -394,3 +394,13 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .rich[data-size="15"]{font-size:var(--entry-text-15)}
 .rich[data-size="16"]{font-size:var(--entry-text-16)}
 .size-select{width:auto;min-width:calc(var(--control-h) * 4)}
+
+/* ---- Zoom (Settings → Appearance) ---- */
+.zoom-control{align-items:center;flex-wrap:nowrap}
+.zoom-range{width:calc(var(--control-h) * 4);accent-color:var(--accent);cursor:pointer}
+.zoom-value{min-width:calc(var(--control-h) * 1.2);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+@media(max-width:650px){.zoom-control{flex-wrap:wrap}.zoom-range{flex:1;min-width:0;width:auto}}
+.zoom-reset[hidden]{display:none}
+.settings{grid-template-columns:minmax(0,1fr)}
+.settings-control{min-width:0;max-width:100%}
+.settings-control .input{max-width:100%}

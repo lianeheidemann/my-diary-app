@@ -18,12 +18,39 @@ pages.settings = {
         <div class="settings-control"><input class="input settings-name" id="set-name" maxlength="40" autocomplete="given-name" placeholder="${t('settings.name')}" value="${esc(name)}"></div></div>`)}
       ${section('moon', 'settings.appearance',
         row('settings.theme', '', choice('set-theme', 'dark', theme, t('settings.dark')) + choice('set-theme', 'light', theme, t('settings.light'))) +
-        row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))))}
+        row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))) +
+        pages.settings.zoomRow())}
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
       ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`)}
       ${section('bell', 'settings.reminder', `<div id="settings-reminder">${pages.settings.reminderSection(row)}</div>`)}
       ${section('info', 'settings.about', row('settings.version', '', `<span class="muted">v${APP_VERSION}</span>`))}
     </div>`;
+  },
+
+  /** Zoom of the whole app: a slider from 80% to 150%. */
+  zoomRow() {
+    const z = currentZoom();
+    return `<div class="settings-row zoom-row"><div><label for="set-zoom"><strong>${t('settings.zoom')}</strong></label><p class="muted">${t('settings.zoomHint')}</p></div>
+      <div class="settings-control zoom-control">
+        <input class="zoom-range" id="set-zoom" type="range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="${ZOOM_STEP}" value="${z}" aria-valuetext="${pages.settings.zoomText(z)}">
+        <output class="zoom-value" id="zoom-value" for="set-zoom">${pages.settings.zoomText(z)}</output>
+        <button class="btn zoom-reset" id="zoom-reset" type="button"${z === ZOOM_DEFAULT ? ' hidden' : ''}>${t('settings.zoomReset')}</button>
+      </div></div>`;
+  },
+  zoomText: pct => fmtNum(pct / 100, { style: 'percent' }),
+
+  mountZoom() {
+    const range = document.getElementById('set-zoom');
+    const label = document.getElementById('zoom-value');
+    const reset = document.getElementById('zoom-reset');
+    const show = pct => {
+      label.textContent = pages.settings.zoomText(pct);
+      range.setAttribute('aria-valuetext', label.textContent);
+      reset.hidden = pct === ZOOM_DEFAULT;
+    };
+    range.addEventListener('input', () => { applyZoom(Number(range.value)); show(Number(range.value)); });
+    range.addEventListener('change', () => saveZoom(Number(range.value)));
+    reset.addEventListener('click', () => { range.value = ZOOM_DEFAULT; applyZoom(ZOOM_DEFAULT); saveZoom(ZOOM_DEFAULT); show(ZOOM_DEFAULT); });
   },
 
   /** Security section: set, change or remove the PIN, lock now, fingerprint/face. */
@@ -177,6 +204,7 @@ pages.settings = {
     }));
     if (pages.settings.mountData) pages.settings.mountData();
     pages.settings.mountSecurity();
+    pages.settings.mountZoom();
     const nameInput = document.getElementById('set-name');
     nameInput.addEventListener('change', async () => { await store.setSetting('name', nameInput.value.trim()); toast(t('settings.nameSaved')); render(); });
     nameInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') nameInput.blur(); });

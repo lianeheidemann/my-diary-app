@@ -6,10 +6,10 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ### Added
 - **Text size per entry**: in the editor, "Text size" chooses the size of the entry's text from 7 to 16 (default 15), with a live preview; the entry screen and the book use it too. Checklist boxes scale with the text.
+- **Zoom** in Settings → Appearance: a slider from 80% to 150% enlarges or shrinks the whole app (text, buttons and spacing), with a Reset button; the choice is kept on this device.
 
 ### Changed
 - Home screen (phone): the app name and version at the bottom were removed; the version is still in Settings → About.
-
 
 ## [1.10.0] - 2026-12-02
 

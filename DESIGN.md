@@ -71,6 +71,7 @@ Quick reference:
 ### Sizes
 - Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools).
 - Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
+- Zoom: `--zoom` (1 = 100%) is set on `<html>` together with CSS `zoom` (Settings → Appearance, 80–150%). Screen heights such as `100vh` must be written as `calc(100vh / var(--zoom))`, or they grow with the zoom.
 - Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).
 - Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
 

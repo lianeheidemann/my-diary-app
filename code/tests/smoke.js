@@ -733,6 +733,40 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Zoom (Settings → Appearance): slider, kept after reloading, no horizontal scroll, sidebar fits.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`zoom: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('zoom: ' + msg); };
+    const setZoom = async v => { await page.$eval('#set-zoom', (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, v); };
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#set-zoom');
+    expect((await page.textContent('#zoom-value')) === '100%' && await page.isHidden('#zoom-reset'), 'starts at 100% without the reset button');
+    await setZoom(150);
+    expect((await page.evaluate(() => document.documentElement.style.zoom)) === '1.5' && (await page.textContent('#zoom-value')) === '150%', 'slider applies 150%');
+    await page.waitForTimeout(500);                          // let Chromium commit localStorage before reloading
+    await page.reload();
+    await page.waitForSelector('#set-zoom');
+    expect((await page.evaluate(() => document.documentElement.style.zoom)) === '1.5' && (await page.inputValue('#set-zoom')) === '150', 'zoom kept after reloading');
+    for (const [width, z] of [[390, 150], [390, 80], [1280, 150], [1280, 80]]) {
+      await page.setViewportSize({ width, height: 800 });
+      await setZoom(z);
+      for (const route of ['home', 'new', 'settings']) {
+        await page.goto(`${INDEX}#${route}`);
+        await page.waitForSelector('.topbar');
+        const r = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth > innerWidth, side: document.querySelector('.sidebar').getBoundingClientRect().height, h: innerHeight }));
+        expect(!r.overflow, `no horizontal scroll at ${width}px ${z}% #${route}`);
+        if (width === 1280) expect(r.side <= r.h + 1, `sidebar fits the screen at ${z}% (${r.side} > ${r.h})`);
+        await page.goto(`${INDEX}#settings`);
+        await page.waitForSelector('#set-zoom');
+      }
+    }
+    await page.click('#zoom-reset');
+    expect((await page.evaluate(() => document.documentElement.style.zoom)) === '' && (await page.textContent('#zoom-value')) === '100%', 'reset goes back to 100%');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -788,5 +822,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + zoom + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
