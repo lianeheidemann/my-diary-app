@@ -257,7 +257,11 @@ window.I18N = {
     'demo.e3': 'Ideas for the project',
     'demo.e4': 'A conversation that inspired me',
     'demo.e5': 'Small wins',
-    'demo.page': 'Today I attended a very important event about technology and innovation.\n\nIt was an intense day, full of lessons, ideas and valuable connections.'
+    'demo.b1': "<p>Today I attended a <b>very important event</b> about technology and innovation.</p><p>It was an intense day, full of lessons, ideas and valuable connections. What I want to remember:</p><ul><li><b>Accessibility</b> belongs in the design from the first sketch.</li><li>Small teams move faster when the goal is clear.</li><li>Talk to people, not only to the slides.</li></ul><p><i>“The best way to predict the future is to build it.”</i></p>",
+    'demo.b2': "<p><b>Goals for this week</b></p><ul data-type=\"checklist\"><li data-checked=\"true\">Finish the project report</li><li data-checked=\"true\">Call the dentist</li><li>Go for a run on Wednesday and Saturday</li><li>Read two chapters of the book</li><li>Plan the weekend trip</li></ul><p><u>Main focus:</u> one important task per day, before lunch.</p>",
+    'demo.b3': "<p>Ideas from the brainstorm, in order of priority:</p><ol><li><b>Reminders</b> that adapt to my routine</li><li>A weekly summary with the most used tags</li><li>Export the entries as a book (PDF)</li><li><s>A social feed</s>: not for a private diary</li></ol><p><i>Next step:</i> pick one idea and build a <b>small prototype</b>.</p>",
+    'demo.b4': "<p data-align=\"center\"><i>“You don’t have to see the whole staircase, just take the first step.”</i></p><p>Today I had coffee with an old friend. We talked about starting over, about courage and about how small, steady choices change a life more than big promises.</p><p>I left the conversation lighter, feeling that <b>it is never too late</b> to begin something new.</p>",
+    'demo.b5': "<p>Wins of the week, big or small:</p><ul><li>Woke up early <b>four days</b> in a row</li><li>Cooked a new recipe</li><li>Finally organized the photos from the trip</li></ul><ul data-type=\"checklist\"><li data-checked=\"true\">Drink more water</li><li data-checked=\"true\">Walk for 30 minutes</li><li data-checked=\"true\">Write in the diary</li></ul><p data-align=\"right\"><i>Proud of myself.</i></p>"
   },
 
   pt: {
@@ -516,6 +520,10 @@ window.I18N = {
     'demo.e3': 'Ideias para o projeto',
     'demo.e4': 'Uma conversa que me inspirou',
     'demo.e5': 'Pequenas vitórias',
-    'demo.page': 'Hoje participei de um evento muito importante sobre tecnologia e inovação.\n\nFoi um dia intenso, com muitos aprendizados, ideias e conexões valiosas.'
+    'demo.b1': "<p>Hoje participei de um <b>evento muito importante</b> sobre tecnologia e inovação.</p><p>Foi um dia intenso, com muitos aprendizados, ideias e conexões valiosas. O que quero lembrar:</p><ul><li><b>Acessibilidade</b> faz parte do design desde o primeiro rascunho.</li><li>Equipes pequenas andam mais rápido quando o objetivo é claro.</li><li>Conversar com as pessoas, não só com os slides.</li></ul><p><i>“A melhor forma de prever o futuro é construí-lo.”</i></p>",
+    'demo.b2': "<p><b>Metas da semana</b></p><ul data-type=\"checklist\"><li data-checked=\"true\">Terminar o relatório do projeto</li><li data-checked=\"true\">Ligar para o dentista</li><li>Correr na quarta e no sábado</li><li>Ler dois capítulos do livro</li><li>Planejar a viagem do fim de semana</li></ul><p><u>Foco principal:</u> uma tarefa importante por dia, antes do almoço.</p>",
+    'demo.b3': "<p>Ideias do brainstorm, em ordem de prioridade:</p><ol><li><b>Lembretes</b> que se adaptam à minha rotina</li><li>Um resumo semanal com as tags mais usadas</li><li>Exportar os registros como um livro (PDF)</li><li><s>Um feed social</s>: não combina com um diário privado</li></ol><p><i>Próximo passo:</i> escolher uma ideia e fazer um <b>pequeno protótipo</b>.</p>",
+    'demo.b4': "<p data-align=\"center\"><i>“Você não precisa ver a escada inteira, só dar o primeiro passo.”</i></p><p>Hoje tomei um café com uma amiga antiga. Conversamos sobre recomeços, sobre coragem e sobre como escolhas pequenas e constantes mudam uma vida mais do que grandes promessas.</p><p>Saí da conversa mais leve, com a sensação de que <b>nunca é tarde</b> para começar algo novo.</p>",
+    'demo.b5': "<p>Vitórias da semana, grandes ou pequenas:</p><ul><li>Acordei cedo <b>quatro dias</b> seguidos</li><li>Cozinhei uma receita nova</li><li>Finalmente organizei as fotos da viagem</li></ul><ul data-type=\"checklist\"><li data-checked=\"true\">Beber mais água</li><li data-checked=\"true\">Caminhar 30 minutos</li><li data-checked=\"true\">Escrever no diário</li></ul><p data-align=\"right\"><i>Orgulhosa de mim.</i></p>"
   }
 };

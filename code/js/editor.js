@@ -53,8 +53,8 @@ function htmlToText(html) {
   return tpl.content.textContent.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** Sanitized HTML of an entry (samples are translated plain text). */
-const entryHtml = e => (e.body ? sanitizeHtml(e.body) : (e.bodyKey ? store.textToHtml(t(e.bodyKey)) : ''));
+/** Sanitized HTML of an entry (samples: translated HTML from i18n.js, sanitized like any other). */
+const entryHtml = e => sanitizeHtml(e.body || (e.bodyKey ? t(e.bodyKey) : ''));
 /** Plain text of an entry. */
 const entryText = e => htmlToText(entryHtml(e));
 /** True when the editor has no text, no list item and no photo. */

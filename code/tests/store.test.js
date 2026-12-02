@@ -86,6 +86,20 @@ const tests = {
     const { store } = freshStore({ 'diario.dados': JSON.stringify(old) });
     assert.equal((await store.getEntry('p')).body, '<div>a &lt; b</div><div><br></div><div>c</div>');
   },
+  async 'samples are formatted; old untouched samples (version 3) get the new look, edited ones are kept'() {
+    const fresh = freshStore().store;
+    const d4 = await fresh.getEntry('demo-4');
+    assert.equal(d4.bodyKey, 'demo.b4'); assert.equal(d4.background, 'lavender'); assert.equal(d4.fontSize, 16);
+    const old = { schemaVersion: 3, entries: [
+      { id: 'demo-2', date: '2026-11-30', titleKey: 'demo.e2', title: '', body: '', tags: [], images: [], favorite: false, createdAt: 'a', updatedAt: 'a' },
+      { id: 'demo-3', date: '2026-11-28', titleKey: 'demo.e3', title: '', body: '<p>mine</p>', tags: [], images: [], background: 'sky', favorite: true, createdAt: 'a', updatedAt: 'a' },
+    ], tags: [], settings: {} };
+    const { store } = freshStore({ 'diario.dados': JSON.stringify(old) });
+    const d2 = await store.getEntry('demo-2');
+    assert.equal(d2.bodyKey, 'demo.b2'); assert.equal(d2.background, 'lined');
+    const d3 = await store.getEntry('demo-3');
+    assert.equal(d3.body, '<p>mine</p>'); assert.equal(d3.background, 'sky'); assert.ok(!d3.bodyKey);
+  },
   async 'photos: save, read and delete together with the entry'() {
     const { store, mem } = freshStore();
     const img = await store.saveImage('data:image/jpeg;base64,AAAA');

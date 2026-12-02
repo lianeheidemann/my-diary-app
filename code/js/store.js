@@ -20,18 +20,26 @@ const store = (() => {
   const LS_KEY = 'diario.dados';
   const LS_IMG = 'diario.img.';
   const DB_NAME = 'my-diary';
-  const SCHEMA_VERSION = 3;           // 2: entries gained "images"; 3: body is HTML (was plain text)
+  const SCHEMA_VERSION = 4;           // 2: entries gained "images"; 3: body is HTML (was plain text); 4: formatted samples
   const BACKUP_FORMAT = 1;
 
   const SEED_TAGS = ['ideas', 'events', 'personal', 'projects', 'inspiration']
     .map(k => ({ id: 'tag-' + k, name: '', nameKey: 'tag.' + k }));
+  /* Samples: each one shows different formatting (the HTML lives in i18n.js, demo.b1…b5, in both languages). */
+  const SAMPLE_LOOK = {
+    'demo-1': { bodyKey: 'demo.b1' },                                        // bold, bullets, italic quote
+    'demo-2': { bodyKey: 'demo.b2', background: 'lined' },                   // checklist, underline
+    'demo-3': { bodyKey: 'demo.b3', background: 'lemon' },                   // numbered list, strikethrough
+    'demo-4': { bodyKey: 'demo.b4', background: 'lavender', fontSize: 16 },  // centered quote, larger text
+    'demo-5': { bodyKey: 'demo.b5', background: 'mint' },                    // bullets, checklist, right-aligned
+  };
   const SEED_ENTRIES = [
-    { id: 'demo-1', date: '2026-12-01', titleKey: 'demo.e1', bodyKey: 'demo.page', tags: ['tag-events'] },
+    { id: 'demo-1', date: '2026-12-01', titleKey: 'demo.e1', tags: ['tag-events'] },
     { id: 'demo-2', date: '2026-11-30', titleKey: 'demo.e2', tags: ['tag-personal'] },
     { id: 'demo-3', date: '2026-11-28', titleKey: 'demo.e3', tags: ['tag-ideas', 'tag-projects'], favorite: true },
     { id: 'demo-4', date: '2026-11-24', titleKey: 'demo.e4', tags: ['tag-inspiration'] },
     { id: 'demo-5', date: '2026-11-19', titleKey: 'demo.e5', tags: ['tag-personal'], favorite: true },
-  ];
+  ].map(e => ({ ...e, ...SAMPLE_LOOK[e.id] }));
 
   const now = () => new Date().toISOString();
   const newId = prefix => prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -62,6 +70,12 @@ const store = (() => {
     0: d => ({ ...seed(), ...d }),
     1: d => ({ ...d, entries: (d.entries || []).map(normalizeEntry) }),
     2: d => ({ ...d, entries: d.entries.map(e => ({ ...e, body: e.body ? textToHtml(e.body) : '' })) }),
+    // Samples the user never edited (still translated, no own text) get the formatted versions.
+    3: d => ({ ...d, entries: d.entries.map(e => {
+      const look = SAMPLE_LOOK[e.id];
+      if (!look || !e.titleKey || e.body) return e;
+      return { ...e, bodyKey: look.bodyKey, background: e.background || look.background || '', fontSize: e.fontSize || look.fontSize || null };
+    }) }),
   };
   function migrate(data) {
     data = { entries: [], tags: [], settings: {}, ...data };

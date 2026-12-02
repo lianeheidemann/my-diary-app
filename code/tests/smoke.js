@@ -268,6 +268,26 @@ function a11yAudit() {
     await context.close();
   }
 
+  // The 5 samples show the formatting (both languages): checklist, numbered list, alignment, backgrounds, text size.
+  for (const lang of ['en', 'pt']) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`samples: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push(`samples ${lang}: ` + msg); };
+    await page.goto(INDEX);
+    await page.evaluate(l => localStorage.setItem('lang', l), lang);
+    const look = async id => { await page.goto(`${INDEX}#entry/${id}`); await page.reload(); await page.waitForSelector('.entry-view-body');
+      return page.$eval('.entry-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
+        ol: b.querySelectorAll('ol').length, check: b.querySelectorAll('ul[data-type=checklist] li').length, done: b.querySelectorAll('li[data-checked=true]').length,
+        s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length })); };
+    const d1 = await look('demo-1'); expect(d1.b >= 2 && d1.ul === 1 && d1.text > 100, `demo-1 bold + bullets ${JSON.stringify(d1)}`);
+    const d2 = await look('demo-2'); expect(d2.check === 5 && d2.done === 2 && d2.u === 1 && d2.cls.includes('nb-lined'), `demo-2 checklist on lined paper ${JSON.stringify(d2)}`);
+    const d3 = await look('demo-3'); expect(d3.ol === 1 && d3.s === 1 && d3.cls.includes('nb-lemon'), `demo-3 numbered list ${JSON.stringify(d3)}`);
+    const d4 = await look('demo-4'); expect(d4.center === 1 && d4.size === '16' && d4.cls.includes('nb-lavender'), `demo-4 centered quote, size 16 ${JSON.stringify(d4)}`);
+    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint'), `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
+    await context.close();
+  }
+
   // Older entries with photos attached below the text still show them (thumbnail, enlarge).
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

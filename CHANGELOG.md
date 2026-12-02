@@ -4,9 +4,14 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
-## [2.2.1] - 2026-12-02
+## [2.3.0] - 2026-12-02
+
+### Added
+- **Photos in the middle of the text**: in the editor, the gallery and camera buttons now place the photo where the cursor is, between the lines of the entry. Photos show in the entry, the book and the cards' photo count; a tap opens them full screen. Removing a photo from the text deletes it when saving; deleting the entry deletes its photos; backups include them. Older entries keep their photos attached below the text.
+- **5 formatted samples** (English and Portuguese): bold and bullets; a checklist on lined paper; a numbered list with strikethrough on lemon; a centered quote with larger text on lavender; a finished checklist with right-aligned text on mint. Samples you never edited get the new versions; edited ones are kept.
 
 ### Changed
+- **"Notes" is now "Pages"** ("Notas" → "Páginas"): menu, screen, route `#pages` and the whole documentation. Old `#notes` / `#notas` links still open Pages.
 - Home screen: the search button was removed from the top (search is still on Pages, Calendar, Tags, Favorites and the other screens).
 
 ### Fixed
