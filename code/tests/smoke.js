@@ -40,7 +40,7 @@ function a11yAudit() {
     if (r < need) out.push(`contrast ${r.toFixed(2)} < ${need}: ${desc(el)} "${walker.currentNode.textContent.trim().slice(0, 20)}"`);
   }
   const probe = document.body.appendChild(document.createElement('i'));
-  for (const el of document.querySelectorAll('.primary,.btn-primary')) {
+  for (const el of document.querySelectorAll('.primary,.btn-primary,.new-banner')) {
     if (!vis(el)) continue;
     for (const c of ['var(--accent)', 'color-mix(in srgb, var(--accent) 75%, var(--accent-2))']) {
       probe.style.color = c;

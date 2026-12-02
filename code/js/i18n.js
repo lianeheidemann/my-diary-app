@@ -28,7 +28,6 @@ window.I18N = {
     'home.sub': 'Your space to keep ideas, memories and important days.',
     'home.prompt': 'A moment to write down what matters.',
     'home.new': 'New entry',
-    'home.book': 'Book (browse)',
     'home.recent': 'Recent entries',
     'home.seeAll': 'See all',
 
@@ -290,7 +289,6 @@ window.I18N = {
     'home.sub': 'Seu espaço para guardar ideias, lembranças e dias importantes.',
     'home.prompt': 'Um momento para você registrar o que importa.',
     'home.new': 'Novo registro',
-    'home.book': 'Livro (folhear)',
     'home.recent': 'Registros recentes',
     'home.seeAll': 'Ver todos',
 

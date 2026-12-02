@@ -75,7 +75,7 @@ Quick reference:
 - Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
 - Zoom: `--zoom` (1 = 100%) is set on `<html>` together with CSS `zoom` (Settings → Appearance, 80–150%). Screen heights such as `100vh` must be written as `calc(100vh / var(--zoom))`, or they grow with the zoom.
 - Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).
-- Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
+- Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--banner-min-h`, `--banner-feather`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
 
 ### Breakpoints
 CSS does not accept variables in `@media`, so these are fixed:
@@ -92,6 +92,7 @@ Use these classes before creating a new one:
 | `.card` (alias `.panel`) | Window/panel: surface, border, `--radius-xl`, shadow. Add `.card-pad` for padding |
 | `.btn` | Secondary button with a border |
 | `.btn-primary` (alias `.primary`) | Main button with gradient |
+| `.new-banner` | Home only: wide "New entry" banner with the gradient, `--banner-min-h` tall, soft waves and a decorative feather (`--banner-feather`, `aria-hidden`) |
 | `.btn-icon` (alias `.icon-btn`) | Square icon-only button; add `.btn-round` for a round one |
 | `.chip` (alias `.tag-chip`) | Rounded label; `.selected` when active |
 | `.field` + `label` + `.input`/`select`/`textarea` | Form field; `.field-ico` for a left icon |
