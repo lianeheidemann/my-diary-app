@@ -134,11 +134,14 @@ const THEMES = ['dark', 'light'];
   // Migration: old localStorage data moves to IndexedDB.
   {
     const context = await browser.newContext();
+    // the old data must be there before any page script opens the store (every screen reads it)
+    await context.addInitScript(() => {
+      if (location.protocol !== 'file:' || sessionStorage.getItem('test.seeded')) return;
+      sessionStorage.setItem('test.seeded', '1');
+      localStorage.setItem('diario.dados', JSON.stringify({ schemaVersion: 1, entries: [{ id: 'old', date: '2025-01-01', title: 'Old', body: 'x', tags: [] }], tags: [], settings: {} }));
+    });
     const page = await context.newPage();
-    await page.goto(`${INDEX}#settings`);
-    await page.evaluate(() => localStorage.setItem('diario.dados', JSON.stringify({ schemaVersion: 1, entries: [{ id: 'old', date: '2025-01-01', title: 'Old', body: 'x', tags: [] }], tags: [], settings: {} })));
     await page.goto(`${INDEX}#notes`);
-    await page.reload();
     await page.waitForSelector('.entry');
     const r = await page.evaluate(async () => ({ titles: [...document.querySelectorAll('.entry-info strong')].map(e => e.textContent), kind: await store.storageKind(), old: localStorage.getItem('diario.dados') }));
     checked++;
