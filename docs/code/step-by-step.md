@@ -53,7 +53,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 
 ## Phase 4 — Launch
 - [x] 26. **Final review.** Accessibility (labels, focus, contrast), text and tests. Update README and DESIGN.md. _Contrast fixed with tokens (`--muted`, dark `--on-accent`, `--gradient-accent`, new `--on-overlay`), `aria-current` in the menu; `npm test` now checks names, alt text and contrast on every route; en/pt texts complete (one unused key removed)._
-- [ ] 27. **Release 2.0.0.** Move Unreleased in the CHANGELOG to 2.0.0, update VERSION and meta and create the v2.0.0 tag.
+- [x] 27. **Release 2.0.0.** Move Unreleased in the CHANGELOG to 2.0.0, update VERSION and meta and create the v2.0.0 tag.
 
 ## Visual identity adjustment
 - [x] 28. **Pink v3 icons.** Use `diary-icon-pink-v3-1.png` as the app icon and `diary-icon-pink-v3-2.png` in the interface. Files: `index.html`, `manifest.webmanifest`, `assets/icon/`, `android/app/src/main/res/mipmap-*/ic_launcher_foreground.png`, `android/app/src/main/res/drawable/ic_launcher_background.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.

@@ -4,6 +4,10 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-02
+
+First complete version: every step of the roadmap is done (entries, book, calendar, tags, search, backup, photos, PIN and fingerprint lock, daily reminder, backgrounds, text size, zoom), with a final accessibility review.
+
 ### Changed
 - Accessibility review (step 26): secondary text in the light theme is a little darker, and text on pink buttons in the dark theme is now dark plum instead of white, so all text reaches WCAG AA contrast (4.5:1). The primary button gradient ends slightly darker for the same reason. The current menu item is announced to screen readers.
 - README and DESIGN.md updated (screens, tests, accessibility rules).
