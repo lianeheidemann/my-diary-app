@@ -204,6 +204,12 @@ const THEMES = ['dark', 'light'];
     const box = await page.$eval('#f-body ul[data-type="checklist"] > li', li => { const r = li.getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; });
     await page.mouse.click(box.x, box.y);
     expect((await page.getAttribute('#f-body li', 'data-checked')) === 'true', 'tapping the box should check the item');
+    const offset = await page.$eval('#f-body ul[data-type="checklist"] > li', li => {
+      const range = document.createRange(); range.selectNodeContents(li.firstChild);
+      const text = range.getClientRects()[0], box = getComputedStyle(li, '::before');
+      return Math.abs(li.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height) / 2 - (text.top + text.height / 2));
+    });
+    expect(offset <= 2, `checklist box should be centered on the first line of text (off by ${offset}px)`);
     await page.fill('#f-title', 'Formatted');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
@@ -347,6 +353,8 @@ const THEMES = ['dark', 'light'];
     const search = async q => { await page.fill('#q', q); await page.waitForTimeout(50); };
     await page.goto(`${INDEX}#home`);
     await page.waitForSelector('a[href="#search"]');
+    const dateLines = await page.$$eval('.entry-info > span', els => els.map(e => e.textContent.trim()));
+    expect(dateLines.length === 3 && dateLines.every(s => /^\p{L}{3} · \d{4}$/u.test(s)), `card date lines should be "Tue · 2026", got ${JSON.stringify(dateLines)}`);
     await page.click('a[href="#search"]');
     await page.waitForSelector('#q');
     expect(await page.evaluate(() => document.activeElement.id === 'q'), 'search field should get the focus');
@@ -621,6 +629,27 @@ const THEMES = ['dark', 'light'];
     await ctx2.close();
   }
 
+  // Name: no fixed name; greeting and avatar follow Settings → Profile.
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`name: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('name: ' + msg); };
+    await page.goto(`${INDEX}#home`);
+    await page.waitForSelector('.welcome h2');
+    expect((await page.textContent('.welcome h2')) === 'Hi! How was your day?', 'without a name the greeting has no name');
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#set-name');
+    await page.fill('#set-name', 'Ana <b>');
+    await page.press('#set-name', 'Enter');
+    await page.waitForSelector('.toast:has-text("Name saved")');
+    await page.goto(`${INDEX}#home`);
+    await page.waitForSelector('.welcome h2');
+    expect((await page.textContent('.welcome h2')) === 'Hi, Ana <b>. How was your day?' && !(await page.$('.welcome h2 b')), 'the greeting uses the name, as plain text');
+    expect((await page.textContent('[data-avatar]')) === 'A', 'the avatar shows the initial');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -676,5 +705,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
