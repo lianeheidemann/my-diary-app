@@ -105,7 +105,7 @@ Use these classes before creating a new one:
 | `.visually-hidden` | Hides an element (e.g. an `<input type="file">` opened by a `<label>`) without removing it from screen readers |
 
 | `.nb` + `.nb-<name>` | Entry background (`noteBgClass(entry.background)`); it also redefines `--ink`, `--muted`, `--accent` and `--line` inside, so components stay readable. Image backgrounds: `.nb-image` + `noteBgAttr()`, loaded by `hydrateNoteBackgrounds()` |
-| `.rich` | Formatted entry text (paragraphs, lists, checklist); `richToolbar()` + `mountRichEditor()` build the editor |
+| `.rich` | Formatted entry text (paragraphs, bulleted and numbered lists, checklist, alignment via `data-align`); `richToolbar()` + `mountRichEditor()` build the editor |
 
 Text typed by the user always goes through `esc()` before going into HTML; an entry's formatted text goes through `sanitizeHtml()` (via `entryHtml()`).
 

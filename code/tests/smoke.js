@@ -224,10 +224,40 @@ const THEMES = ['dark', 'light'];
     await page.waitForSelector('.book-copy b');
     const r = await page.evaluate(() => ({ pwned: window.pwned, html: document.querySelector('.book-copy').innerHTML }));
     expect(r.pwned === undefined && r.html === '<b>ok</b>link', `unsafe HTML should be removed: ${JSON.stringify(r)}`);
+    // numbered list and alignment
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-body');
+    await page.click('#f-body');
+    await page.click('[data-cmd="numbered"]');
+    await page.keyboard.type('first');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('second');
+    expect((await page.getAttribute('[data-cmd="numbered"]', 'aria-pressed')) === 'true', 'numbered button shows it is on');
+    await page.click('[data-cmd="list"]');                       // numbers → bullets
+    expect(await page.$eval('#f-body', el => !!el.querySelector('ul') && !el.querySelector('ol')), 'numbered list converts to bullets');
+    await page.click('[data-cmd="numbered"]');                   // and back
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');                          // leave the list
+    await page.keyboard.type('Centered title');
+    await page.click('[data-cmd="justifyCenter"]');
+    expect((await page.getAttribute('[data-cmd="justifyCenter"]', 'aria-pressed')) === 'true', 'center button shows it is on');
+    await page.keyboard.press('Enter');
+    await page.click('[data-cmd="justifyFull"]');
+    await page.keyboard.type('Justified paragraph');
+    await page.click('[data-cmd="justifyRight"]');
+    await page.fill('#f-title', 'Aligned');
+    await page.click('#save');
+    await page.waitForFunction(() => location.hash === '#home');
+    const aligned = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Aligned').body);
+    expect(/<ol><li>first<\/li><li>second<\/li><\/ol>/.test(aligned), `numbered list saved as <ol>: ${aligned}`);
+    expect(/<div data-align="center">Centered title<\/div>/.test(aligned) && /<div data-align="right">Justified paragraph<\/div>/.test(aligned) && !/style=/.test(aligned), `alignment saved as data-align, never style: ${aligned}`);
+    const shown = await page.evaluate(async () => { const e = (await store.listEntries()).find(x => x.title === 'Aligned'); location.hash = '#entry/' + e.id; await new Promise(r => setTimeout(r, 300)); return getComputedStyle(document.querySelector('.entry-view-body [data-align="center"]')).textAlign; });
+    expect(shown === 'center', `alignment shown in the entry (${shown})`);
+    expect(await page.evaluate(() => sanitizeHtml('<p style="text-align:justify;color:red">a</p><div data-align="evil">b</div>')) === '<p data-align="justify">a</p><div>b</div>', 'sanitizer keeps only known alignments');
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 6 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, list and checklist; attach row only image and camera');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 11 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, 3 lists and 4 alignments; attach row only image and camera');
     await context.close();
   }
 

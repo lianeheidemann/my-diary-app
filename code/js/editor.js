@@ -3,10 +3,15 @@
    Entry bodies are HTML limited to this allowlist (anything else is dropped, keeping its text):
      div, p, br, b, i, u, s, ul, ol, li
      ul[data-type="checklist"] + li[data-checked="true"]  — the checklist
+     data-align="center" | "right" | "justify" on div, p, li, ul, ol  — text alignment (left is the default)
    No other attribute survives, so scripts, event handlers, links and images can never get in,
    whether the HTML comes from the editor, a paste or an imported backup. */
 
 const RICH_TAGS = { DIV: 'div', P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li' };
+const RICH_ALIGN = new Set(['center', 'right', 'justify']);
+const RICH_BLOCKS = new Set(['div', 'p', 'li', 'ul', 'ol']);
+/** Alignment of an element: data-align, or text-align from the editor (as left by execCommand). */
+const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n.style.textAlign) || ''; return RICH_ALIGN.has(a) ? a : ''; };
 const RICH_DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'HEAD', 'TITLE', 'NOSCRIPT']);
 
 /** Returns a safe copy of `html` that only uses the allowlist above. */
@@ -23,6 +28,7 @@ function sanitizeHtml(html) {
       const el = document.createElement(name);
       if (name === 'ul' && n.getAttribute('data-type') === 'checklist') el.setAttribute('data-type', 'checklist');
       if (name === 'li' && n.getAttribute('data-checked') === 'true') el.setAttribute('data-checked', 'true');
+      if (RICH_BLOCKS.has(name) && richAlign(n)) el.setAttribute('data-align', richAlign(n));
       walk(n, el);
       dst.appendChild(el);
     }
@@ -49,9 +55,9 @@ const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li');
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}">
-    ${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}
-    <span class="toolbar-sep" aria-hidden="true"></span>
-    ${tool('list', 'attach.list', I('list'))}${tool('checklist', 'attach.checklist', I('checkbox'))}</div>`;
+    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
+    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}</span>
+    <span class="tool-group">${tool('justifyLeft', 'tool.alignLeft', I('alignLeft'))}${tool('justifyCenter', 'tool.alignCenter', I('alignCenter'))}${tool('justifyRight', 'tool.alignRight', I('alignRight'))}${tool('justifyFull', 'tool.justify', I('alignJustify'))}</span></div>`;
 }
 
 /* The editor on screen; one selectionchange listener serves it (screens are rebuilt on every render). */
@@ -66,20 +72,48 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
   const listAtCaret = () => {
     const sel = getSelection();
     const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
-    const ul = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('ul');
-    return ul && el.contains(ul) ? ul : null;
+    const list = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('ul, ol');
+    return list && el.contains(list) ? list : null;
   };
+  /** Changes a whole list to another kind (ul/ol, checklist or not), keeping the caret where it was. */
+  const swapList = (list, tag, type) => {
+    const sel = getSelection();
+    const r = sel.rangeCount ? sel.getRangeAt(0) : null;
+    const saved = r && [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+    const next = document.createElement(tag);
+    if (type) next.dataset.type = type;
+    if (list.dataset.align) next.dataset.align = list.dataset.align;
+    while (list.firstChild) next.appendChild(list.firstChild);
+    if (type !== 'checklist') next.querySelectorAll(':scope > li[data-checked]').forEach(li => delete li.dataset.checked);
+    list.replaceWith(next);
+    if (saved) {
+      const range = document.createRange();
+      range.setStart(saved[0], saved[1]);
+      range.setEnd(saved[2], saved[3]);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  };
+  // execCommand aligns with style="text-align: …"; keep it as data-align (the only form the sanitizer allows)
+  const normalizeAlign = () => el.querySelectorAll('[style]').forEach(n => {
+    const a = n.style.textAlign;
+    n.removeAttribute('style');
+    if (RICH_ALIGN.has(a)) n.dataset.align = a; else delete n.dataset.align;
+  });
   const changed = () => {
+    normalizeAlign();
     if (!el.textContent.trim() && !el.querySelector('li')) el.innerHTML = '';   // lets the placeholder show again
     syncState();
     onInput();
   };
   const syncState = () => {
-    const ul = listAtCaret();
+    const list = listAtCaret();
+    const ul = list && list.tagName === 'UL' ? list : null;
     toolbar.querySelectorAll('[data-cmd]').forEach(b => {
       const c = b.dataset.cmd;
       const on = c === 'list' ? !!ul && ul.dataset.type !== 'checklist'
         : c === 'checklist' ? !!ul && ul.dataset.type === 'checklist'
+        : c === 'numbered' ? !!list && list.tagName === 'OL'
         : document.queryCommandState(c);
       b.setAttribute('aria-pressed', on);
     });
@@ -94,15 +128,15 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     if (!b) return;
     if (document.activeElement !== el) el.focus();
     const cmd = b.dataset.cmd;
-    const ul = listAtCaret();
-    if (cmd === 'list' || cmd === 'checklist') {
-      const want = cmd === 'checklist' ? 'checklist' : '';
-      if (ul && (ul.dataset.type || '') === want) exec('insertUnorderedList');        // same kind: remove the list
-      else if (ul) { if (want) ul.dataset.type = want; else delete ul.dataset.type; } // switch kind
-      else {
-        exec('insertUnorderedList');
+    const list = listAtCaret();
+    const kind = !list ? '' : list.tagName === 'OL' ? 'numbered' : list.dataset.type === 'checklist' ? 'checklist' : 'list';
+    if (cmd === 'list' || cmd === 'checklist' || cmd === 'numbered') {
+      if (kind === cmd) exec(cmd === 'numbered' ? 'insertOrderedList' : 'insertUnorderedList');   // same kind: remove the list
+      else if (list) swapList(list, cmd === 'numbered' ? 'ol' : 'ul', cmd === 'checklist' ? 'checklist' : '');  // switch the whole list
+      else {                                                                                      // new list
+        exec(cmd === 'numbered' ? 'insertOrderedList' : 'insertUnorderedList');
         const created = listAtCaret();
-        if (created && want) created.dataset.type = want;
+        if (created && cmd === 'checklist') created.dataset.type = 'checklist';
       }
     } else exec(cmd);
     changed();

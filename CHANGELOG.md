@@ -5,6 +5,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- **Editor: numbered list and alignment**: a numbered list button (it converts to and from bullets and checklist, the whole list at once) and four alignment buttons — left, center, right and justified — for each paragraph. The toolbar wraps onto two rows on phones. Alignment is stored as a fixed attribute the HTML filter knows (center, right, justify), never as free styles.
 - **Your name** in Settings → Profile: the home greeting uses it ("Hi, Ana. How was your day?") and the sidebar avatar shows its initial. Without a name, the greeting is "Hi! How was your day?". The name was fixed in the app before.
 
 ### Fixed
