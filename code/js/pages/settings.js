@@ -21,7 +21,8 @@ pages.settings = {
         row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))) +
         pages.settings.zoomRow())}
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
-      ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`)}
+      ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`,
+        `<button class="settings-help" id="security-help" type="button" aria-label="${t('lock.help')}" title="${t('lock.help')}">${I('help')}</button>`)}
       ${section('bell', 'settings.reminder', `<div id="settings-reminder">${pages.settings.reminderSection(row)}</div>`)}
       ${section('info', 'settings.about', row('settings.version', '', `<span class="muted">v${APP_VERSION}</span>`))}
     </div>`;
@@ -56,16 +57,14 @@ pages.settings = {
   /** Security section: set, change or remove the PIN, lock now, fingerprint/face. */
   securitySection(row) {
     if (!lock.enabled()) {
-      return row('lock.pin', 'lock.pinOffHint', `<button class="btn" id="pin-set" type="button">${I('lock')}${t('lock.set')}</button>`)
-        + `<p class="muted settings-note">${t('lock.note')}</p>`;
+      return row('lock.pin', 'lock.pinOffHint', `<button class="btn" id="pin-set" type="button">${I('lock')}${t('lock.set')}</button>`);
     }
     const bio = lock.biometricAvailable()
       ? row('lock.bio', 'lock.bioHint', `<button class="chip${lock.biometricEnabled() ? ' selected' : ''}" id="bio-toggle" type="button" aria-pressed="${lock.biometricEnabled()}">${t(lock.biometricEnabled() ? 'lock.on' : 'lock.off')}</button>`)
       : '';
     return row('lock.pin', 'lock.pinOnHint', `<button class="btn" id="pin-change" type="button">${t('lock.change')}</button><button class="btn" id="pin-remove" type="button">${t('lock.remove')}</button>`)
       + bio
-      + row('lock.lockNow', 'lock.lockNowHint', `<button class="btn" id="pin-lock-now" type="button">${I('lock')}${t('lock.lockNow')}</button>`)
-      + `<p class="muted settings-note">${t('lock.note')}</p>`;
+      + row('lock.lockNow', 'lock.lockNowHint', `<button class="btn" id="pin-lock-now" type="button">${I('lock')}${t('lock.lockNow')}</button>`);
   },
 
   mountSecurity() {
@@ -204,6 +203,7 @@ pages.settings = {
     }));
     if (pages.settings.mountData) pages.settings.mountData();
     pages.settings.mountSecurity();
+    document.getElementById('security-help').addEventListener('click', () => infoDialog(t('lock.note')));   // the note about the PIN lives behind the "?"
     pages.settings.mountZoom();
     const nameInput = document.getElementById('set-name');
     nameInput.addEventListener('change', async () => { await store.setSetting('name', nameInput.value.trim()); toast(t('settings.nameSaved')); render(); });

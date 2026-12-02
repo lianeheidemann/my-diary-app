@@ -620,6 +620,14 @@ function a11yAudit() {
     await page.clock.install();
     await page.goto(`${INDEX}#settings`);
     await page.waitForSelector('#pin-set');
+    const note = await page.evaluate(() => t('lock.note'));
+    expect(!(await page.textContent('#settings-security')).includes(note.slice(0, 20)), 'the PIN note is not shown in the Security section');
+    expect(await page.getAttribute('#security-help', 'aria-label') === 'About the PIN', '"?" next to Security has a name');
+    await page.click('#security-help');
+    await page.waitForSelector('.dialog [data-answer="ok"]');
+    expect((await page.textContent('#dialog-msg')) === note, 'the "?" opens the PIN note');
+    await page.click('.dialog [data-answer="ok"]');
+    expect(!(await page.$('.dialog-backdrop')) && await page.evaluate(() => document.activeElement.id) === 'security-help', 'OK closes it and focus returns to the "?"');
     await page.click('#pin-set');
     await page.waitForSelector('.lock-screen');
     await type('1234');

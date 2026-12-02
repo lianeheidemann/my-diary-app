@@ -48,6 +48,25 @@ function confirmDialog({ message, confirmLabel, danger = false }) {
   });
 }
 
+/** Information dialog with a single OK button (e.g. the "?" help in Settings).
+    Focus returns to the element that opened it. Returns a Promise that resolves on close. */
+function infoDialog(message) {
+  return new Promise(resolve => {
+    const opener = document.activeElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'dialog-backdrop';
+    wrap.innerHTML = `<div class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="dialog-msg">
+      <p id="dialog-msg">${esc(message)}</p>
+      <div class="dialog-actions"><button class="btn-primary" type="button" data-answer="ok">${t('action.ok')}</button></div></div>`;
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); opener?.focus?.(); resolve(); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-answer]')) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector('[data-answer="ok"]').focus();
+  });
+}
+
 /** Custom text input dialog (the native prompt() does not show in the Android WebView).
     Returns a Promise<string|null> (null = cancelled; the text is trimmed). */
 function promptDialog({ label, value = '', confirmLabel, maxLength = 40 }) {

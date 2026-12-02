@@ -87,6 +87,7 @@ window.I18N = {
     'tag.inspiration': 'Inspiration',
 
     'action.cancel': "Cancel",
+    'action.ok': "OK",
     'edit.title': "Edit entry",
     'edit.note': "Editing an entry. Changes are saved when you tap Save.",
     'new.saved': "Entry saved",
@@ -194,6 +195,7 @@ window.I18N = {
     'lock.remove': "Remove",
     'lock.lockNow': "Lock now",
     'lock.lockNowHint': "Show the lock screen right away.",
+    'lock.help': "About the PIN",
     'lock.note': "The PIN protects the screens of the app; your entries are stored on this device without encryption. If you forget the PIN, the only way back in is erasing the diary on this device, so keep a backup.",
     'lock.saved': "PIN saved",
     'lock.removed': "PIN removed",
@@ -344,6 +346,7 @@ window.I18N = {
     'tag.inspiration': 'Inspiração',
 
     'action.cancel': "Cancelar",
+    'action.ok': "OK",
     'edit.title': "Editar registro",
     'edit.note': "Editando um registro. As mudanças são salvas ao tocar em Salvar.",
     'new.saved': "Registro salvo",
@@ -451,6 +454,7 @@ window.I18N = {
     'lock.remove': "Remover",
     'lock.lockNow': "Bloquear agora",
     'lock.lockNowHint': "Mostra a tela de bloqueio na hora.",
+    'lock.help': "Sobre o PIN",
     'lock.note': "O PIN protege as telas do app; seus registros ficam neste aparelho sem criptografia. Se esquecer o PIN, a única forma de voltar é apagar o diário neste aparelho, então mantenha um backup.",
     'lock.saved': "PIN salvo",
     'lock.removed': "PIN removido",
