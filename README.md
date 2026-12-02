@@ -19,12 +19,12 @@
 
 Interface in English and dark mode by default, with buttons on the home screen to switch to Portuguese (EN/PT) and to the light theme.
 
-![Phone screens, dark mode: home, new entry, book and view](docs/images/screens-dark.png)
+![Phone screens, dark mode: home, new entry, book and view](docs/images/screens-light.png)
 
 <details>
 <summary>Light mode and desktop version</summary>
 
-![Phone screens, light mode](docs/images/screens-light.png)
+![Phone screens, light mode](docs/images/screens-dark.png)
 
 ![Home screen on desktop, dark mode](docs/images/desktop-dark.png)
 
