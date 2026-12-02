@@ -13,7 +13,7 @@
   --surface: #ffffff;       /* cards, panels, fields */
   --surface-2: #fff0f6;     /* secondary surface in soft pink */
   --ink: #30222a;           /* main text in dark plum */
-  --muted: #816d77;         /* secondary text in mauve */
+  --muted: #76636d;         /* secondary text in mauve (4.5:1 on every light surface) */
   --line: #eddce3;          /* borders and dividers in light pink */
 
   /* ---- Colors: brand ---------------------------------------------------- */
@@ -21,7 +21,8 @@
   --accent-2: #ed6ca7;      /* light pink for the gradient and border hover */
   --accent-soft: #fce7f0;   /* background of an active/selected item */
   --on-accent: #ffffff;     /* text/icon on --accent */
-  --gradient-accent: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --on-overlay: #ffffff;    /* text/icon on --overlay (dark translucent), both themes */
+  --gradient-accent: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, var(--accent-2))); /* ends short of --accent-2 so --on-accent text keeps 4.5:1 */
   --danger: #bf3b5b;
 
   /* ---- Colors: book paper (a darker version in [data-theme=dark]) -------- */
@@ -191,7 +192,7 @@
   --accent: #f07daf;
   --accent-2: #d14784;
   --accent-soft: #422735;
-  --on-accent: #ffffff;
+  --on-accent: #1f0a14;     /* dark plum: white on the light pink accent was 2.5:1 */
   --danger: #ff829a;
   --shadow-sm: 0 2px 8px #0003;
   --shadow-md: 0 14px 40px #0004;

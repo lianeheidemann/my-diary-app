@@ -13,12 +13,13 @@ All visual values live in **`code/styles/tokens.css`**. New screens and componen
 | `--surface` | Cards, panels, fields, buttons |
 | `--surface-2` | Secondary surface: toolbar, date box, navigation hover |
 | `--ink` | Main text |
-| `--muted` | Secondary text, inactive icons, placeholders |
+| `--muted` | Secondary text, inactive icons, placeholders (4.5:1 on every surface of its theme) |
 | `--line` | Borders and dividers |
 | `--accent` / `--accent-2` | Brand color (active, links, focus) / second gradient color and border hover |
 | `--accent-soft` | Background of an active or selected item |
-| `--on-accent` | Text/icon on `--accent` or `--gradient-accent` |
-| `--gradient-accent` | Primary button and main shortcut background |
+| `--on-accent` | Text/icon on `--accent` or `--gradient-accent`: white in the light theme, dark plum in the dark theme (the dark accent is light pink) |
+| `--on-overlay` | Text/icon on `--overlay` (e.g. the remove button on a photo), white in both themes |
+| `--gradient-accent` | Primary button and main shortcut background; goes from `--accent` to a 75% mix with `--accent-2`, so the text keeps 4.5:1 on both ends |
 | `--danger` | Destructive actions and errors |
 | `--paper*`, `--leaf*` | Book only: light paper in the light theme, dark plum paper in the dark theme |
 | `--entry-text-7` … `--entry-text-16` | Text size chosen per entry in the editor (7–16 px; default `--text-base`), applied as `.rich[data-size="N"]` |
@@ -124,9 +125,16 @@ The logo (quill + book) has two versions in `code/assets/icon/`: `diary-icon-pin
 - Short phrases; capitalize only the first word ("New entry" / "Novo registro").
 - Dates with the formatting helpers (`Intl`), never built by hand.
 
+## Accessibility
+- **Contrast (WCAG AA):** text 4.5:1 (3:1 from 24px, or 18.66px bold) in both themes; check new color pairs before adding a token. `npm test` measures the contrast of every visible text and of the primary buttons on every route.
+- **Names:** every button, link and field has an accessible name: visible text, a `<label for>`, or `aria-label` (with `t('key')`) on icon-only buttons. Images have `alt` (`alt=""` when decorative).
+- **Focus:** fields and the editor show `--focus-ring` with an `--accent` border; never remove the outline of buttons without a replacement.
+- **State:** the current menu item has `aria-current="page"`; toggles and choice chips use `aria-pressed`, background swatches `role="radio"` + `aria-checked`; notices use `role="status"`, errors `role="alert"`; dialogs are `role="alertdialog"` with `aria-modal`.
+- **Motion:** animations and transitions stop under `prefers-reduced-motion: reduce`.
+
 ## New screen checklist
 1. Create `code/js/pages/<screen>.js` with `pages.<screen>={title,sub,body}`, load it in `code/index.html` before `js/app.js` (and add it to the navigation, if needed). The screen's styles go in `code/styles/app.css`.
 2. Build it with the base components above; new styles only with tokens; new text in `code/js/i18n.js` (en + pt).
 3. `node code/scripts/check.js` with no errors.
-4. Check at 390px and 1280px, light and dark, with no horizontal scrolling.
+4. Check at 390px and 1280px, light and dark, with no horizontal scrolling; `cd code && npm test` (it also checks names and contrast; see "Accessibility").
 5. Update `VERSION` and `CHANGELOG.md` (see README → "How to release a version").

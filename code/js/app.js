@@ -70,7 +70,11 @@ async function render() {
     `<header class="topbar"><div class="title-row">${back}<div class="title-text"><p class="eyebrow">${p.sub ? t(p.sub) : ''}</p>${title}</div></div><div class="top-actions">${actions}</div></header>${body}`;
 
   const navKey = p.nav || key;
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
+  document.querySelectorAll('[data-nav]').forEach(a => {
+    const on = a.dataset.nav === navKey;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');   // screen readers announce the current screen
+  });
   document.getElementById('theme')?.addEventListener('click', toggleTheme);
   document.getElementById('lang')?.addEventListener('click', toggleLang);
   const name = await store.getSetting('name', '');

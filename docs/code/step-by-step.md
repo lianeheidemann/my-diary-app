@@ -52,7 +52,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 25. **Reminder (screen).** In Settings → Reminder: on/off and time. In the browser, show "available in the app". Files: settings.js.
 
 ## Phase 4 — Launch
-- [ ] 26. **Final review.** Accessibility (labels, focus, contrast), text and tests. Update README and DESIGN.md.
+- [x] 26. **Final review.** Accessibility (labels, focus, contrast), text and tests. Update README and DESIGN.md. _Contrast fixed with tokens (`--muted`, dark `--on-accent`, `--gradient-accent`, new `--on-overlay`), `aria-current` in the menu; `npm test` now checks names, alt text and contrast on every route; en/pt texts complete (one unused key removed)._
 - [ ] 27. **Release 2.0.0.** Move Unreleased in the CHANGELOG to 2.0.0, update VERSION and meta and create the v2.0.0 tag.
 
 ## Visual identity adjustment

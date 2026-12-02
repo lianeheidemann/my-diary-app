@@ -21,7 +21,6 @@ window.I18N = {
     'action.theme': 'Toggle theme',
     'action.search': 'Search',
     'action.settings': 'Settings',
-    'action.more': 'More options',
     'action.save': 'Save',
     'action.favorite': 'Favorite',
 
@@ -284,7 +283,6 @@ window.I18N = {
     'action.theme': 'Alternar tema',
     'action.search': 'Buscar',
     'action.settings': 'Configurações',
-    'action.more': 'Mais opções',
     'action.save': 'Salvar',
     'action.favorite': 'Favoritar',
 

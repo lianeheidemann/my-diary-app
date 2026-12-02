@@ -42,6 +42,8 @@ How the code is organized: [`code/README.md`](code/README.md).
 
 Open `code/index.html` in a browser. The prototype needs no installation or dependencies.
 
+Tests (inside `code/`, needs Node and `npm ci` once): `node scripts/check.js` checks tokens, texts and version; `npm test` runs the data layer test and the screen test (every route at 390px and 1280px, both languages and themes, plus accessibility: names, alt text and WCAG AA contrast).
+
 ## Visual standard
 
 Font sizes, spacing, borders, colors and shadows live in `code/styles/tokens.css`. The usage guide is in `DESIGN.md`. New screens use only these tokens, and `node code/scripts/check.js` flags loose values.
@@ -76,7 +78,7 @@ If the version's release already exists, nothing is overwritten. To replace the 
 ## Screens
 
 - Home and recent entries
-- New and edit entry: formatted text (bold, italic, underline, strikethrough, lists, checklist), tags and photos
+- New and edit entry: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags and photos
 - View entry
 - Book to page through (arrows, swipe or keys)
 - Notes as a list, grid or timeline, with sorting and a tag filter
@@ -85,6 +87,6 @@ If the version's release already exists, nothing is overwritten. To replace the 
 - Favorites
 - Search by title, text and tag
 - View preferences
-- Settings (theme, language, backup)
+- Settings: profile (your name), appearance (theme, language, zoom), backup, PIN lock with fingerprint/face, daily reminder (Android)
 
-Everything works with real entries stored on the device (IndexedDB), with no account and no internet. Still to come: PIN/fingerprint lock and a daily reminder (see the roadmap in `docs/code/step-by-step.md`).
+Everything works with real entries stored on the device (IndexedDB), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.
