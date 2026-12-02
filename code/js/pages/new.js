@@ -3,15 +3,15 @@ pages.new = {
   title: id => (id ? 'edit.title' : 'new.title'),
   sub: '',
   nav: 'diary',
-  back: id => (id ? '#entry/' + encodeURIComponent(id) : '#home'),
+  back: id => (id ? '#page/' + encodeURIComponent(id) : '#home'),
   actions: () => `<button class="primary" id="save" type="button">${t('action.save')}</button>`,
 
   async body(id) {
-    const e = id ? await store.getEntry(id) : null;
+    const e = id ? await store.getPage(id) : null;
     const editing = !!e;
     // When editing a sample, the translated text becomes the user's text.
     const title = e ? (e.title || (e.titleKey ? t(e.titleKey) : '')) : '';
-    const body = e ? entryHtml(e) : '';
+    const body = e ? pageHtml(e) : '';
     const date = e ? e.date : isoDate(today());
     // Gallery and camera photo: a <label> that opens a hidden <input type="file">.
     const photo = (label, content, inputId, capture) => `<label class="attach" for="${inputId}" role="button" aria-label="${t(label)}" title="${t(label)}">${content}</label>
@@ -25,7 +25,7 @@ pages.new = {
       + NOTE_BACKGROUNDS.map(n => swatch(n, noteBgClass(n), 'bg.' + n)).join('')
       + (bg.startsWith('img:') ? swatch(bg, 'nb nb-image', 'bg.image').replace('<button ', `<button${noteBgAttr(bg)} `) : '');
     const tagChip = tag => `<button class="chip${chosen.has(tag.id) ? ' selected' : ''}" type="button" data-tag="${esc(tag.id)}" aria-pressed="${chosen.has(tag.id)}">${esc(tagName(tag))}</button>`;
-    return `<div class="panel card-pad"><form class="form-stack" id="entry-form" data-id="${editing ? esc(e.id) : ''}" data-images="${esc(JSON.stringify(images))}" novalidate>
+    return `<div class="panel card-pad"><form class="form-stack" id="page-form" data-id="${editing ? esc(e.id) : ''}" data-images="${esc(JSON.stringify(images))}" novalidate>
       ${editing ? `<p class="muted form-note">${t('edit.note')}</p>` : ''}
       <div class="field"><label for="f-date">${t('new.date')}</label>
         <div class="field-ico">${I('calendar')}<input id="f-date" class="input" type="date" value="${date}" required></div></div>
@@ -48,10 +48,10 @@ pages.new = {
   },
 
   mount() {
-    const form = document.getElementById('entry-form');
+    const form = document.getElementById('page-form');
     const text = document.getElementById('f-body');
     const error = document.getElementById('f-error');
-    mountRichEditor(text, document.querySelector('#entry-form .toolbar'), () => { error.hidden = true; });
+    mountRichEditor(text, document.querySelector('#page-form .toolbar'), () => { error.hidden = true; });
 
     // Photos placed in the text: loaded from the store; the gallery/camera buttons insert at the cursor.
     hydrateRichImages(text, { zoom: false });
@@ -77,7 +77,7 @@ pages.new = {
       keepCaret();
     };
 
-    // Older entries may have photos attached below the text (ids in the store); they stay, can be removed.
+    // Older pages may have photos attached below the text (ids in the store); they stay, can be removed.
     let images = JSON.parse(form.dataset.images || '[]');
     const grid = document.getElementById('f-photos');
     const showPhotos = () => {
@@ -160,7 +160,7 @@ pages.new = {
     const save = async () => {
       const body = richIsEmpty(text) ? '' : sanitizeHtml(text.innerHTML);
       if (!body && !images.length) { error.hidden = false; text.focus(); return; }
-      const saved = await store.saveEntry({
+      const saved = await store.savePage({
         ...(form.dataset.id ? { id: form.dataset.id } : {}),
         date: document.getElementById('f-date').value || isoDate(today()),
         title: document.getElementById('f-title').value.trim(),
@@ -174,7 +174,7 @@ pages.new = {
       });
       await store.discardImages(inserted);              // photos removed from the text before saving
       toast(t('new.saved'));
-      location.hash = form.dataset.id ? '#entry/' + encodeURIComponent(saved.id) : '#home';
+      location.hash = form.dataset.id ? '#page/' + encodeURIComponent(saved.id) : '#home';
     };
     document.getElementById('save').addEventListener('click', save);
     form.addEventListener('submit', ev => { ev.preventDefault(); save(); });

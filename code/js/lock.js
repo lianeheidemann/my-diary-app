@@ -3,7 +3,7 @@
    The PIN itself is never stored: only a PBKDF2-SHA-256 hash with a random salt, in localStorage
    under 'lock' (device-only, so it is not part of backups). The lock screen appears on launch and
    when the app comes back after more than LOCK_GRACE_MS in the background (not when it was only
-   showing the camera or the file picker). It protects the interface; the stored entries are not
+   showing the camera or the file picker). It protects the interface; the stored pages are not
    encrypted. Forgetting the PIN means erasing the diary on this device ("Forgot PIN?").
 
    With the lock active, the Android app also hides its content from the recents list and blocks

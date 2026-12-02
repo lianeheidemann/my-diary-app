@@ -13,15 +13,15 @@ pages.search = {
   /** Lowercase without accents: "Inspiração" matches "inspiracao". */
   fold: s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(),
 
-  /** Entries that contain every word, newest first, each with a snippet of where it matched. */
-  find(query, entries, tags) {
+  /** Pages that contain every word, newest first, each with a snippet of where it matched. */
+  find(query, list, tags) {
     const fold = pages.search.fold;
     const words = fold(query).split(/\s+/).filter(Boolean);
     if (!words.length) return null;
     const names = Object.fromEntries(tags.map(x => [x.id, tagName(x)]));
-    return entries.map(e => {
-      const text = entryText(e).replace(/\s+/g, ' ');
-      const hay = fold([entryTitle(e), text, ...e.tags.map(id => names[id] || '')].join(' \n '));
+    return list.map(e => {
+      const text = pageText(e).replace(/\s+/g, ' ');
+      const hay = fold([pageTitle(e), text, ...e.tags.map(id => names[id] || '')].join(' \n '));
       if (!words.every(w => hay.includes(w))) return null;
       // snippet: the text around the first word found in it (folding keeps the length for these scripts)
       const at = fold(text).indexOf(words[0]);
@@ -41,20 +41,20 @@ pages.search = {
   async mount() {
     const input = document.getElementById('q');
     const out = document.getElementById('search-results');
-    const [entries, tags] = await Promise.all([store.listEntries(), store.listTags()]);
+    const [list, tags] = await Promise.all([store.listPages(), store.listTags()]);
     const run = () => {
       const q = input.value;
       // keep the words in the address without a new render (replaceState does not fire hashchange)
       history.replaceState(null, '', q.trim() ? '#search/' + encodeURIComponent(q.trim()) : '#search');
-      const found = pages.search.find(q, entries, tags);
+      const found = pages.search.find(q, list, tags);
       if (!found) { out.innerHTML = `<p class="muted">${t('search.hint')}</p>`; return; }
       if (!found.length) {
         out.innerHTML = `<div class="panel simple-empty"><div class="empty-icon">${I('search')}</div><h2>${t('search.none')}</h2><p>${t('search.noneHint')}</p></div>`;
         return;
       }
       out.innerHTML = `<p class="search-count">${found.length === 1 ? t('search.countOne') : tf('search.countMany', { n: found.length })}</p>
-        <div class="entries">${found.map(({ e, snippet }) => entryCard(e, snippet ? `<span class="search-snippet">${snippet}</span>` : '')).join('')}</div>`;
-      bindEntryCards(out);
+        <div class="pages">${found.map(({ e, snippet }) => pageCard(e, snippet ? `<span class="search-snippet">${snippet}</span>` : '')).join('')}</div>`;
+      bindPageCards(out);
     };
     input.addEventListener('input', run);
     input.addEventListener('keydown', ev => { if (ev.key === 'Enter') input.blur(); });   // closes the phone keyboard

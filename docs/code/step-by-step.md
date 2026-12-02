@@ -3,7 +3,7 @@
 File paths below are relative to the `code/` folder (except CHANGELOG.md, which lives at the root).
 
 Ask for **one step at a time**: "Implement step N of docs/code/step-by-step.md".
-Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en + pt) · touch only the listed files · `node code/scripts/check.js` and the screen test passing · entry in `CHANGELOG.md` (Unreleased section) · a single commit · mark [x] here.
+Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en + pt) · touch only the listed files · `node code/scripts/check.js` and the screen test passing · page in `CHANGELOG.md` (Unreleased section) · a single commit · mark [x] here.
 
 ## Already done (before the roadmap)
 - [x] Initial interface fixes and alignment with the reference images (1.0.0).
@@ -21,17 +21,17 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 ## Phase 0 — Foundation (no visual change)
 - [x] 1. **Split files.** Move CSS to `styles/app.css` and JS to `js/icons.js`, `js/app.js` (router/topbar) and `js/pages/<screen>.js` (one per screen). Gradle copies `js/`; check.js reads `styles/app.css`. Files: index.html, styles/, js/, build.gradle, scripts/check.js.
 - [x] 2. **Screen test.** `tests/smoke.js` (Playwright): opens each route at 390px and 1280px, fails on a JS error or horizontal scrolling. Run it in CI. Files: tests/, workflow, package.json.
-- [x] 3. **Data layer.** `js/store.js` with an asynchronous API: entries, tags and settings in localStorage, with `schemaVersion`. On first launch, saves the current sample entries. No screen uses it yet. Files: js/store.js, index.html.
+- [x] 3. **Data layer.** `js/store.js` with an asynchronous API: pages, tags and settings in localStorage, with `schemaVersion`. On first launch, saves the current sample pages. No screen uses it yet. Files: js/store.js, index.html.
 - [x] 4. **Dates.** `js/dates.js` (today, en/pt formats, days of the month). Replace the fixed dates ("December 1") with the real date. Files: js/dates.js, js/pages/*.
 
-## Phase 1 — Real entries
-- [x] 5. **Save entry.** New entry saves title, text and date and goes back to Home with a "Saved" notice. Files: js/pages/new.js.
-- [x] 6. **Real lists.** Home (recent) and Pages read from the store, with an empty state. Files: js/pages/home.js, pages.js, js/components.js (entry card).
-- [x] 7. **View, edit and delete.** Route `#entry/<id>`; reuse the editor for editing; delete with confirmation. Files: js/pages/entry.js, new.js, app.js.
+## Phase 1 — Real pages
+- [x] 5. **Save page.** New page saves title, text and date and goes back to Home with a "Saved" notice. Files: js/pages/new.js.
+- [x] 6. **Real lists.** Home (recent) and Pages read from the store, with an empty state. Files: js/pages/home.js, pages.js, js/components.js (page card).
+- [x] 7. **View, edit and delete.** Route `#page/<id>`; reuse the editor for editing; delete with confirmation. Files: js/pages/page.js, new.js, app.js.
 - [x] 8. **Favorites.** The star saves to the store; the Favorites screen filters. Files: components.js, favorites.js.
 - [x] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js.
-- [x] 10. **Book.** Page through the real entries (arrows and swipe), "n / total" indicator, open an entry's page. Files: diary.js.
-- [x] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js.
+- [x] 10. **Book.** Page through the real pages (arrows and swipe), "n / total" indicator, open a page's page. Files: diary.js.
+- [x] 11. **Calendar.** Real month, navigation between months, days with pages marked; tapping a day lists its pages. Files: calendar.js.
 - [x] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, pages.js.
 - [x] 13. **Rich text editor.** Replace the textarea with a `contenteditable` editor with clean (sanitized) HTML; B/I/U/S, list and checklist buttons. Hide the buttons that do nothing (π, link, microphone). Files: js/editor.js, new.js.
 - [x] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.
@@ -42,7 +42,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 17. **Backup (Android).** `AndroidApp.saveFile` bridge (system "Save as"); import uses the picker from step 19 (no `openFile`). Files: MainActivity.java, settings.js.
 - [x] 18. **Image storage.** Move the store to IndexedDB, migrating localStorage data automatically. The API doesn't change. Files: store.js.
 - [x] 19. **Image picker on Android.** `WebChromeClient.onShowFileChooser` for gallery and camera. Files: MainActivity.java, AndroidManifest.xml, CameraPhotoProvider.java (custom provider instead of AndroidX's FileProvider).
-- [x] 20. **Images in entries.** The image and camera buttons attach a resized photo (max. 1600px) and show thumbnails in the entry. Files: new.js, entry.js, components.js, store.js. _Photos are attachments below the text (the step 13 editor doesn't exist yet); thumbnails in the Book come in step 10._
+- [x] 20. **Images in pages.** The image and camera buttons attach a resized photo (max. 1600px) and show thumbnails in the page. Files: new.js, page.js, components.js, store.js. _Photos are attachments below the text (the step 13 editor doesn't exist yet); thumbnails in the Book come in step 10._
 
 ## Phase 3 — Security and reminder
 - [x] 21. **PIN lock.** In Settings → Security: create, change and remove the PIN (salted SHA-256 hash). The lock screen appears on launch and when returning from the background. Files: js/lock.js, settings.js, app.js.
@@ -65,26 +65,27 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 30. **Uncropped icon.** Reserve the safe zone of the adaptive icon's foreground so the launcher doesn't crop the quill or the book. Files: `index.html`, `android/app/src/main/res/drawable/ic_launcher_foreground_safe.xml`, `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `../../VERSION`, `../../CHANGELOG.md`, `../../docs/code/step-by-step.md`.
 
 ## English codebase
-- [x] 31. **Translate to English.** Documentation, comments, file and folder names, routes (`#home`, `#entry/<id>`…), preference keys and the Java package in English, keeping the old routes, keys and stored data working. Files: all documentation and code files.
+- [x] 31. **Translate to English.** Documentation, comments, file and folder names, routes (`#home`, `#page/<id>`…), preference keys and the Java package in English, keeping the old routes, keys and stored data working. Files: all documentation and code files.
 
 ## Extras
-- [x] 32. **Entry backgrounds.** In the editor, choose one of 10 backgrounds (rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset, night) or an image from the gallery; shown in the entry, the book and the grid cards. Files: `styles/tokens.css`, `styles/app.css`, `js/components.js`, `js/store.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `pages.js`, `../../DESIGN.md`.
-- [x] 33. **Entry text size.** In the editor, choose the size of the entry's text, 7 to 16 (default 15); shown in the editor, the entry and the book. Files: `styles/tokens.css`, `styles/app.css`, `js/store.js`, `js/components.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `../../DESIGN.md`.
+- [x] 32. **Page backgrounds.** In the editor, choose one of 10 backgrounds (rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset, night) or an image from the gallery; shown in the page, the book and the grid cards. Files: `styles/tokens.css`, `styles/app.css`, `js/components.js`, `js/store.js`, `js/pages/new.js`, `page.js`, `diary.js`, `pages.js`, `../../DESIGN.md`.
+- [x] 33. **Page text size.** In the editor, choose the size of the page's text, 7 to 16 (default 15); shown in the editor, the page and the book. Files: `styles/tokens.css`, `styles/app.css`, `js/store.js`, `js/components.js`, `js/pages/new.js`, `page.js`, `diary.js`, `../../DESIGN.md`.
 - [x] 34. **App zoom.** In Settings → Appearance, a slider from 80% to 150% (and Reset) enlarges or shrinks the whole app; saved on the device. Files: `js/app.js`, `js/dates.js`, `js/pages/settings.js`, `styles/tokens.css`, `styles/app.css`, `../../DESIGN.md`.
 - [x] 35. **Your name.** In Settings → Profile, the user's name is used in the home greeting and in the sidebar avatar's initial (generic greeting without a name). Files: `index.html`, `js/app.js`, `js/i18n.js`, `js/icons.js`, `js/pages/home.js`, `js/pages/settings.js`, `styles/app.css`.
 - [x] 36. **Numbered list and alignment.** A numbered list button (converts to and from bullets and checklist) and paragraph alignment as a single button that cycles left → center → right → justified; alignment is a fixed attribute the sanitizer knows. Files: `js/editor.js`, `js/i18n.js`, `js/icons.js`, `styles/app.css`, `../../DESIGN.md`.
 - [x] 37. **Dark book paper.** In the dark theme the book page is a dark plum paper with light text. Files: `styles/tokens.css`, `styles/app.css`, `../../DESIGN.md`.
-- [x] 38. **Compact entry cards.** Lower cards (about 60 px) in Home, Pages, Favorites, tags and search; the app name and version leave the bottom of the phone home screen. Files: `styles/tokens.css`, `styles/app.css`, `js/pages/home.js`, `../../DESIGN.md`.
+- [x] 38. **Compact page cards.** Lower cards (about 60 px) in Home, Pages, Favorites, tags and search; the app name and version leave the bottom of the phone home screen. Files: `styles/tokens.css`, `styles/app.css`, `js/pages/home.js`, `../../DESIGN.md`.
 - [x] 39. **Form fits at high zoom.** Form fields keep the form's width (grid columns `minmax(0,1fr)`) so there is no sideways scroll at 150% on phones. Files: `styles/app.css`.
-- [x] 40. **Home without repeated shortcuts.** Remove the home shortcuts that repeat the menu; "New entry" becomes a wide banner; Tags and Favorites move to the phone bottom bar. Files: `index.html`, `js/pages/home.js`, `js/icons.js`, `js/i18n.js`, `styles/tokens.css`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
+- [x] 40. **Home without repeated shortcuts.** Remove the home shortcuts that repeat the menu; "New page" becomes a wide banner; Tags and Favorites move to the phone bottom bar. Files: `index.html`, `js/pages/home.js`, `js/icons.js`, `js/i18n.js`, `styles/tokens.css`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
 - [x] 41. **View without repeated modes.** Remove the Book and Calendar options from the View screen (they are menu items); an old saved "book"/"calendar" mode is treated as List. Files: `js/pages/view.js`, `js/components.js`, `js/i18n.js`, `tests/smoke.js`.
 - [x] 42. **Security help.** The PIN note in Settings → Security moves behind a "?" button next to the title, opened in an information dialog. The Settings header has no theme/search buttons (the theme is in Appearance). Files: `js/icons.js`, `js/components.js`, `js/pages/settings.js`, `js/i18n.js`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
 - [x] 43. **Name OK and zoom 50–150%.** OK button next to the name in Settings → Profile; zoom from 50% to 150%; on phones the zoom slider gets its own line and Settings fills the width at any zoom. Files: `js/pages/settings.js`, `js/app.js`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
 - [x] 44. **Gallery fix and home without search.** Read every photo the gallery returns (ClipData) for `<input multiple>`; remove the search button from the home header. Files: `android/app/src/main/java/com/mydiary/app/MainActivity.java`, `js/pages/home.js`, `tests/smoke.js`.
 - [x] 45. **Notes → Pages.** Rename the screen, route (`#pages`, old `#notes`/`#notas` kept), file `js/pages/pages.js`, texts and all documentation. Files: `index.html`, `js/app.js`, `js/components.js`, `js/i18n.js`, `js/icons.js`, `js/pages/*.js`, `styles/app.css`, `tests/smoke.js`, docs.
-- [x] 46. **Photos in the text.** Gallery/camera insert the photo at the cursor (`img[data-img]`, only the id kept by the sanitizer), loaded with `hydrateRichImages`, owned by the entry (deleted with it, in backups). Files: `js/editor.js`, `js/store.js`, `js/components.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `pages.js`, `js/i18n.js`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
+- [x] 46. **Photos in the text.** Gallery/camera insert the photo at the cursor (`img[data-img]`, only the id kept by the sanitizer), loaded with `hydrateRichImages`, owned by the page (deleted with it, in backups). Files: `js/editor.js`, `js/store.js`, `js/components.js`, `js/pages/new.js`, `page.js`, `diary.js`, `pages.js`, `js/i18n.js`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
 - [x] 47. **5 formatted samples.** Sample bodies as translated HTML (`demo.b1`–`b5`) with backgrounds and text size; schema 4 updates untouched samples. Files: `js/store.js`, `js/editor.js`, `js/i18n.js`, `tests/store.test.js`, `tests/smoke.js`.
 - [x] 48. **Plant behind the text.** The book's plant keeps its place but is drawn under the text (layers in CSS). Files: `styles/app.css`, `tests/smoke.js`.
-- [x] 49. **Tag counts as (n).** The tag list shows "(1)" instead of "1 entry"; the full text stays for screen readers. Files: `js/pages/tags.js`, `tests/smoke.js`.
-- [x] 50. **Book footer.** "Open page" instead of "Open entry"; no "Change view" link in the book. The entry screen is titled "Page" / "Página". Files: `js/pages/diary.js`, `js/i18n.js`, `tests/smoke.js`.
-- [x] 51. **Text of the entries in Settings.** Font (Default, sans, serif, typewriter) and default size 7–20 (14), device preferences like the zoom; entries can pick 7–20. Files: `js/app.js`, `js/components.js`, `js/store.js`, `js/pages/settings.js`, `js/pages/new.js`, `js/i18n.js`, `styles/tokens.css`, `styles/app.css`, `tests/smoke.js`, `tests/store.test.js`, `../../DESIGN.md`.
+- [x] 49. **Tag counts as (n).** The tag list shows "(1)" instead of "1 page"; the full text stays for screen readers. Files: `js/pages/tags.js`, `tests/smoke.js`.
+- [x] 50. **Book footer.** "Open page" instead of "Open page"; no "Change view" link in the book. The page screen is titled "Page" / "Página". Files: `js/pages/diary.js`, `js/i18n.js`, `tests/smoke.js`.
+- [x] 51. **Text of the pages in Settings.** Font (Default, sans, serif, typewriter) and default size 7–20 (14), device preferences like the zoom; pages can pick 7–20. Files: `js/app.js`, `js/components.js`, `js/store.js`, `js/pages/settings.js`, `js/pages/new.js`, `js/i18n.js`, `styles/tokens.css`, `styles/app.css`, `tests/smoke.js`, `tests/store.test.js`, `../../DESIGN.md`.
+- [x] 52. **Entry → Page.** "Registro"/"entry" becomes "Página"/"page" in the interface (pt and en), the code (functions, files `js/pages/page.js`, CSS classes, route `#page/<id>` with `#entry`/`#registro` kept) and the documentation; the stored data and backups use `pages`, and older ones (`entries`) are still read. Files: all code and documentation files.

@@ -1,6 +1,6 @@
-/* Rich text: the sanitizer used everywhere an entry's HTML is saved or shown, and the editor of #new.
+/* Rich text: the sanitizer used everywhere a page's HTML is saved or shown, and the editor of #new.
 
-   Entry bodies are HTML limited to this allowlist (anything else is dropped, keeping its text):
+   Page bodies are HTML limited to this allowlist (anything else is dropped, keeping its text):
      div, p, br, b, i, u, s, ul, ol, li
      ul[data-type="checklist"] + li[data-checked="true"]  — the checklist
      data-align="center" | "right" | "justify" on div, p, li, ul, ol  — text alignment (left is the default)
@@ -46,17 +46,17 @@ function sanitizeHtml(html) {
   return out.innerHTML;
 }
 
-/** Plain text of an entry HTML (one line per block), for search and short previews. */
+/** Plain text of a page HTML (one line per block), for search and short previews. */
 function htmlToText(html) {
   const tpl = document.createElement('template');
   tpl.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n');
   return tpl.content.textContent.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** Sanitized HTML of an entry (samples: translated HTML from i18n.js, sanitized like any other). */
-const entryHtml = e => sanitizeHtml(e.body || (e.bodyKey ? t(e.bodyKey) : ''));
-/** Plain text of an entry. */
-const entryText = e => htmlToText(entryHtml(e));
+/** Sanitized HTML of a page (samples: translated HTML from i18n.js, sanitized like any other). */
+const pageHtml = e => sanitizeHtml(e.body || (e.bodyKey ? t(e.bodyKey) : ''));
+/** Plain text of a page. */
+const pageText = e => htmlToText(pageHtml(e));
 /** True when the editor has no text, no list item and no photo. */
 const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li, img[data-img]');
 

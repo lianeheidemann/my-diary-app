@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        // File picker and camera for <input type="file"> (backup and entry photos).
+        // File picker and camera for <input type="file"> (backup and page photos).
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {

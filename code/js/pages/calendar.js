@@ -1,5 +1,5 @@
-/* Screen #calendar — a month with the days that have entries marked.
-   #calendar/YYYY-MM opens a month; #calendar/YYYY-MM-DD also lists the entries of that day.
+/* Screen #calendar — a month with the days that have pages marked.
+   #calendar/YYYY-MM opens a month; #calendar/YYYY-MM-DD also lists the pages of that day.
    Without a parameter it opens the current month. */
 pages.calendar = {
   title: 'cal.title',
@@ -19,9 +19,9 @@ pages.calendar = {
   async body(param) {
     const { month, day } = pages.calendar.parse(param);
     const now = today();
-    const entries = await store.listEntries();
+    const all = await store.listPages();
     const byDate = {};
-    entries.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+    all.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
     const ym = d => isoDate(d).slice(0, 7);
     const offset = mondayOffset(month);
     const days = daysInMonth(month);
@@ -32,20 +32,20 @@ pages.calendar = {
       if (n < 1 || n > days) return '<span class="blank"></span>';
       const d = D(month.getFullYear(), month.getMonth() + 1, n);
       const count = (byDate[isoDate(d)] || []).length;
-      const cls = ['day', sameDay(d, now) && 'today', count && 'has-entry', day && sameDay(d, day) && 'selected'].filter(Boolean).join(' ');
-      const label = dateLong(d) + (count ? ' · ' + entryCount(count) : '');
+      const cls = ['day', sameDay(d, now) && 'today', count && 'has-page', day && sameDay(d, day) && 'selected'].filter(Boolean).join(' ');
+      const label = dateLong(d) + (count ? ' · ' + pageCount(count) : '');
       return `<a class="${cls}" href="#calendar/${isoDate(d)}" aria-label="${label}"${day && sameDay(d, day) ? ' aria-current="date"' : ''}>${n}</a>`;
     }).join('');
-    const monthCount = entries.filter(e => e.date.startsWith(ym(month))).length;
+    const monthCount = all.filter(e => e.date.startsWith(ym(month))).length;
     const isCurrent = ym(month) === ym(now);
     const list = day
       ? `<section class="calendar-day"><div class="section-head"><h2>${cap(fmt(day, { weekday: 'long' }))} · ${dateLong(day)}</h2></div>
-          ${entryList(byDate[isoDate(day)] || [], { title: 'cal.noEntries', hint: 'cal.noEntriesHint' })}</section>`
+          ${pageList(byDate[isoDate(day)] || [], { title: 'cal.noPages', hint: 'cal.noPagesHint' })}</section>`
       : `<p class="muted calendar-hint">${t('cal.pickDay')}</p>`;
     return `<div class="panel">
       <div class="calendar-head">
         <a class="icon-btn" href="#calendar/${ym(addMonths(month, -1))}" data-replace aria-label="${t('cal.prev')}">${I('backarrow')}</a>
-        <div class="calendar-title"><div class="calendar-month">${monthTitle(month)}</div><div class="calendar-count">${entryCount(monthCount)}</div></div>
+        <div class="calendar-title"><div class="calendar-month">${monthTitle(month)}</div><div class="calendar-count">${pageCount(monthCount)}</div></div>
         <a class="icon-btn" href="#calendar/${ym(addMonths(month, 1))}" data-replace aria-label="${t('cal.next')}">${I('next')}</a>
       </div>
       <div class="calendar-grid">${heads}${grid}</div>
@@ -54,7 +54,7 @@ pages.calendar = {
   },
 
   mount() {
-    // Month and day changes replace the history entry, so Back leaves the calendar.
+    // Month and day changes replace the history page, so Back leaves the calendar.
     document.querySelectorAll('.calendar-grid .day, [data-replace]').forEach(a => a.addEventListener('click', ev => {
       ev.preventDefault();
       location.replace(a.getAttribute('href'));

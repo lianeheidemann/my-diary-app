@@ -41,7 +41,7 @@ pages.settings = {
   },
   zoomText: pct => fmtNum(pct / 100, { style: 'percent' }),
 
-  /** Font and default size of the entries' text (entries can still choose their own size). */
+  /** Font and default size of the pages' text (pages can still choose their own size). */
   textRows(choice) {
     const f = currentTextFont(), n = currentTextSize();
     const names = { default: 'settings.fontDefault', sans: 'settings.fontSans', serif: 'settings.fontSerif', mono: 'settings.fontMono' };

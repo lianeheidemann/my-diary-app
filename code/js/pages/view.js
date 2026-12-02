@@ -1,4 +1,4 @@
-/* Screen #view — choose how Pages shows the entries (list, grid or timeline), the sorting
+/* Screen #view — choose how Pages shows the pages (list, grid or timeline), the sorting
    and a tag filter. The choices are saved (store setting "view") and used by Pages.
    The book and the calendar have their own menu items (#diary, #calendar). */
 pages.view = {

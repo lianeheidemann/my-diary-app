@@ -46,11 +46,11 @@ code/
 │   ├── i18n.js           All text, in English (default) and Portuguese
 │   ├── icons.js          SVG icons — I('name')
 │   ├── dates.js          Today's date and date formats in the current language
-│   ├── editor.js         Rich text: HTML sanitizer (allowlist) and the entry editor
-│   ├── store.js          Data on the device (IndexedDB, localStorage fallback): entries, tags, photos, backup
+│   ├── editor.js         Rich text: HTML sanitizer (allowlist) and the page editor
+│   ├── store.js          Data on the device (IndexedDB, localStorage fallback): pages, tags, photos, backup
 │   ├── lock.js           PIN lock: hash, lock screen, when to lock (Settings → Security)
-│   ├── components.js     Screen registry (pages) and shared pieces: entry card and list, notice, dialog, esc()
-│   ├── pages/            One screen per file: home, new (create/edit), entry (view), pages, favorites, settings…
+│   ├── components.js     Screen registry (pages) and shared pieces: page card and list, notice, dialog, esc()
+│   ├── pages/            One screen per file: home, new (create/edit), page (view), pages, favorites, settings…
 │   └── app.js            Navigation, header, language and theme — loaded last, ties it all together
 ├── assets/icon/          Logo (light and dark) and icon used as favicon
 ├── scripts/check.js      Standard check (loose values, text in both languages, version)
@@ -70,13 +70,13 @@ code/
    pages.pages = {
      title: 'pages.title',            // text key (or a function of the route parameter)
      sub: 'pages.sub',                // line above the title
-     body: async (param) => entryList(await store.listEntries()),   // HTML; may await the store
+     body: async (param) => pageList(await store.listPages()),   // HTML; may await the store
      actions: (param) => headerButtons.theme(),  // optional: header buttons
      back: '#home',                   // optional: where the back button goes
      mount: (param) => { /* optional: wires up clicks once the screen is shown */ },
    };
    ```
-   Routes with a parameter: `#entry/<id>` calls `body('<id>')`.
+   Routes with a parameter: `#page/<id>` calls `body('<id>')`.
 3. `app.js` reads the address (`#pages`, `#calendar`…), builds the header and puts the screen's `body()` into `<main>`.
    Switching language or screen calls `render()` again.
 
@@ -84,9 +84,9 @@ code/
 
 - **Text:** never write phrases directly in the code. Create the key in `js/i18n.js` in both languages and use `t('key')`.
 - **Visuals:** no loose `px` values or `#...` colors. Use `var(--token)` from `styles/tokens.css`. `check.js` flags them.
-- **Entry text:** it is HTML. Show it with `entryHtml(e)` (already sanitized) and search it with `entryText(e)`; never put an entry's `body` into the page without `sanitizeHtml()`.
+- **Page text:** it is HTML. Show it with `pageHtml(e)` (already sanitized) and search it with `pageText(e)`; never put a page's `body` into the page without `sanitizeHtml()`.
 - **Dates:** use `today()` and the formats in `js/dates.js` (`dateMed`, `dateLong`…). Don't build dates by hand.
-- **Data:** use the `store` API (`await store.listEntries()`, `saveEntry`, `listTags`, `saveImage`, `exportAll`…). Don't access IndexedDB/localStorage directly. Changed the format? Bump `SCHEMA_VERSION` and add a migration to `MIGRATIONS`.
+- **Data:** use the `store` API (`await store.listPages()`, `savePage`, `listTags`, `saveImage`, `exportAll`…). Don't access IndexedDB/localStorage directly. Changed the format? Bump `SCHEMA_VERSION` and add a migration to `MIGRATIONS`.
 - **New screen:** create `js/pages/<screen>.js`, add the `<script>` to `index.html` before `app.js`, put the styles in `app.css` and the route in `tests/smoke.js`.
 - **New file loaded by the page:** make sure the `copyWebAssets` task in `android/app/build.gradle` includes it in the APK.
 

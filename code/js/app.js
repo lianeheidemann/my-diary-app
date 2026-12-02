@@ -6,7 +6,7 @@
      actions(param)  optional: HTML of the header buttons (default: theme + search)
      back            optional: back button target, or a function of param (default '#home'; false = no button)
      mount(param)    optional: wires up events once the HTML is on screen
-   Routes: #screen or #screen/<param>  (e.g. #entry/demo-1). */
+   Routes: #screen or #screen/<param>  (e.g. #page/demo-1). */
 
 /** Reads a saved preference, falling back to the key used up to 1.6.0 (Portuguese names). */
 function pref(key, oldKey) { try { return localStorage.getItem(key) ?? localStorage.getItem(oldKey); } catch (e) { return null; } }
@@ -23,10 +23,11 @@ function toggleLang() {
 }
 
 const APP_VERSION = document.querySelector('meta[name=app-version]').content;
-/* Old routes, kept so old links still work: Portuguese names (up to 1.6.0) and #notes (renamed #pages in 2.3.0). */
+/* Old routes, kept so old links still work: Portuguese names (up to 1.6.0), #notes (renamed #pages in 2.3.0)
+   and #entry/<id> (renamed #page/<id> in 2.4.0). */
 const ALIASES = {
   inicio: 'home', livro: 'diary', diario: 'diary', novo: 'new', notas: 'pages', notes: 'pages', calendario: 'calendar',
-  favoritos: 'favorites', visualizacao: 'view', registro: 'entry', configuracoes: 'settings',
+  favoritos: 'favorites', visualizacao: 'view', registro: 'page', entry: 'page', configuracoes: 'settings',
 };
 
 /** Current route: { key, param }. */
@@ -80,7 +81,7 @@ async function render() {
   const name = await store.getSetting('name', '');
   document.querySelectorAll('[data-avatar]').forEach(e => { e.innerHTML = name ? esc(name.trim().charAt(0).toLocaleUpperCase()) : I('user'); });
   document.querySelectorAll('[data-version]').forEach(e => { e.textContent = t('app.name') + ' v' + APP_VERSION; });
-  bindEntryCards(document.getElementById('main'));
+  bindPageCards(document.getElementById('main'));
   hydrateNoteBackgrounds(document.getElementById('main'));
   if (p.mount) p.mount(param);
   window.scrollTo(0, 0);
@@ -110,12 +111,12 @@ function applyZoom(pct) {
 function saveZoom(pct) { try { localStorage.setItem('zoom', String(pct)); } catch (e) {} }
 applyZoom(currentZoom());
 
-/* ---- Text of the entries (Settings → Appearance), saved in localStorage: 'textSize' and 'textFont' ---- */
+/* ---- Text of the pages (Settings → Appearance), saved in localStorage: 'textSize' and 'textFont' ---- */
 const TEXT_FONTS = ['default', 'sans', 'serif', 'mono'];
 function currentTextSize() { const n = Number(pref('textSize')); return FONT_SIZES.includes(n) ? n : DEFAULT_FONT_SIZE; }
-function applyTextSize(n) { document.documentElement.style.setProperty('--entry-text-default', `var(--entry-text-${n})`); }
+function applyTextSize(n) { document.documentElement.style.setProperty('--page-text-default', `var(--page-text-${n})`); }
 function currentTextFont() { const f = pref('textFont'); return TEXT_FONTS.includes(f) ? f : 'default'; }
-function applyTextFont(f) { if (f === 'default') delete document.documentElement.dataset.entryFont; else document.documentElement.dataset.entryFont = f; }
+function applyTextFont(f) { if (f === 'default') delete document.documentElement.dataset.pageFont; else document.documentElement.dataset.pageFont = f; }
 function savePref(key, value) { try { localStorage.setItem(key, String(value)); } catch (e) {} }
 applyTextSize(currentTextSize());
 applyTextFont(currentTextFont());

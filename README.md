@@ -23,12 +23,12 @@
 
 Interface in English and dark mode by default, with buttons on the home screen to switch to Portuguese (EN/PT) and to the light theme.
 
-![Phone screens, dark mode: home, new entry, book and view](docs/images/screens-dark.png)
+![Phone screens, dark mode: home, new page, book and view](docs/images/screens-dark.png)
 
 <details>
 <summary>Light mode and desktop version</summary>
 
-![Phone screens, light mode: home, new entry, book and view](docs/images/screens-light.png)
+![Phone screens, light mode: home, new page, book and view](docs/images/screens-light.png)
 
 ![Home screen on desktop, dark mode](docs/images/desktop-dark.png)
 
@@ -77,16 +77,16 @@ If the version's release already exists, nothing is overwritten. To replace the 
 
 ## Screens
 
-- Home and recent entries
-- New and edit entry: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags, and photos in the middle of the text
-- View entry
+- Home and recent pages
+- New and edit page: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags, and photos in the middle of the text
+- View page
 - Book to page through (arrows, swipe or keys)
 - Pages as a list, grid or timeline, with sorting and a tag filter
-- Calendar with marked days and the entries of each day
+- Calendar with marked days and the pages of each day
 - Tags (create, rename, delete, filter)
 - Favorites
 - Search by title, text and tag
 - View preferences
 - Settings: profile (your name), appearance (theme, language, zoom), backup, PIN lock with fingerprint/face, daily reminder (Android)
 
-Everything works with real entries stored on the device (IndexedDB), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.
+Everything works with real pages stored on the device (IndexedDB), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.

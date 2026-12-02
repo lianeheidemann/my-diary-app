@@ -5,24 +5,24 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
-- **Text of the entries** in Settings → Appearance: the font (Default, Without serif, With serif or Typewriter) and the default size (7 to 20, 14 by default), saved on this device. They apply to the editor, the entry and the book; the rest of the app keeps its font. Each entry can now choose a size from 7 to 20.
+- **Text of the pages** in Settings → Appearance: the font (Default, Without serif, With serif or Typewriter) and the default size (7 to 20, 14 by default), saved on this device. They apply to the editor, the page and the book; the rest of the app keeps its font. Each page can now choose a size from 7 to 20.
 
 ### Changed
 - Book: the link under the page reads "Open page" ("Abrir página"); "Change view" was removed from the book (View is reached from Pages).
-- Entry screen: its title reads "Page" ("Página") instead of "Entry" ("Registro").
+- **"Entry" is now "Page" everywhere** ("Registro" → "Página"): the screen of a page, buttons, messages, samples, settings and the whole documentation; in the code too (functions, files, CSS classes, route `#page/<id>`). Old `#entry/…` and `#registro/…` links still open the page, and data and backups saved by older versions are read as before.
 
 ## [2.3.1] - 2026-12-02
 
 ### Changed
-- Tags: the list shows only the number of entries in parentheses, e.g. "(1)" (screen readers still hear "1 entry").
+- Tags: the list shows only the number of pages in parentheses, e.g. "(1)" (screen readers still hear "1 page").
 
 ### Fixed
-- Book: the plant at the bottom of the page was drawn over the last lines of long entries; it now always stays behind the text.
+- Book: the plant at the bottom of the page was drawn over the last lines of long pages; it now always stays behind the text.
 
 ## [2.3.0] - 2026-12-02
 
 ### Added
-- **Photos in the middle of the text**: in the editor, the gallery and camera buttons now place the photo where the cursor is, between the lines of the entry. Photos show in the entry, the book and the cards' photo count; a tap opens them full screen. Removing a photo from the text deletes it when saving; deleting the entry deletes its photos; backups include them. Older entries keep their photos attached below the text.
+- **Photos in the middle of the text**: in the editor, the gallery and camera buttons now place the photo where the cursor is, between the lines of the page. Photos show in the page, the book and the cards' photo count; a tap opens them full screen. Removing a photo from the text deletes it when saving; deleting the page deletes its photos; backups include them. Older pages keep their photos attached below the text.
 - **5 formatted samples** (English and Portuguese): bold and bullets; a checklist on lined paper; a numbered list with strikethrough on lemon; a centered quote with larger text on lavender; a finished checklist with right-aligned text on mint. Samples you never edited get the new versions; edited ones are kept.
 
 ### Changed
@@ -48,12 +48,12 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ## [2.1.0] - 2026-12-02
 
 ### Changed
-- Home screen: the shortcuts that repeated the menu (Pages, Book, Calendar, Tags, Favorites) were removed; "New entry" is now a wide banner with soft waves and a feather.
+- Home screen: the shortcuts that repeated the menu (Pages, Book, Calendar, Tags, Favorites) were removed; "New page" is now a wide banner with soft waves and a feather.
 - Phone bottom bar: Tags and Favorites joined Home, Diary, Pages and Calendar (6 items).
 
 ## [2.0.0] - 2026-12-02
 
-First complete version: every step of the roadmap is done (entries, book, calendar, tags, search, backup, photos, PIN and fingerprint lock, daily reminder, backgrounds, text size, zoom), with a final accessibility review.
+First complete version: every step of the roadmap is done (pages, book, calendar, tags, search, backup, photos, PIN and fingerprint lock, daily reminder, backgrounds, text size, zoom), with a final accessibility review.
 
 ### Changed
 - Accessibility review (step 26): secondary text in the light theme is a little darker, and text on pink buttons in the dark theme is now dark plum instead of white, so all text reaches WCAG AA contrast (4.5:1). The primary button gradient ends slightly darker for the same reason. The current menu item is announced to screen readers.
@@ -65,17 +65,17 @@ First complete version: every step of the roadmap is done (entries, book, calend
 ## [1.11.0] - 2026-12-02
 
 ### Added
-- **Text size per entry**: in the editor, "Text size" chooses the size of the entry's text from 7 to 16 (default 15), with a live preview; the entry screen and the book use it too. Checklist boxes scale with the text.
+- **Text size per page**: in the editor, "Text size" chooses the size of the page's text from 7 to 16 (default 15), with a live preview; the page screen and the book use it too. Checklist boxes scale with the text.
 - **Zoom** in Settings → Appearance: a slider from 80% to 150% enlarges or shrinks the whole app (text, buttons and spacing), with a Reset button; the choice is kept on this device.
 
 ### Changed
 - Editor: the four alignment buttons became one; each tap switches to the next alignment (left → center → right → justified) and its icon shows the alignment of the paragraph where the cursor is. The toolbar now fits in one row on phones.
 - Book: in the dark theme the page is now a dark plum paper with light text, instead of the bright page.
-- Entry lists (Home, Pages, Favorites, tags, search): lower, more compact cards (about 60 px instead of 82 px), so the home screen hierarchy is clearer.
+- Page lists (Home, Pages, Favorites, tags, search): lower, more compact cards (about 60 px instead of 82 px), so the home screen hierarchy is clearer.
 - Home screen (phone): the app name and version at the bottom were removed; the version is still in Settings → About.
 
 ### Fixed
-- New entry at high zoom on phones: the form fields no longer stick out past the card (which could cause sideways scrolling).
+- New page at high zoom on phones: the form fields no longer stick out past the card (which could cause sideways scrolling).
 
 ## [1.10.0] - 2026-12-02
 
@@ -85,7 +85,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 
 ### Fixed
 - Checklist: the boxes were higher than the text on some phones; they are now centered on the first line of each item, also with larger system fonts.
-- Entry lists: a stray number (0, 1, 2…) appeared after the year under each entry title.
+- Page lists: a stray number (0, 1, 2…) appeared after the year under each page title.
 
 ## [1.9.0] - 2026-12-02
 
@@ -102,13 +102,13 @@ First complete version: every step of the roadmap is done (entries, book, calend
 ## [1.8.0] - 2026-12-02
 
 ### Added
-- **Tags** (step 9): create, rename and delete tags on the Tags screen, with the real number of entries; open a tag to see its entries (`#tags/<id>`); choose tags (or create one) when writing an entry; the entry screen shows its tags.
-- **Book** (step 10): pages through the real entries in chronological order, opening on the newest; turn pages with the arrows, by swiping or with the ← → keys; "n / total" indicator, the entry's title and photos on the page, and a link to open the entry (`#diary/<id>` opens a given page).
-- **Calendar** (step 11): navigate between months (with a Today button), days with entries are marked and the month shows its entry count; tapping a day lists its entries (`#calendar/YYYY-MM` and `#calendar/YYYY-MM-DD`).
-- **Rich text editor** (step 13): bold, italic, underline, strikethrough, bulleted list and checklist (tap the box to check an item); formatting shows in the entry and in the book. Pasted text comes in without formatting. Entry text is stored as HTML limited to an allowlist (anything else, such as scripts or links, is removed on save, on display and on backup import); existing entries are converted automatically (data format version 3).
+- **Tags** (step 9): create, rename and delete tags on the Tags screen, with the real number of pages; open a tag to see its pages (`#tags/<id>`); choose tags (or create one) when writing a page; the page screen shows its tags.
+- **Book** (step 10): pages through the real pages in chronological order, opening on the newest; turn pages with the arrows, by swiping or with the ← → keys; "n / total" indicator, the page's title and photos on the page, and a link to open the page (`#diary/<id>` opens a given page).
+- **Calendar** (step 11): navigate between months (with a Today button), days with pages are marked and the month shows its page count; tapping a day lists its pages (`#calendar/YYYY-MM` and `#calendar/YYYY-MM-DD`).
+- **Rich text editor** (step 13): bold, italic, underline, strikethrough, bulleted list and checklist (tap the box to check an item); formatting shows in the page and in the book. Pasted text comes in without formatting. Page text is stored as HTML limited to an allowlist (anything else, such as scripts or links, is removed on save, on display and on backup import); existing pages are converted automatically (data format version 3).
 - **Search** (step 14): the search button opens `#search`; results by title, text and tag appear while typing, with the matching words highlighted. Every word must match; case and accents are ignored ("inspiracao" finds "Inspiração"). The address keeps the words (`#search/<words>`).
-- **View** (step 12): the choice of book, list, grid, timeline or calendar, the sorting and the tag filter are saved; Pages shows the entries as a list, as a grid of cards with a preview of the text, or as a timeline grouped by month, with the chosen sorting and tag filter (shown at the top, with a button to remove the filter).
-- **Entry backgrounds**: in the editor, choose one of 10 backgrounds — rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset and night — or an image from the gallery. The background shows in the editor, on the entry screen, on the book page and on the grid cards, with text colors that stay readable in both themes. A background image is stored like a photo: included in backups and deleted with the entry or when replaced.
+- **View** (step 12): the choice of book, list, grid, timeline or calendar, the sorting and the tag filter are saved; Pages shows the pages as a list, as a grid of cards with a preview of the text, or as a timeline grouped by month, with the chosen sorting and tag filter (shown at the top, with a button to remove the filter).
+- **Page backgrounds**: in the editor, choose one of 10 backgrounds — rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset and night — or an image from the gallery. The background shows in the editor, on the page screen, on the book page and on the grid cards, with text colors that stay readable in both themes. A background image is stored like a photo: included in backups and deleted with the page or when replaced.
 
 ### Changed
 - Home screen: the decorative ✦ symbol on the welcome card was removed.
@@ -121,7 +121,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 
 ### Changed
 - Documentation, code comments, file names and messages translated to English.
-- Screen routes in English: `#home`, `#new`, `#entry/<id>`, `#diary`, `#view`, `#pages`, `#calendar`, `#tags`, `#favorites`, `#settings` (files in `code/js/pages/` renamed to match). The old Portuguese routes (`#inicio`, `#registro/<id>`, `#configuracoes`…) still work.
+- Screen routes in English: `#home`, `#new`, `#page/<id>`, `#diary`, `#view`, `#pages`, `#calendar`, `#tags`, `#favorites`, `#settings` (files in `code/js/pages/` renamed to match). The old Portuguese routes (`#inicio`, `#registro/<id>`, `#configuracoes`…) still work.
 - Preferences saved as `lang` and `theme`; choices saved under the old keys (`idioma`, `tema`) are still read. Stored diary data is unchanged.
 - Icon files renamed from `diary-icon-rosa-*` to `diary-icon-pink-*`; Java package `com.mydiary.app` (the Android `applicationId` stays `com.meudiario.app`, so updates install over existing installs).
 - `android.yml` workflow input renamed from `substituir_apk` to `replace_apk`.
@@ -129,18 +129,18 @@ First complete version: every step of the roadmap is done (entries, book, calend
 ## [1.6.0] - 2026-12-01
 
 ### Added
-- **Photos in entries**: the gallery and camera buttons attach up to 10 photos (resized to at most 1600px), with thumbnails in the form (with remove), on the entry screen (tap to enlarge) and an indicator on the list cards. An entry can have only photos. Deleting the entry deletes its photos; the backup includes them.
+- **Photos in pages**: the gallery and camera buttons attach up to 10 photos (resized to at most 1600px), with thumbnails in the form (with remove), on the page screen (tap to enlarge) and an indicator on the list cards. A page can have only photos. Deleting the page deletes its photos; the backup includes them.
 - Android: exporting a backup opens the system "Save as"; file fields open the system picker (gallery/files) and the camera when the page asks for a photo.
-- **Backup**: in Settings → Your data, export a `my-diary-backup-YYYY-MM-DD.json` file (entries, tags and photos) and import it back, with a summary and confirmation before replacing; invalid or newer-version files are rejected.
+- **Backup**: in Settings → Your data, export a `my-diary-backup-YYYY-MM-DD.json` file (pages, tags and photos) and import it back, with a summary and confirmation before replacing; invalid or newer-version files are rejected.
 - Data stored in **IndexedDB** (with room for photos), with automatic migration from the previous storage; if IndexedDB is not available, it stays on the old storage.
 - **Settings** screen (gear on the home screen): theme, language, your data, security and reminder (coming soon) and version.
 
 ## [1.5.0] - 2026-12-01
 
 ### Added
-- Real entries (steps 5–8): **save** a new entry (date, title, text) with an "Entry saved" notice; Home, Pages and Favorites show the entries stored on the device, with an empty-list screen; **view** an entry (`#entry/<id>`), **edit** it (`#new/<id>`) and **delete** it with confirmation; the **star** favorites it and is saved.
-- Components: quick notice (`toast`), custom confirmation dialog (`confirmDialog`, works on Android), `entryList`/`entryCard` and `esc()` to show typed text safely.
-- The screen test covers the full entry flow (create, view, edit, favorite, delete, empty list).
+- Real pages (steps 5–8): **save** a new page (date, title, text) with an "Page saved" notice; Home, Pages and Favorites show the pages stored on the device, with an empty-list screen; **view** a page (`#page/<id>`), **edit** it (`#new/<id>`) and **delete** it with confirmation; the **star** favorites it and is saved.
+- Components: quick notice (`toast`), custom confirmation dialog (`confirmDialog`, works on Android), `pageList`/`pageCard` and `esc()` to show typed text safely.
+- The screen test covers the full page flow (create, view, edit, favorite, delete, empty list).
 
 ### Changed
 - `js/app.js` reorganized: each screen declares its own header buttons (`actions`), the back target (`back`) and can load data asynchronously; routes accept a parameter (`#screen/<id>`).
@@ -148,12 +148,12 @@ First complete version: every step of the roadmap is done (entries, book, calend
 ## [1.4.0] - 2026-12-01
 
 ### Changed
-- Entry list: below the title only the weekday and year are shown (day and month are already in the box on the left).
-- Real dates: the home screen, new entry and calendar use the device's date (previously fixed at 12/1/2026). The calendar builds any month, including 6-week ones.
+- Page list: below the title only the weekday and year are shown (day and month are already in the box on the left).
+- Real dates: the home screen, new page and calendar use the device's date (previously fixed at 12/1/2026). The calendar builds any month, including 6-week ones.
 
 ### Added
 - `code/README.md` explaining how the code is organized.
-- Data layer `code/js/store.js` (entries, tags and settings on the device, asynchronous API, `schemaVersion` and migrations), with tests in `code/tests/store.test.js`. Not used by the screens yet.
+- Data layer `code/js/store.js` (pages, tags and settings on the device, asynchronous API, `schemaVersion` and migrations), with tests in `code/tests/store.test.js`. Not used by the screens yet.
 - Screen test (`code/tests/smoke.js`, Playwright): opens the 8 routes at 390px and 1280px, in English/Portuguese and dark/light theme; fails on a JS error, a file that didn't load or horizontal scrolling. Runs in CI (`npm test` in `code/`).
 
 ## [1.3.2] - 2026-12-01
@@ -235,7 +235,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 - Phone screens aligned with the reference images (header with brand, back button, editor bars, book controls, view options).
 
 ### Fixed
-- Horizontal scrolling on phones caused by long entry titles.
+- Horizontal scrolling on phones caused by long page titles.
 - Broken settings icon and badly rendered theme/leaf symbols.
-- Favorite star navigated to the book instead of marking the entry.
+- Favorite star navigated to the book instead of marking the page.
 - Light/dark theme is now remembered.

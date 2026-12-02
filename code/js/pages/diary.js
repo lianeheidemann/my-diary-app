@@ -1,13 +1,13 @@
-/* Screen #diary — the book: page through the entries in chronological order.
-   #diary/<id> opens the page of that entry; without an id it opens the most recent one.
+/* Screen #diary — the book: browse the pages in chronological order.
+   #diary/<id> opens the page of that page; without an id it opens the most recent one.
    Turn pages with the arrows, by swiping or with the ← → keys. */
 pages.diary = {
   title: 'book.title',
   sub: 'book.sub',
 
   async body(id) {
-    const list = await store.listEntries({ sort: 'oldest' });
-    if (!list.length) return entryList([]);
+    const list = await store.listPages({ sort: 'oldest' });
+    if (!list.length) return pageList([]);
     let i = list.findIndex(e => e.id === id);
     if (i < 0) i = list.length - 1;
     const e = list[i];
@@ -22,15 +22,15 @@ pages.diary = {
         <div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
-        <div class="book-copy rich"${fontSizeAttr(e)}>${entryHtml(e)}</div>
+        <div class="book-copy rich"${fontSizeAttr(e)}>${pageHtml(e)}</div>
         ${e.images.length ? `<div class="photo-grid book-photos" id="book-photos">${photoGrid(e.images)}</div>` : ''}
         <svg class="book-branch" viewBox="0 0 110 130" fill="currentColor" aria-hidden="true"><path d="M30 128C45 95 62 62 98 8" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="88" cy="22" rx="6" ry="16" transform="rotate(35 88 22)"/><ellipse cx="72" cy="38" rx="6" ry="16" transform="rotate(-30 72 38)"/><ellipse cx="80" cy="54" rx="6" ry="17" transform="rotate(60 80 54)"/><ellipse cx="56" cy="62" rx="6" ry="17" transform="rotate(-40 56 62)"/><ellipse cx="66" cy="82" rx="6" ry="18" transform="rotate(70 66 82)"/><ellipse cx="40" cy="92" rx="6" ry="17" transform="rotate(-50 40 92)"/><ellipse cx="50" cy="108" rx="5" ry="15" transform="rotate(75 50 108)"/></svg>
       </article></div>
       <div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}<span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>${turn(next, 'book.next', 'next')}</div>
-      <div class="book-foot"><a class="text-link" href="#entry/${encodeURIComponent(e.id)}">${t('book.open')}</a></div>`;
+      <div class="book-foot"><a class="text-link" href="#page/${encodeURIComponent(e.id)}">${t('book.open')}</a></div>`;
   },
 
-  /** Goes to the previous (-1) or next (+1) page, replacing the history entry (Back leaves the book). */
+  /** Goes to the previous (-1) or next (+1) page, replacing the history page (Back leaves the book). */
   turn(dir) {
     const book = document.getElementById('book');
     const id = book && book.dataset[dir < 0 ? 'prev' : 'next'];

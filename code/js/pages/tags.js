@@ -1,5 +1,5 @@
-/* Screen #tags — your tags with entry counts (create, rename, delete).
-   #tags/<id> — the entries with that tag. */
+/* Screen #tags — your tags with page counts (create, rename, delete).
+   #tags/<id> — the pages with that tag. */
 pages.tags = {
   title: 'tags.title',
   sub: 'tags.sub',
@@ -13,11 +13,11 @@ pages.tags = {
         return `<div class="panel simple-empty"><div class="empty-icon">${I('tag')}</div>
           <h2>${t('tags.notFound')}</h2><a class="btn" href="#tags">${t('tags.title')}</a></div>`;
       }
-      return `<div class="section-head tag-head"><h2>${I('tag')}${esc(tagName(tag))}</h2><span class="muted">${entryCount(tag.count)}</span></div>
-        ${entryList(await store.listEntries({ tag: id }), { title: 'tags.emptyList', hint: 'tags.emptyListHint' })}`;
+      return `<div class="section-head tag-head"><h2>${I('tag')}${esc(tagName(tag))}</h2><span class="muted">${pageCount(tag.count)}</span></div>
+        ${pageList(await store.listPages({ tag: id }), { title: 'tags.emptyList', hint: 'tags.emptyListHint' })}`;
     }
     const rows = tags.map(tag => `<div class="tag-item">
-        <a class="tag-link" href="#tags/${encodeURIComponent(tag.id)}">${I('tag')}<span class="tag-name">${esc(tagName(tag))}</span><span class="tag-count"><span aria-hidden="true">(${fmtNum(tag.count)})</span><span class="visually-hidden">${entryCount(tag.count)}</span></span></a>
+        <a class="tag-link" href="#tags/${encodeURIComponent(tag.id)}">${I('tag')}<span class="tag-name">${esc(tagName(tag))}</span><span class="tag-count"><span aria-hidden="true">(${fmtNum(tag.count)})</span><span class="visually-hidden">${pageCount(tag.count)}</span></span></a>
         <button class="icon-btn" type="button" data-rename="${esc(tag.id)}" aria-label="${t('tags.rename')}" title="${t('tags.rename')}">${I('pencil')}</button>
         <button class="icon-btn btn-icon-danger" type="button" data-delete="${esc(tag.id)}" aria-label="${t('tags.delete')}" title="${t('tags.delete')}">${I('trash')}</button>
       </div>`).join('');

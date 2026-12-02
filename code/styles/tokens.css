@@ -35,7 +35,7 @@
   --leaf: #da82a9;
   --leaf-stem: #c85f91;
 
-  /* ---- Note backgrounds (chosen per entry; same in both themes, like the book paper) */
+  /* ---- Note backgrounds (chosen per page; same in both themes, like the book paper) */
   --note-paper: #fffafc;        /* base under an image background */
   --note-ink: #34242d;          /* text on the light backgrounds */
   --note-muted: #7a6670;        /* secondary text on the light backgrounds */
@@ -55,27 +55,27 @@
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
 
-  /* ---- Entry text size (7–20, chosen per entry in the editor; the default comes from Settings) */
-  --entry-text-7: 7px;
-  --entry-text-8: 8px;
-  --entry-text-9: 9px;
-  --entry-text-10: 10px;
-  --entry-text-11: 11px;
-  --entry-text-12: 12px;
-  --entry-text-13: 13px;
-  --entry-text-14: 14px;
-  --entry-text-15: 15px;
-  --entry-text-16: 16px;
-  --entry-text-17: 17px;
-  --entry-text-18: 18px;
-  --entry-text-19: 19px;
-  --entry-text-20: 20px;
-  --entry-text-default: var(--entry-text-14);   /* entries without their own size; Settings → Appearance changes it */
+  /* ---- Page text size (7–20, chosen per page in the editor; the default comes from Settings) */
+  --page-text-7: 7px;
+  --page-text-8: 8px;
+  --page-text-9: 9px;
+  --page-text-10: 10px;
+  --page-text-11: 11px;
+  --page-text-12: 12px;
+  --page-text-13: 13px;
+  --page-text-14: 14px;
+  --page-text-15: 15px;
+  --page-text-16: 16px;
+  --page-text-17: 17px;
+  --page-text-18: 18px;
+  --page-text-19: 19px;
+  --page-text-20: 20px;
+  --page-text-default: var(--page-text-14);   /* pages without their own size; Settings → Appearance changes it */
 
   /* ---- Typography ------------------------------------------------------ */
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
-  --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", "Courier New", monospace;   /* "typewriter" font of the entries */
+  --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", "Courier New", monospace;   /* "typewriter" font of the pages */
 
   --text-2xs: 10px;   /* bottom navigation labels */
   --text-xs: 11px;    /* captions, uppercase labels */
@@ -117,7 +117,7 @@
   /* ---- Border radii ---------------------------------------------------- */
   --radius-sm: 8px;      /* small tool buttons, calendar days */
   --radius-md: 12px;     /* buttons, fields, navigation items */
-  --radius-lg: 16px;     /* cards (entry, view-option) */
+  --radius-lg: 16px;     /* cards (page, view-option) */
   --radius-xl: 20px;     /* panels and windows */
   --radius-2xl: 28px;    /* book spine */
   --radius-pill: 999px;  /* chips, tags */
@@ -147,14 +147,14 @@
   --icon-stroke: 1.8;
   --avatar: 36px;
   --date-box: 48px;
-  --date-box-sm: 38px;      /* date box in entry lists (compact cards) */
+  --date-box-sm: 38px;      /* date box in page lists (compact cards) */
 
   /* ---- Layout ---------------------------------------------------------- */
   --content-max: 1440px;
   --sidebar-w: 250px;
   --reading-max: 600px;      /* maximum reading width (book) */
-  --card-min-h: 112px;       /* base for the grid entry cards */
-  --banner-min-h: 136px;     /* "New entry" banner on the home screen */
+  --card-min-h: 112px;       /* base for the grid page cards */
+  --banner-min-h: 136px;     /* "New page" banner on the home screen */
   --banner-feather: 88px;    /* decorative feather inside that banner */
   --option-min-h: 136px;     /* option cards (view) */
   --editor-min-h: 288px;

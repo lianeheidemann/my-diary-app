@@ -2,7 +2,7 @@
 const pages = {};
 
 
-/** i18n text with values: tf('backup.summary', {entries: 3}) replaces {entries} with 3. */
+/** i18n text with values: tf('backup.summary', {pages: 3}) replaces {pages} with 3. */
 function tf(key, vars = {}) {
   return t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
@@ -97,13 +97,13 @@ function promptDialog({ label, value = '', confirmLabel, maxLength = 40 }) {
 /* ---- Tags ---- */
 /** Displayed tag name: the one typed by the user or, for samples, the translated text. */
 const tagName = tag => tag.name || (tag.nameKey ? t(tag.nameKey) : '');
-/** "1 entry" / "3 entries". */
-const entryCount = n => (n === 1 ? t('tags.countOne') : tf('tags.countMany', { n }));
+/** "1 page" / "3 pages". */
+const pageCount = n => (n === 1 ? t('tags.countOne') : tf('tags.countMany', { n }));
 /** Tag chips linking to each tag's list (ids not found among `tags` are skipped). */
 function tagLinks(ids, tags) {
   const byId = Object.fromEntries(tags.map(x => [x.id, x]));
   const chips = ids.filter(id => byId[id]).map(id => `<a class="chip" href="#tags/${encodeURIComponent(id)}">${I('tag')}${esc(tagName(byId[id]))}</a>`);
-  return chips.length ? `<div class="tag-row entry-tags">${chips.join('')}</div>` : '';
+  return chips.length ? `<div class="tag-row page-tags">${chips.join('')}</div>` : '';
 }
 /** Asks for a tag name and creates it. Returns the new tag, or null (cancelled or name already used). */
 async function createTagFlow() {
@@ -123,7 +123,7 @@ const VIEW_ROUTES = { list: '#pages', grid: '#pages', timeline: '#pages' };
 async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSetting('view', {})) }; }
 async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
 
-/* ---- Note backgrounds (entry.background: '' | preset | 'img:<imageId>') ---- */
+/* ---- Note backgrounds (page.background: '' | preset | 'img:<imageId>') ---- */
 const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night'];
 /** CSS classes for a background ('' for none). */
 const noteBgClass = bg => (!bg ? '' : bg.startsWith('img:') ? 'nb nb-image' : NOTE_BACKGROUNDS.includes(bg) ? 'nb nb-' + bg : '');
@@ -137,10 +137,10 @@ async function hydrateNoteBackgrounds(root) {
   }
 }
 
-/* ---- Entry text size (entry.fontSize: 7–20 px, or null for the default chosen in Settings) ---- */
+/* ---- Page text size (page.fontSize: 7–20 px, or null for the default chosen in Settings) ---- */
 const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const DEFAULT_FONT_SIZE = 14;   // until the user picks another one in Settings (see currentTextSize in app.js)
-/** ` data-size="N"` for an entry with a chosen size, '' otherwise. */
+/** ` data-size="N"` for a page with a chosen size, '' otherwise. */
 const fontSizeAttr = e => (e && FONT_SIZES.includes(e.fontSize) ? ` data-size="${e.fontSize}"` : '');
 
 /* ---- Photos ---- */
@@ -199,7 +199,7 @@ function openLightbox(src) {
   document.body.appendChild(view);
 }
 
-/** Loads the photos placed in an entry's text (img[data-img] inside `root`) from the store.
+/** Loads the photos placed in a page's text (img[data-img] inside `root`) from the store.
     zoom: a tap opens the photo full screen (not in the editor). */
 async function hydrateRichImages(root, { zoom = true } = {}) {
   for (const img of root.querySelectorAll('img[data-img]')) {
@@ -211,44 +211,44 @@ async function hydrateRichImages(root, { zoom = true } = {}) {
   }
 }
 
-/** Number of photos of an entry: attachments plus the ones in the text. */
-const entryPhotoCount = e => (e.images ? e.images.length : 0) + (e.body ? (String(e.body).match(/data-img="/g) || []).length : 0);
+/** Number of photos of a page: attachments plus the ones in the text. */
+const pagePhotoCount = e => (e.images ? e.images.length : 0) + (e.body ? (String(e.body).match(/data-img="/g) || []).length : 0);
 
-/* ---- Entries ---- */
+/* ---- Pages ---- */
 /** Displayed title: the one typed by the user or, for samples, the translated text. */
-const entryTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('entry.untitled');
+const pageTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('page.untitled');
 
-/** Card for a store entry (Home list, Pages, Favorites…). `extra`: optional HTML line under the date (e.g. a search snippet). */
-function entryCard(e, extra = '') {
+/** Card for a store page (Home list, Pages, Favorites…). `extra`: optional HTML line under the date (e.g. a search snippet). */
+function pageCard(e, extra = '') {
   const d = fromIso(e.date);
-  return `<a class="entry" href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
+  return `<a class="page" href="#page/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
     <div class="date-box">${dayNum(d)}<small>${monShort(d)}</small></div>
-    <div class="entry-info"><strong>${esc(entryTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${entryPhotoCount(e) ? `<span class="entry-photos" aria-label="${tf('photo.count', { n: entryPhotoCount(e) })}">${I('image')}${entryPhotoCount(e)}</span>` : ''}</span>${extra}</div>
+    <div class="page-info"><strong>${esc(pageTitle(e))}</strong><span>${wdShort(d)} · ${yearNum(d)}${pagePhotoCount(e) ? `<span class="page-photos" aria-label="${tf('photo.count', { n: pagePhotoCount(e) })}">${I('image')}${pagePhotoCount(e)}</span>` : ''}</span>${extra}</div>
     <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button>
   </a>`;
 }
 
-/** Entry list, or the empty state (text keys for the title and the hint). */
-function entryList(list, empty = { title: 'list.empty', hint: 'list.emptyHint' }) {
+/** Page list, or the empty state (text keys for the title and the hint). */
+function pageList(list, empty = { title: 'list.empty', hint: 'list.emptyHint' }) {
   if (!list.length) {
     return `<div class="panel simple-empty"><div class="empty-icon">${I('book')}</div>
       <h2>${t(empty.title)}</h2><p>${t(empty.hint)}</p>
       <a class="btn-primary" href="#new">${I('plus')}${t('home.new')}</a></div>`;
   }
-  return `<div class="entries">${list.map(e => entryCard(e)).join('')}</div>`;
+  return `<div class="pages">${list.map(e => pageCard(e)).join('')}</div>`;
 }
 
 /** Wires up the cards' star: toggles it and saves to the store. */
-function bindEntryCards(root) {
-  root.querySelectorAll('.entry .star').forEach(b => b.addEventListener('click', async ev => {
+function bindPageCards(root) {
+  root.querySelectorAll('.page .star').forEach(b => b.addEventListener('click', async ev => {
     ev.preventDefault();
     ev.stopPropagation();
     const on = !b.classList.contains('on');
     b.classList.toggle('on', on);
     b.textContent = on ? '★' : '☆';
     b.setAttribute('aria-pressed', on);
-    const id = b.closest('.entry')?.dataset.id;
-    if (id) await store.saveEntry({ id, favorite: on });
-    if (currentRoute().key === 'favorites') render();   // an unstarred entry leaves the favorites list
+    const id = b.closest('.page')?.dataset.id;
+    if (id) await store.savePage({ id, favorite: on });
+    if (currentRoute().key === 'favorites') render();   // an unstarred page leaves the favorites list
   }));
 }

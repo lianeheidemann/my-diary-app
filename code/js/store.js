@@ -7,20 +7,20 @@
    automatically; the old key is only removed after the write is confirmed.
    The localStorage key names keep their original (Portuguese) spelling so existing data is found.
 
-   Data format: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
-   Entry: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
+   Data format: { schemaVersion, pages: [Page], tags: [Tag], settings: {} }
+   Page: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
             background ('' | preset name | 'img:<imageId>'), fontSize (7–16 px, or null = default),
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
    Photo: data URL (image/jpeg), stored separately, by id.
 
-   Public API (all asynchronous): listEntries, getEntry, saveEntry, deleteEntry, listTags, saveTag,
+   Public API (all asynchronous): listPages, getPage, savePage, deletePage, listTags, saveTag,
    deleteTag, getSetting, setSetting, saveImage, getImage, discardImages, exportAll, importAll, summarize, reset. */
 const store = (() => {
   const LS_KEY = 'diario.dados';
   const LS_IMG = 'diario.img.';
   const DB_NAME = 'my-diary';
-  const SCHEMA_VERSION = 4;           // 2: entries gained "images"; 3: body is HTML (was plain text); 4: formatted samples
+  const SCHEMA_VERSION = 4;           // 2: pages gained "images"; 3: body is HTML (was plain text); 4: formatted samples
   const BACKUP_FORMAT = 1;
 
   const SEED_TAGS = ['ideas', 'events', 'personal', 'projects', 'inspiration']
@@ -33,7 +33,7 @@ const store = (() => {
     'demo-4': { bodyKey: 'demo.b4', background: 'lavender', fontSize: 16 },  // centered quote, larger text
     'demo-5': { bodyKey: 'demo.b5', background: 'mint' },                    // bullets, checklist, right-aligned
   };
-  const SEED_ENTRIES = [
+  const SEED_PAGES = [
     { id: 'demo-1', date: '2026-12-01', titleKey: 'demo.e1', tags: ['tag-events'] },
     { id: 'demo-2', date: '2026-11-30', titleKey: 'demo.e2', tags: ['tag-personal'] },
     { id: 'demo-3', date: '2026-11-28', titleKey: 'demo.e3', tags: ['tag-ideas', 'tag-projects'], favorite: true },
@@ -49,7 +49,7 @@ const store = (() => {
     .map(line => '<div>' + (line ? line.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : '<br>') + '</div>')
     .join('');
 
-  function normalizeEntry(e) {
+  function normalizePage(e) {
     return {
       id: e.id, date: e.date, title: e.title || '', body: e.body || '',
       ...(e.titleKey ? { titleKey: e.titleKey } : {}), ...(e.bodyKey ? { bodyKey: e.bodyKey } : {}),
@@ -59,26 +59,32 @@ const store = (() => {
       favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };
   }
-  /** Photos placed in the text of an entry (img data-img="…" in its HTML body). */
+  /** Photos placed in the text of a page (img data-img="…" in its HTML body). */
   const bodyImages = e => [...String(e.body || '').matchAll(/data-img="(img-[a-z0-9-]+)"/g)].map(m => m[1]);
-  /** Photos an entry owns: its attachments, the photos in its text and its background image, if any. */
+  /** Photos a page owns: its attachments, the photos in its text and its background image, if any. */
   const ownedImages = e => (e.images || []).concat(bodyImages(e), e.background && e.background.startsWith('img:') ? [e.background.slice(4)] : []);
-  const seed = () => ({ schemaVersion: SCHEMA_VERSION, entries: SEED_ENTRIES.map(normalizeEntry), tags: copy(SEED_TAGS), settings: {} });
+  const seed = () => ({ schemaVersion: SCHEMA_VERSION, pages: SEED_PAGES.map(normalizePage), tags: copy(SEED_TAGS), settings: {} });
 
   /* Format migrations: MIGRATIONS[n] goes from version n to n+1. */
   const MIGRATIONS = {
     0: d => ({ ...seed(), ...d }),
-    1: d => ({ ...d, entries: (d.entries || []).map(normalizeEntry) }),
-    2: d => ({ ...d, entries: d.entries.map(e => ({ ...e, body: e.body ? textToHtml(e.body) : '' })) }),
+    1: d => ({ ...d, pages: (d.pages || []).map(normalizePage) }),
+    2: d => ({ ...d, pages: d.pages.map(e => ({ ...e, body: e.body ? textToHtml(e.body) : '' })) }),
     // Samples the user never edited (still translated, no own text) get the formatted versions.
-    3: d => ({ ...d, entries: d.entries.map(e => {
+    3: d => ({ ...d, pages: d.pages.map(e => {
       const look = SAMPLE_LOOK[e.id];
       if (!look || !e.titleKey || e.body) return e;
       return { ...e, bodyKey: look.bodyKey, background: e.background || look.background || '', fontSize: e.fontSize || look.fontSize || null };
     }) }),
   };
+  /** Data and backups saved before 2.4.0 call the pages "entries"; read them as "pages". */
+  const renameEntries = d => {
+    if (!d || Array.isArray(d.pages) || !Array.isArray(d.entries)) return d;
+    const { entries, ...rest } = d;
+    return { ...rest, pages: entries };
+  };
   function migrate(data) {
-    data = { entries: [], tags: [], settings: {}, ...data };
+    data = { pages: [], tags: [], settings: {}, ...renameEntries(data) };
     while ((data.schemaVersion || 0) < SCHEMA_VERSION) {
       const from = data.schemaVersion || 0;
       data = MIGRATIONS[from](data);
@@ -179,7 +185,7 @@ const store = (() => {
   }
 
   const byDateDesc = (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
-  const isBackup = b => b && b.app === 'my-diary' && b.data && Array.isArray(b.data.entries) && Array.isArray(b.data.tags);
+  const isBackup = b => b && b.app === 'my-diary' && b.data && Array.isArray(renameEntries(b.data).pages) && Array.isArray(b.data.tags);
 
   return {
     SCHEMA_VERSION,
@@ -187,32 +193,32 @@ const store = (() => {
     /** 'indexedDB' or 'localStorage' (after first use). */
     async storageKind() { await load(); return backend.kind; },
 
-    /* ---------- Entries ---------- */
+    /* ---------- Pages ---------- */
     /** opts: { sort: 'newest'|'oldest', tag: tagId, favorite: true } */
-    async listEntries(opts = {}) {
-      let list = (await load()).entries.slice();
+    async listPages(opts = {}) {
+      let list = (await load()).pages.slice();
       if (opts.tag) list = list.filter(e => e.tags.includes(opts.tag));
       if (opts.favorite) list = list.filter(e => e.favorite);
       list.sort(byDateDesc);
       if (opts.sort === 'oldest') list.reverse();
       return copy(list);
     },
-    async getEntry(id) { return copy((await load()).entries.find(e => e.id === id) || null); },
-    /** Creates (no id) or updates (with id). Photos removed from the entry (attachments or background) are deleted. */
-    async saveEntry(entry) {
+    async getPage(id) { return copy((await load()).pages.find(e => e.id === id) || null); },
+    /** Creates (no id) or updates (with id). Photos removed from the page (attachments or background) are deleted. */
+    async savePage(page) {
       const data = await load();
-      const i = entry.id ? data.entries.findIndex(e => e.id === entry.id) : -1;
-      const before = i >= 0 ? data.entries[i] : null;
-      const saved = normalizeEntry({ ...(before || {}), ...entry, id: entry.id || newId('e'), updatedAt: now() });
-      if (i >= 0) data.entries[i] = saved; else data.entries.push(saved);
+      const i = page.id ? data.pages.findIndex(e => e.id === page.id) : -1;
+      const before = i >= 0 ? data.pages[i] : null;
+      const saved = normalizePage({ ...(before || {}), ...page, id: page.id || newId('e'), updatedAt: now() });
+      if (i >= 0) data.pages[i] = saved; else data.pages.push(saved);
       await persist();
       if (before) { const keep = ownedImages(saved); for (const img of ownedImages(before)) if (!keep.includes(img)) await backend.deleteImage(img); }
       return copy(saved);
     },
-    async deleteEntry(id) {
+    async deletePage(id) {
       const data = await load();
-      const e = data.entries.find(x => x.id === id);
-      data.entries = data.entries.filter(x => x.id !== id);
+      const e = data.pages.find(x => x.id === id);
+      data.pages = data.pages.filter(x => x.id !== id);
       await persist();
       for (const img of e ? ownedImages(e) : []) await backend.deleteImage(img);
     },
@@ -220,7 +226,7 @@ const store = (() => {
     /* ---------- Tags ---------- */
     async listTags() {
       const data = await load();
-      return copy(data.tags.map(tag => ({ ...tag, count: data.entries.filter(e => e.tags.includes(tag.id)).length })));
+      return copy(data.tags.map(tag => ({ ...tag, count: data.pages.filter(e => e.tags.includes(tag.id)).length })));
     },
     async saveTag(tag) {
       const data = await load();
@@ -234,7 +240,7 @@ const store = (() => {
     async deleteTag(id) {
       const data = await load();
       data.tags = data.tags.filter(x => x.id !== id);
-      data.entries.forEach(e => { e.tags = e.tags.filter(tagId => tagId !== id); });
+      data.pages.forEach(e => { e.tags = e.tags.filter(tagId => tagId !== id); });
       await persist();
     },
 
@@ -246,11 +252,11 @@ const store = (() => {
     async setSetting(key, value) { (await load()).settings[key] = copy(value); await persist(); },
 
     /* ---------- Photos ---------- */
-    /** Stores a photo (data URL) and returns its id. Use the id in entry.images. */
-    /** Deletes photos that were saved but not kept by any entry (e.g. inserted in the editor, then removed). */
+    /** Stores a photo (data URL) and returns its id. Use the id in page.images. */
+    /** Deletes photos that were saved but not kept by any page (e.g. inserted in the editor, then removed). */
     async discardImages(ids) {
       const data = await load();
-      const used = new Set(data.entries.flatMap(ownedImages));
+      const used = new Set(data.pages.flatMap(ownedImages));
       for (const id of ids) if (!used.has(id)) await backend.deleteImage(id);
     },
     async saveImage(dataUrl) { await load(); const id = newId('img'); await backend.putImage(id, dataUrl); return id; },
@@ -261,15 +267,15 @@ const store = (() => {
     async exportAll() {
       const data = await load();
       const all = await backend.allImages();
-      const used = new Set(data.entries.flatMap(ownedImages));
+      const used = new Set(data.pages.flatMap(ownedImages));
       const images = Object.fromEntries(Object.entries(all).filter(([id]) => used.has(id)));
       return { app: 'my-diary', format: BACKUP_FORMAT, schemaVersion: SCHEMA_VERSION, exportedAt: now(), data: copy(data), images };
     },
     /** Counts to show before importing. Accepts a backup or nothing (= current data). */
     async summarize(backup) {
-      const d = backup ? backup.data : await load();
-      const images = backup ? Object.keys(backup.images || {}).length : (await load()).entries.reduce((n, e) => n + ownedImages(e).length, 0);
-      return { entries: d.entries.length, tags: d.tags.length, images };
+      const d = backup ? renameEntries(backup.data) : await load();
+      const images = backup ? Object.keys(backup.images || {}).length : (await load()).pages.reduce((n, e) => n + ownedImages(e).length, 0);
+      return { pages: d.pages.length, tags: d.tags.length, images };
     },
     /** Checks that the object is a valid backup. Throws Error('invalid' | 'newer'). */
     validateBackup(backup) {

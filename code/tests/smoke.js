@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'pages', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites', 'search', 'search/ideas'];
+const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'page/demo-1', 'page/does-not-exist', 'diary', 'diary/demo-3', 'view', 'pages', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites', 'search', 'search/ideas'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -91,7 +91,7 @@ function a11yAudit() {
     }
     await context.close();
   }
-  // Full entry flow: create, view, edit, favorite, delete.
+  // Full page flow: create, view, edit, favorite, delete.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -111,42 +111,42 @@ function a11yAudit() {
     await page.fill('#f-date', '2026-12-02');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
-    await page.waitForSelector('.entry');
-    expect((await texts('.entry-info strong'))[0] === 'Test <b>no HTML</b>', 'new entry should appear first on Home, as text (not HTML)');
+    await page.waitForSelector('.page');
+    expect((await texts('.page-info strong'))[0] === 'Test <b>no HTML</b>', 'new page should appear first on Home, as text (not HTML)');
     expect(await page.isVisible('.toast'), 'should show the "saved" notice');
     // view
-    await page.click('.entry >> nth=0');
-    await page.waitForSelector('.entry-view');
-    expect((await page.innerText('.entry-view-body')) === 'First line\nSecond line', 'entry text should appear in full, line by line');
+    await page.click('.page >> nth=0');
+    await page.waitForSelector('.page-view');
+    expect((await page.innerText('.page-view-body')) === 'First line\nSecond line', 'page text should appear in full, line by line');
     // edit
     await page.click('a[href^="#new/"] >> nth=0');
-    await page.waitForSelector('#entry-form[data-id]');
+    await page.waitForSelector('#page-form[data-id]');
     await page.fill('#f-title', 'Edited title');
     await page.click('#save');
-    await page.waitForSelector('.entry-view');
-    expect((await texts('.entry-view-title'))[0] === 'Edited title', 'the edit should appear on the entry screen');
+    await page.waitForSelector('.page-view');
+    expect((await texts('.page-view-title'))[0] === 'Edited title', 'the edit should appear on the page screen');
     // favorite
     await page.click('#fav');
     await page.goto(`${INDEX}#favorites`);
-    await page.waitForSelector('.entry');
-    expect((await texts('.entry-info strong')).includes('Edited title'), 'favorited entry should appear in Favorites');
+    await page.waitForSelector('.page');
+    expect((await texts('.page-info strong')).includes('Edited title'), 'favorited page should appear in Favorites');
     // delete (cancel, then confirm)
-    await page.click('.entry:has-text("Edited title")');
+    await page.click('.page:has-text("Edited title")');
     await page.waitForSelector('#delete');
     await page.click('#delete');
     await page.click('[data-answer="no"]');
-    expect(await page.isVisible('.entry-view'), 'cancelling should not delete');
+    expect(await page.isVisible('.page-view'), 'cancelling should not delete');
     await page.click('#delete');
     await page.click('[data-answer="yes"]');
     await page.waitForFunction(() => location.hash === '#pages');
-    await page.waitForSelector('.entries');
-    expect(!(await texts('.entry-info strong')).includes('Edited title'), 'deleted entry should not appear in Pages');
+    await page.waitForSelector('.pages');
+    expect(!(await texts('.page-info strong')).includes('Edited title'), 'deleted page should not appear in Pages');
     // empty state
-    await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
+    await page.evaluate(async () => { for (const e of await store.listPages()) await store.deletePage(e.id); });
     await page.goto(`${INDEX}#home`);
     await page.reload();
     await page.waitForSelector('.topbar');
-    expect(await page.isVisible('.simple-empty'), 'no entries should show the empty state');
+    expect(await page.isVisible('.simple-empty'), 'no pages should show the empty state');
     await context.close();
   }
 
@@ -158,24 +158,24 @@ function a11yAudit() {
     const expect = (ok, msg) => { checked++; if (!ok) failures.push('backup: ' + msg); };
     await page.goto(`${INDEX}#settings`);
     await page.waitForSelector('#backup-export');
-    await page.evaluate(() => store.saveEntry({ date: '2026-12-09', title: 'No backup', body: 'text' }));
+    await page.evaluate(() => store.savePage({ date: '2026-12-09', title: 'No backup', body: 'text' }));
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#backup-export')]);
     const backup = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
     expect(/^my-diary-backup-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()), 'backup file name');
-    expect(backup.app === 'my-diary' && backup.data.entries.some(e => e.title === 'No backup'), 'backup should contain the entries');
+    expect(backup.app === 'my-diary' && backup.data.pages.some(e => e.title === 'No backup'), 'backup should contain the pages');
     // delete everything and import it back
-    await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
+    await page.evaluate(async () => { for (const e of await store.listPages()) await store.deletePage(e.id); });
     await page.setInputFiles('#backup-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     await page.waitForSelector('.dialog');
     expect((await page.textContent('.dialog')).includes('6'), 'confirmation should show the backup summary');
     await page.click('[data-answer="yes"]');
-    await page.waitForFunction(async () => (await store.listEntries()).some(e => e.title === 'No backup'));
+    await page.waitForFunction(async () => (await store.listPages()).some(e => e.title === 'No backup'));
     checked++;
     // invalid file: warns and changes nothing
     await page.setInputFiles('#backup-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
     await page.waitForSelector('.toast');
     expect(!(await page.isVisible('.dialog')), 'an invalid file should not ask for confirmation');
-    expect((await page.evaluate(async () => (await store.listEntries()).length)) === 6, 'an invalid file should not change the data');
+    expect((await page.evaluate(async () => (await store.listPages()).length)) === 6, 'an invalid file should not change the data');
     expect((await page.evaluate(() => store.storageKind())) === 'indexedDB', 'in the browser the store should use IndexedDB');
     await context.close();
   }
@@ -191,15 +191,15 @@ function a11yAudit() {
     });
     const page = await context.newPage();
     await page.goto(`${INDEX}#pages`);
-    await page.waitForSelector('.entry');
-    const r = await page.evaluate(async () => ({ titles: [...document.querySelectorAll('.entry-info strong')].map(e => e.textContent), kind: await store.storageKind(), old: localStorage.getItem('diario.dados') }));
+    await page.waitForSelector('.page');
+    const r = await page.evaluate(async () => ({ titles: [...document.querySelectorAll('.page-info strong')].map(e => e.textContent), kind: await store.storageKind(), old: localStorage.getItem('diario.dados') }));
     checked++;
     if (r.titles.join() !== 'Old' || r.kind !== 'indexedDB' || r.old !== null) failures.push('localStorage → IndexedDB migration: ' + JSON.stringify(r));
     await context.close();
   }
 
   // Photos in the text: inserted at the cursor (resized to 1600px), kept after saving, enlarge, removed photos are deleted,
-  // deleting the entry deletes them; only ids of our own photos survive the sanitizer.
+  // deleting the page deletes them; only ids of our own photos survive the sanitizer.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -238,33 +238,33 @@ function a11yAudit() {
     const removedId = await page.evaluate(() => { const i = document.querySelectorAll('#f-body img')[1]; const id = i.dataset.img; i.remove(); return id; });
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
-    await page.waitForSelector('.entry .entry-photos');
+    await page.waitForSelector('.page .page-photos');
     expect(true, 'card should show the photo indicator');
-    const saved = await page.evaluate(async () => (await store.listEntries())[0].body);
+    const saved = await page.evaluate(async () => (await store.listPages())[0].body);
     expect(/<img data-img="img-[a-z0-9-]+" alt="">/.test(saved) && !saved.includes('src='), `saved HTML keeps only the photo id, got ${saved.slice(0, 120)}`);
     expect((await page.evaluate(id => store.getImage(id), removedId)) == null, 'a photo removed from the text is deleted when saving');
-    await page.click('.entry >> nth=0');
-    await page.waitForSelector('.entry-view-body img[data-img][src^="data:"]');
+    await page.click('.page >> nth=0');
+    await page.waitForSelector('.page-view-body img[data-img][src^="data:"]');
     await page.reload();
-    await page.waitForSelector('.entry-view-body img[data-img][src^="data:"]');
+    await page.waitForSelector('.page-view-body img[data-img][src^="data:"]');
     expect(true, 'photo in the text is still there after reloading');
-    await page.click('.entry-view-body img');
+    await page.click('.page-view-body img');
     expect(await page.isVisible('.lightbox img'), 'tapping the photo should enlarge it');
     await page.click('.lightbox');
-    const imgId = await page.getAttribute('.entry-view-body img', 'data-img');
+    const imgId = await page.getAttribute('.page-view-body img', 'data-img');
     const exported = await page.evaluate(async id => !!(await store.exportAll()).images[id], imgId);
     expect(exported, 'the backup includes photos placed in the text');
-    await page.goto(`${INDEX}#diary/${await page.evaluate(async () => (await store.listEntries())[0].id)}`);
+    await page.goto(`${INDEX}#diary/${await page.evaluate(async () => (await store.listPages())[0].id)}`);
     await page.waitForSelector('.book-copy img[data-img][src^="data:"]');
     expect(true, 'the book shows photos placed in the text');
     const clean = await page.evaluate(() => sanitizeHtml('<p>a<img src="https://x.test/a.png"><img data-img="img-abc-123" src="data:x" onerror="alert(1)"><img data-img="../evil"></p>'));
     expect(clean === '<p>a<img data-img="img-abc-123" alt=""></p>', `sanitizer keeps only our photo ids, got ${clean}`);
-    await page.goto(`${INDEX}#entry/${await page.evaluate(async () => (await store.listEntries())[0].id)}`);
+    await page.goto(`${INDEX}#page/${await page.evaluate(async () => (await store.listPages())[0].id)}`);
     await page.waitForSelector('#delete');
     await page.click('#delete');
     await page.click('[data-answer="yes"]');
     await page.waitForFunction(() => location.hash === '#pages');
-    expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'deleting the entry should delete its photos');
+    expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'deleting the page should delete its photos');
     await context.close();
   }
 
@@ -276,8 +276,8 @@ function a11yAudit() {
     const expect = (ok, msg) => { checked++; if (!ok) failures.push(`samples ${lang}: ` + msg); };
     await page.goto(INDEX);
     await page.evaluate(l => localStorage.setItem('lang', l), lang);
-    const look = async id => { await page.goto(`${INDEX}#entry/${id}`); await page.reload(); await page.waitForSelector('.entry-view-body');
-      return page.$eval('.entry-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
+    const look = async id => { await page.goto(`${INDEX}#page/${id}`); await page.reload(); await page.waitForSelector('.page-view-body');
+      return page.$eval('.page-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
         ol: b.querySelectorAll('ol').length, check: b.querySelectorAll('ul[data-type=checklist] li').length, done: b.querySelectorAll('li[data-checked=true]').length,
         s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length })); };
     const d1 = await look('demo-1'); expect(d1.b >= 2 && d1.ul === 1 && d1.text > 100, `demo-1 bold + bullets ${JSON.stringify(d1)}`);
@@ -288,7 +288,7 @@ function a11yAudit() {
     await context.close();
   }
 
-  // Book footer: only "Open page", which opens that entry.
+  // Book footer: only "Open page", which opens that page.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -296,7 +296,7 @@ function a11yAudit() {
     await page.waitForSelector('.book-foot');
     const links = await page.$$eval('.book-foot a, .book-foot button', els => els.map(e => [e.textContent.trim(), e.getAttribute('href')]));
     checked++;
-    if (JSON.stringify(links) !== JSON.stringify([['Open page', '#entry/demo-1']])) failures.push('book footer: only "Open page" expected, got ' + JSON.stringify(links));
+    if (JSON.stringify(links) !== JSON.stringify([['Open page', '#page/demo-1']])) failures.push('book footer: only "Open page" expected, got ' + JSON.stringify(links));
     await context.close();
   }
 
@@ -323,19 +323,19 @@ function a11yAudit() {
     await context.close();
   }
 
-  // Older entries with photos attached below the text still show them (thumbnail, enlarge).
+  // Older pages with photos attached below the text still show them (thumbnail, enlarge).
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     page.on('pageerror', e => failures.push(`old photos: JS error: ${e.message}`));
     const expect = (ok, msg) => { checked++; if (!ok) failures.push('old photos: ' + msg); };
     await page.goto(`${INDEX}#home`);
-    await page.waitForSelector('.entry');
+    await page.waitForSelector('.page');
     const id = await page.evaluate(async () => {
       const img = await store.saveImage('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
-      return (await store.saveEntry({ date: '2026-11-10', title: 'Old photo', body: '<p>x</p>', images: [img] })).id;
+      return (await store.savePage({ date: '2026-11-10', title: 'Old photo', body: '<p>x</p>', images: [img] })).id;
     });
-    await page.goto(`${INDEX}#entry/${id}`);
+    await page.goto(`${INDEX}#page/${id}`);
     await page.waitForSelector('#r-photos img[src^="data:"]');
     await page.click('#r-photos [data-photo]');
     expect(await page.isVisible('.lightbox img'), 'attached photo still opens full screen');
@@ -372,13 +372,13 @@ function a11yAudit() {
     await page.fill('#f-title', 'Formatted');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
-    const saved = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Formatted').body);
+    const saved = await page.evaluate(async () => (await store.listPages()).find(e => e.title === 'Formatted').body);
     expect(/<b>strong<\/b>/.test(saved), `bold should be saved as <b>: ${saved}`);
     expect(/<ul data-type="checklist"><li data-checked="true">buy flowers<\/li><\/ul>/.test(saved), `checked checklist item should be saved: ${saved}`);
     // anything outside the allowlist is dropped, on save and on display
-    const id = await page.evaluate(async () => (await store.saveEntry({ date: '2026-12-08', title: 'Unsafe', body: '<img src=x onerror="window.pwned=1"><b onclick="window.pwned=2">ok</b><script>window.pwned=3</script><a href="javascript:alert(1)">link</a>' })).id);
-    await page.goto(`${INDEX}#entry/${id}`);
-    await page.waitForSelector('.entry-view-body b');
+    const id = await page.evaluate(async () => (await store.savePage({ date: '2026-12-08', title: 'Unsafe', body: '<img src=x onerror="window.pwned=1"><b onclick="window.pwned=2">ok</b><script>window.pwned=3</script><a href="javascript:alert(1)">link</a>' })).id);
+    await page.goto(`${INDEX}#page/${id}`);
+    await page.waitForSelector('.page-view-body b');
     await page.goto(`${INDEX}#diary/${id}`);
     await page.waitForSelector('.book-copy b');
     const r = await page.evaluate(() => ({ pwned: window.pwned, html: document.querySelector('.book-copy').innerHTML }));
@@ -417,11 +417,11 @@ function a11yAudit() {
     await page.fill('#f-title', 'Aligned');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
-    const aligned = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Aligned').body);
+    const aligned = await page.evaluate(async () => (await store.listPages()).find(e => e.title === 'Aligned').body);
     expect(/<ol><li>first<\/li><li>second<\/li><\/ol>/.test(aligned), `numbered list saved as <ol>: ${aligned}`);
     expect(/<div data-align="center">Centered title<\/div>/.test(aligned) && /<div data-align="right">Justified paragraph<\/div>/.test(aligned) && !/style=/.test(aligned), `alignment saved as data-align, never style: ${aligned}`);
-    const shown = await page.evaluate(async () => { const e = (await store.listEntries()).find(x => x.title === 'Aligned'); location.hash = '#entry/' + e.id; await new Promise(r => setTimeout(r, 300)); return getComputedStyle(document.querySelector('.entry-view-body [data-align="center"]')).textAlign; });
-    expect(shown === 'center', `alignment shown in the entry (${shown})`);
+    const shown = await page.evaluate(async () => { const e = (await store.listPages()).find(x => x.title === 'Aligned'); location.hash = '#page/' + e.id; await new Promise(r => setTimeout(r, 300)); return getComputedStyle(document.querySelector('.page-view-body [data-align="center"]')).textAlign; });
+    expect(shown === 'center', `alignment shown in the page (${shown})`);
     expect(await page.evaluate(() => sanitizeHtml('<p style="text-align:justify;color:red">a</p><div data-align="evil">b</div>')) === '<p data-align="justify">a</p><div>b</div>', 'sanitizer keeps only known alignments');
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
@@ -432,7 +432,7 @@ function a11yAudit() {
     await context.close();
   }
 
-  // Text size per entry: editor preview, entry screen, book, default, checklist alignment.
+  // Text size per page: editor preview, page screen, book, default, checklist alignment.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -451,11 +451,11 @@ function a11yAudit() {
     await page.keyboard.type('tiny');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
-    const id = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Small text').id);
-    expect((await page.evaluate(async i => (await store.getEntry(i)).fontSize, id)) === 9, 'fontSize saved');
-    await page.goto(`${INDEX}#entry/${id}`);
-    await page.waitForSelector('.entry-view-body');
-    expect((await size('.entry-view-body')) === '9px', 'entry screen uses the size');
+    const id = await page.evaluate(async () => (await store.listPages()).find(e => e.title === 'Small text').id);
+    expect((await page.evaluate(async i => (await store.getPage(i)).fontSize, id)) === 9, 'fontSize saved');
+    await page.goto(`${INDEX}#page/${id}`);
+    await page.waitForSelector('.page-view-body');
+    expect((await size('.page-view-body')) === '9px', 'page screen uses the size');
     await page.goto(`${INDEX}#diary/${id}`);
     await page.waitForSelector('.book-copy');
     expect((await size('.book-copy')) === '9px', 'book uses the size');
@@ -465,9 +465,9 @@ function a11yAudit() {
     expect((await page.$eval('#f-size', s => s.value)) === '9', 'editing shows the saved size');
     await page.selectOption('#f-size', '');
     await page.click('#save');
-    await page.waitForSelector('.entry-view');
-    expect((await page.evaluate(async i => (await store.getEntry(i)).fontSize, id)) === null, '"Default" saves null');
-    // Settings → Appearance: font and default size of the entries
+    await page.waitForSelector('.page-view');
+    expect((await page.evaluate(async i => (await store.getPage(i)).fontSize, id)) === null, '"Default" saves null');
+    // Settings → Appearance: font and default size of the pages
     const fam = sel => page.$eval(sel, el => getComputedStyle(el).fontFamily + '|' + getComputedStyle(el).fontStyle);
     await page.goto(`${INDEX}#diary/${id}`);
     await page.waitForSelector('.book-copy');
@@ -480,10 +480,10 @@ function a11yAudit() {
     await page.click('[data-set-font="mono"]');
     await page.selectOption('#set-text-size', '18');
     await page.waitForSelector('.toast');
-    await page.goto(`${INDEX}#entry/${id}`);
+    await page.goto(`${INDEX}#page/${id}`);
     await page.reload();
-    await page.waitForSelector('.entry-view-body');
-    expect((await size('.entry-view-body')) === '18px' && /mono/i.test(await fam('.entry-view-body')), 'an entry without its own size uses 18px and the typewriter font, also after reloading');
+    await page.waitForSelector('.page-view-body');
+    expect((await size('.page-view-body')) === '18px' && /mono/i.test(await fam('.page-view-body')), 'a page without its own size uses 18px and the typewriter font, also after reloading');
     await page.goto(`${INDEX}#diary/${id}`);
     await page.waitForSelector('.book-copy');
     const bookMono = await fam('.book-copy');
@@ -492,19 +492,19 @@ function a11yAudit() {
     await page.waitForSelector('#f-size');
     expect((await page.textContent('#f-size option')).includes('18') && (await size('#f-body')) === '18px' && /mono/i.test(await fam('#f-body')), 'the editor shows "Default (18)" and uses the font');
     expect(!/mono/i.test(await fam('#f-title')), 'the title field and the rest of the app keep their font');
-    await page.evaluate(async i => { await store.saveEntry({ id: i, fontSize: 10 }); }, id);
-    await page.goto(`${INDEX}#entry/${id}`);
+    await page.evaluate(async i => { await store.savePage({ id: i, fontSize: 10 }); }, id);
+    await page.goto(`${INDEX}#page/${id}`);
     await page.reload();
-    await page.waitForSelector('.entry-view-body');
-    expect((await size('.entry-view-body')) === '10px', 'an entry with its own size keeps it');
+    await page.waitForSelector('.page-view-body');
+    expect((await size('.page-view-body')) === '10px', 'a page with its own size keeps it');
     await page.evaluate(() => { localStorage.removeItem('textSize'); localStorage.removeItem('textFont'); });
     // checklist box stays on the text line at 7 and 16
     for (const n of [7, 20]) {
-      await page.evaluate(async ([i, n]) => { await store.saveEntry({ id: i, fontSize: n, body: '<ul data-type="checklist"><li>item</li></ul>' }); }, [id, n]);
-      await page.goto(`${INDEX}#entry/${id}`);
+      await page.evaluate(async ([i, n]) => { await store.savePage({ id: i, fontSize: n, body: '<ul data-type="checklist"><li>item</li></ul>' }); }, [id, n]);
+      await page.goto(`${INDEX}#page/${id}`);
       await page.reload();
-      await page.waitForSelector('.entry-view-body li');
-      const off = await page.$eval('.entry-view-body li', li => {
+      await page.waitForSelector('.page-view-body li');
+      const off = await page.$eval('.page-view-body li', li => {
         const range = document.createRange(); range.selectNodeContents(li.firstChild);
         const text = range.getClientRects()[0], box = getComputedStyle(li, '::before');
         return Math.abs(li.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height) / 2 - (text.top + text.height / 2));
@@ -523,7 +523,7 @@ function a11yAudit() {
     const texts = sel => page.$$eval(sel, els => els.map(e => e.textContent.trim()));
     await page.goto(`${INDEX}#tags`);
     await page.waitForSelector('#tag-new');
-    expect((await texts('.tag-count [aria-hidden]'))[0] === '(1)' && (await texts('.tag-count .visually-hidden'))[0] === '1 entry', 'sample tag "Ideas" shows (1), read as "1 entry"');
+    expect((await texts('.tag-count [aria-hidden]'))[0] === '(1)' && (await texts('.tag-count .visually-hidden'))[0] === '1 page', 'sample tag "Ideas" shows (1), read as "1 page"');
     await page.click('#tag-new');
     await page.fill('#dialog-input', 'Travel');
     await page.click('.dialog [data-answer="yes"]');
@@ -544,11 +544,11 @@ function a11yAudit() {
     await page.waitForFunction(() => location.hash === '#home');
     const tagId = await page.evaluate(async () => (await store.listTags()).find(x => x.name === 'Travel').id);
     await page.goto(`${INDEX}#tags/${tagId}`);
-    await page.waitForSelector('.entry');
-    expect((await texts('.entry-info strong')).join() === 'Trip to the coast', 'tag page should list the entry');
-    await page.click('.entry');
-    await page.waitForSelector('.entry-tags');
-    expect((await texts('.entry-tags .chip')).join() === 'Travel', 'entry screen should show its tags');
+    await page.waitForSelector('.page');
+    expect((await texts('.page-info strong')).join() === 'Trip to the coast', 'tag page should list the page');
+    await page.click('.page');
+    await page.waitForSelector('.page-tags');
+    expect((await texts('.page-tags .chip')).join() === 'Travel', 'page screen should show its tags');
     // rename and delete
     await page.goto(`${INDEX}#tags`);
     await page.waitForSelector(`[data-rename="${tagId}"]`);
@@ -559,7 +559,7 @@ function a11yAudit() {
     await page.click(`[data-delete="${tagId}"]`);
     await page.click('.dialog [data-answer="yes"]');
     await page.waitForFunction(() => !document.querySelector('.dialog') && ![...document.querySelectorAll('.tag-name')].some(e => e.textContent === 'Trips'));
-    expect(!(await page.evaluate(async () => (await store.listEntries()).some(e => e.tags.length && e.title === 'Trip to the coast'))), 'deleting a tag should remove it from entries');
+    expect(!(await page.evaluate(async () => (await store.listPages()).some(e => e.tags.length && e.title === 'Trip to the coast'))), 'deleting a tag should remove it from pages');
     await context.close();
   }
 
@@ -573,7 +573,7 @@ function a11yAudit() {
     await page.goto(`${INDEX}#diary`);
     await page.waitForSelector('.book');
     expect((await num()) === '5 / 5', `book should open on the last of 5 pages, got ${await num()}`);
-    expect((await page.textContent('.book-title')) === 'Thoughts on the tech event', 'last page should be the newest entry');
+    expect((await page.textContent('.book-title')) === 'Thoughts on the tech event', 'last page should be the newest page');
     await page.click('[aria-label="Previous page"]');
     await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '4 / 5');
     expect(true, 'previous arrow');
@@ -594,13 +594,13 @@ function a11yAudit() {
     await page.reload();
     await page.waitForSelector('.book');
     expect((await num()) === '1 / 5' && await page.isDisabled('[aria-label="Previous page"]'), '#diary/<id> should open that page; first page has no previous');
-    await page.click('.book-foot a[href^="#entry/"]');
-    await page.waitForSelector('.entry-view');
-    expect(await page.isVisible('.entry-view'), 'open entry link');
+    await page.click('.book-foot a[href^="#page/"]');
+    await page.waitForSelector('.page-view');
+    expect(await page.isVisible('.page-view'), 'open page link');
     await context.close();
   }
 
-  // Calendar: month navigation, marked days, entries of a day.
+  // Calendar: month navigation, marked days, pages of a day.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -610,16 +610,16 @@ function a11yAudit() {
     await page.goto(`${INDEX}#calendar`);
     await page.waitForSelector('.calendar-grid');
     expect((await page.textContent('.calendar-month')) === 'December 2026', 'should open the current month');
-    expect((await page.$$eval('.has-entry', els => els.map(e => e.textContent))).join() === '1', 'December should mark day 1');
+    expect((await page.$$eval('.has-page', els => els.map(e => e.textContent))).join() === '1', 'December should mark day 1');
     await page.click('[aria-label="Previous month"]');
     await page.waitForFunction(() => document.querySelector('.calendar-month')?.textContent === 'November 2026');
-    expect((await page.$$eval('.has-entry', els => els.map(e => e.textContent))).join() === '19,24,28,30', 'November should mark 19, 24, 28 and 30');
+    expect((await page.$$eval('.has-page', els => els.map(e => e.textContent))).join() === '19,24,28,30', 'November should mark 19, 24, 28 and 30');
     await page.click('.day:text-is("28")');
-    await page.waitForSelector('.calendar-day .entry');
-    expect((await page.$$eval('.calendar-day .entry-info strong', els => els.map(e => e.textContent))).join() === 'Ideas for the project', 'day 28 should list its entry');
+    await page.waitForSelector('.calendar-day .page');
+    expect((await page.$$eval('.calendar-day .page-info strong', els => els.map(e => e.textContent))).join() === 'Ideas for the project', 'day 28 should list its page');
     await page.click('.day:text-is("27")');
     await page.waitForSelector('.calendar-day .simple-empty');
-    expect(true, 'a day without entries shows the empty state');
+    expect(true, 'a day without pages shows the empty state');
     await page.click('.calendar-foot a');
     await page.waitForFunction(() => document.querySelector('.calendar-month')?.textContent === 'December 2026');
     expect(true, 'Today goes back to the current month');
@@ -632,11 +632,11 @@ function a11yAudit() {
     const page = await context.newPage();
     page.on('pageerror', e => failures.push(`search: JS error: ${e.message}`));
     const expect = (ok, msg) => { checked++; if (!ok) failures.push('search: ' + msg); };
-    const titles = () => page.$$eval('#search-results .entry-info strong', els => els.map(e => e.textContent));
+    const titles = () => page.$$eval('#search-results .page-info strong', els => els.map(e => e.textContent));
     const search = async q => { await page.fill('#q', q); await page.waitForTimeout(50); };
     await page.goto(`${INDEX}#home`);
-    await page.waitForSelector('.entry-info');
-    const dateLines = await page.$$eval('.entry-info > span', els => els.map(e => e.textContent.trim()));
+    await page.waitForSelector('.page-info');
+    const dateLines = await page.$$eval('.page-info > span', els => els.map(e => e.textContent.trim()));
     expect(dateLines.length === 3 && dateLines.every(s => /^\p{L}{3} · \d{4}$/u.test(s)), `card date lines should be "Tue · 2026", got ${JSON.stringify(dateLines)}`);
     await page.goto(`${INDEX}#pages`);                            // the home screen has no search button
     await page.click('.topbar a[href="#search"]');
@@ -657,7 +657,7 @@ function a11yAudit() {
     await page.evaluate(() => localStorage.setItem('lang', 'pt'));
     await page.goto(`${INDEX}#search/inspiracao`);
     await page.reload();
-    await page.waitForSelector('#search-results .entry');
+    await page.waitForSelector('#search-results .page');
     expect((await titles()).join() === 'Uma conversa que me inspirou', `accent-insensitive tag search, got ${await titles()}`);
     await context.close();
   }
@@ -673,11 +673,11 @@ function a11yAudit() {
     await page.waitForSelector('[data-mode="list"][aria-pressed="true"]');
     expect(true, 'list is the default mode');
     await page.click('[data-mode="grid"]');
-    await page.waitForSelector('.entries-grid .entry-card');
-    expect(await page.evaluate(() => location.hash) === '#pages' && (await page.$$('.entry-card')).length === 5, 'grid mode shows 5 cards in Pages');
+    await page.waitForSelector('.pages-grid .page-card');
+    expect(await page.evaluate(() => location.hash) === '#pages' && (await page.$$('.page-card')).length === 5, 'grid mode shows 5 cards in Pages');
     await page.reload();
     await page.waitForSelector('.topbar');
-    expect(await page.isVisible('.entries-grid'), 'the mode is kept after reloading');
+    expect(await page.isVisible('.pages-grid'), 'the mode is kept after reloading');
     await page.goto(`${INDEX}#view`);
     await page.waitForSelector('[data-mode="timeline"]');
     await page.click('[data-mode="timeline"]');
@@ -690,10 +690,10 @@ function a11yAudit() {
     await page.waitForFunction(async () => (await store.getSetting('view')).tag === 'tag-personal');
     await page.goto(`${INDEX}#pages`);
     await page.waitForSelector('.timeline-item');
-    expect((await titles('.entry-info strong')).join() === 'Small wins,Planning the week', `oldest first, only "Personal", got ${await titles('.entry-info strong')}`);
+    expect((await titles('.page-info strong')).join() === 'Small wins,Planning the week', `oldest first, only "Personal", got ${await titles('.page-info strong')}`);
     await page.click('#clear-tag');
     await page.waitForFunction(() => document.querySelectorAll('.timeline-item').length === 5);
-    expect(true, 'removing the tag filter shows all entries');
+    expect(true, 'removing the tag filter shows all pages');
     await page.goto(`${INDEX}#view`);
     await page.waitForSelector('[data-mode="list"]');
     expect((await page.$$eval('[data-mode]', els => els.map(e => e.dataset.mode))).join() === 'list,grid,timeline', 'only list, grid and timeline (book and calendar are in the menu)');
@@ -703,11 +703,11 @@ function a11yAudit() {
     expect(await page.getAttribute('[data-mode="list"]', 'aria-pressed') === 'true', 'an old "book" mode shows List selected');
     await page.goto(`${INDEX}#pages`);
     await page.waitForSelector('.topbar');
-    expect((await page.$$('.entries-grid, .timeline')).length === 0 && (await page.$$('.entry')).length === 5, 'an old "book" mode shows Pages as a list');
+    expect((await page.$$('.pages-grid, .timeline')).length === 0 && (await page.$$('.page')).length === 5, 'an old "book" mode shows Pages as a list');
     await context.close();
   }
 
-  // Note backgrounds: a preset, an image from the gallery, shown in the entry, the book and the grid.
+  // Note backgrounds: a preset, an image from the gallery, shown in the page, the book and the grid.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -723,12 +723,12 @@ function a11yAudit() {
     await page.keyboard.type('fresh');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
-    const id = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Mint note').id);
-    await page.goto(`${INDEX}#entry/${id}`);
-    await page.waitForSelector('.entry-view-body.nb-mint');
+    const id = await page.evaluate(async () => (await store.listPages()).find(e => e.title === 'Mint note').id);
+    await page.goto(`${INDEX}#page/${id}`);
+    await page.waitForSelector('.page-view-body.nb-mint');
     await page.goto(`${INDEX}#diary/${id}`);
     await page.waitForSelector('.book.nb-mint');
-    expect(true, 'preset shown in the entry and the book');
+    expect(true, 'preset shown in the page and the book');
     // an image from the gallery
     await page.goto(`${INDEX}#new/${id}`);
     await page.waitForSelector('#pick-bg');
@@ -741,16 +741,16 @@ function a11yAudit() {
     await page.waitForFunction(() => document.getElementById('f-editor').style.getPropertyValue('--nb-img').startsWith('url("data:image/jpeg'));
     expect((await page.getAttribute('#f-bg .nb-image', 'aria-checked')) === 'true', 'the uploaded image becomes the selected background');
     await page.click('#save');
-    await page.waitForSelector('.entry-view-body.nb-image');
-    await page.waitForFunction(() => document.querySelector('.entry-view-body').style.getPropertyValue('--nb-img').startsWith('url("data:'));
-    expect(true, 'image background shown in the entry');
+    await page.waitForSelector('.page-view-body.nb-image');
+    await page.waitForFunction(() => document.querySelector('.page-view-body').style.getPropertyValue('--nb-img').startsWith('url("data:'));
+    expect(true, 'image background shown in the page');
     await page.evaluate(() => store.setSetting('view', { mode: 'grid', sort: 'newest', tag: '' }));
     await page.goto(`${INDEX}#pages`);
-    await page.waitForSelector('.entry-card.nb-image');
+    await page.waitForSelector('.page-card.nb-image');
     expect(true, 'grid card shows the background');
     // removing the background deletes the stored image
-    const imgId = (await page.evaluate(async id => (await store.getEntry(id)).background, id)).slice(4);
-    await page.evaluate(id => store.saveEntry({ id, background: '' }), id);
+    const imgId = (await page.evaluate(async id => (await store.getPage(id)).background, id)).slice(4);
+    await page.evaluate(id => store.savePage({ id, background: '' }), id);
     expect((await page.evaluate(i => store.getImage(i), imgId)) == null, 'a replaced background image is deleted');
     await context.close();
   }
@@ -825,12 +825,12 @@ function a11yAudit() {
     await page.waitForSelector('#pin-set');
     expect(!(await page.evaluate(() => localStorage.getItem('lock'))), 'PIN removed');
     // forgot PIN: erase everything
-    await page.evaluate(async () => { await lock.setPin('2468'); await store.saveEntry({ date: '2026-12-11', title: 'Secret', body: 'x' }); lock.show(); });
+    await page.evaluate(async () => { await lock.setPin('2468'); await store.savePage({ date: '2026-12-11', title: 'Secret', body: 'x' }); lock.show(); });
     await page.waitForSelector('.lock-forgot');
     await page.click('.lock-forgot');
     await page.click('.dialog [data-answer="yes"]');
     await page.waitForSelector('.lock-screen', { state: 'detached' });
-    expect(!(await page.evaluate(async () => (await store.listEntries()).some(e => e.title === 'Secret'))) && !(await page.evaluate(() => lock.enabled())), 'forgot PIN erases the diary and the PIN');
+    expect(!(await page.evaluate(async () => (await store.listPages()).some(e => e.title === 'Secret'))) && !(await page.evaluate(() => lock.enabled())), 'forgot PIN erases the diary and the PIN');
     await context.close();
   }
 
@@ -993,7 +993,7 @@ function a11yAudit() {
     const page = await context.newPage();
     await page.goto(INDEX);
     await page.evaluate(() => { localStorage.setItem('idioma', 'pt'); localStorage.setItem('tema', 'light'); });
-    for (const [old, nav] of [['calendario', 'calendar'], ['registro/demo-1', 'pages'], ['notes', 'pages'], ['notas', 'pages'], ['configuracoes', 'home']]) {
+    for (const [old, nav] of [['calendario', 'calendar'], ['registro/demo-1', 'pages'], ['notes', 'pages'], ['notas', 'pages'], ['entry/demo-1', 'pages'], ['configuracoes', 'home']]) {
       await page.goto(`${INDEX}#${old}`);
       await page.reload();
       await page.waitForSelector('.topbar');
@@ -1042,5 +1042,5 @@ function a11yAudit() {
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
 })().catch(e => { console.error(e); process.exit(1); });
