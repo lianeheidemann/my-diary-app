@@ -3,9 +3,13 @@ package com.mydiary.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowInsets;
@@ -185,8 +189,63 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Bridge called by the page (window.AndroidApp): bar theme and saving a file. */
+    /** True when the phone can unlock with a fingerprint or face (Android 9+, something enrolled). */
+    @SuppressWarnings("deprecation")
+    private boolean biometricAvailable() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            BiometricManager bm = getSystemService(BiometricManager.class);
+            return bm != null && bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            BiometricManager bm = getSystemService(BiometricManager.class);
+            return bm != null && bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+        }
+        return getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT);
+    }
+
+    /** Shows the system fingerprint/face prompt; replies via window.onAndroidBiometric('ok' | 'cancel' | 'error'). */
+    private void showBiometric(String title, String subtitle, String cancelLabel) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !biometricAvailable()) {
+            replyBiometric("error");
+            return;
+        }
+        BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this).setTitle(title).setSubtitle(subtitle);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+        }
+        builder.setNegativeButton(cancelLabel, getMainExecutor(), (dialog, which) -> replyBiometric("cancel"));
+        builder.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+            @Override
+            public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                replyBiometric("ok");
+            }
+
+            @Override
+            public void onAuthenticationError(int code, CharSequence message) {
+                boolean cancelled = code == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
+                        || code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED;
+                replyBiometric(cancelled ? "cancel" : "error");
+            }
+        });
+    }
+
+    private void replyBiometric(String result) {
+        webView.evaluateJavascript("window.onAndroidBiometric && window.onAndroidBiometric('" + result + "')", null);
+    }
+
+    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, fingerprint/face. */
     private class Bridge {
+        @JavascriptInterface
+        public boolean canUseBiometric() {
+            return biometricAvailable();
+        }
+
+        @JavascriptInterface
+        public void biometric(final String title, final String subtitle, final String cancelLabel) {
+            runOnUiThread(() -> showBiometric(title, subtitle, cancelLabel));
+        }
+
         @JavascriptInterface
         public void setTheme(final String theme) {
             runOnUiThread(() -> applySystemBars("dark".equals(theme)));

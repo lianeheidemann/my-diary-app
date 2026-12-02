@@ -46,7 +46,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 
 ## Phase 3 — Security and reminder
 - [x] 21. **PIN lock.** In Settings → Security: create, change and remove the PIN (salted SHA-256 hash). The lock screen appears on launch and when returning from the background. Files: js/lock.js, settings.js, app.js.
-- [ ] 22. **Fingerprint/face.** `AndroidApp.biometric()` bridge with `BiometricPrompt` (Android 9+). On/off option, only available with an active PIN; the PIN stays as the alternative. Files: MainActivity.java, lock.js, settings.js.
+- [x] 22. **Fingerprint/face.** `AndroidApp.biometric()` bridge with `BiometricPrompt` (Android 9+). On/off option, only available with an active PIN; the PIN stays as the alternative. Files: MainActivity.java, lock.js, settings.js.
 - [ ] 23. **Protect content.** With the lock active, use `FLAG_SECURE` to hide the app in the recents list and block screenshots. Files: MainActivity.java.
 - [ ] 24. **Reminder (Android).** `AlarmManager` + notification channel + `POST_NOTIFICATIONS` permission; reschedule after the device restarts. The bridge is `setReminder(time)`/`cancelReminder()`. Files: Java (new ReminderReceiver), Manifest.
 - [ ] 25. **Reminder (screen).** In Settings → Reminder: on/off and time. In the browser, show "available in the app". Files: settings.js.

@@ -520,13 +520,49 @@ const THEMES = ['dark', 'light'];
     await page.waitForSelector('#pin-set');
     expect(!(await page.evaluate(() => localStorage.getItem('lock'))), 'PIN removed');
     // forgot PIN: erase everything
-    await page.evaluate(async () => { await lock.setPin('2468'); await store.saveEntry({ date: '2026-12-11', title: 'Secret', body: 'x' }); });
-    await page.reload();
+    await page.evaluate(async () => { await lock.setPin('2468'); await store.saveEntry({ date: '2026-12-11', title: 'Secret', body: 'x' }); lock.show(); });
     await page.waitForSelector('.lock-forgot');
     await page.click('.lock-forgot');
     await page.click('.dialog [data-answer="yes"]');
     await page.waitForSelector('.lock-screen', { state: 'detached' });
     expect(!(await page.evaluate(async () => (await store.listEntries()).some(e => e.title === 'Secret'))) && !(await page.evaluate(() => lock.enabled())), 'forgot PIN erases the diary and the PIN');
+    await context.close();
+  }
+
+  // Android bridge (simulated): fingerprint/face unlock.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+      window.__bio = { answer: 'ok', calls: 0 };
+      window.AndroidApp = {
+        setTheme() {}, setSecure(on) { window.__secure = on; },
+        canUseBiometric: () => true,
+        biometric() { window.__bio.calls++; setTimeout(() => window.onAndroidBiometric && window.onAndroidBiometric(window.__bio.answer), 10); },
+      };
+    });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`biometric: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('biometric: ' + msg); };
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#pin-set');
+    await page.evaluate(async () => { await lock.setPin('1234'); render(); });
+    await page.waitForSelector('#bio-toggle[aria-pressed="false"]');
+    await page.click('#bio-toggle');
+    await page.waitForSelector('#bio-toggle[aria-pressed="true"]');
+    expect(await page.evaluate(() => window.__bio.calls === 1), 'turning it on asks for the fingerprint first');
+    // the lock screen (as on launch) opens the prompt by itself and unlocks
+    await page.evaluate(() => lock.show());
+    await page.waitForFunction(() => !document.querySelector('.lock-screen') && window.__bio.calls === 2);
+    expect(true, 'fingerprint unlocks');
+    // cancelled: the lock screen stays, with the fingerprint button, and the PIN still works
+    await page.evaluate(() => { window.__bio.answer = 'cancel'; lock.show(); });
+    await page.waitForSelector('.lock-screen [data-key="bio"]');
+    await page.waitForFunction(() => window.__bio.calls === 3);
+    expect(await page.isVisible('.lock-screen'), 'cancelling the prompt keeps the lock screen');
+    await page.keyboard.type('1234');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.lock-screen', { state: 'detached' });
+    expect(true, 'the PIN still unlocks');
     await context.close();
   }
 
@@ -585,5 +621,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
