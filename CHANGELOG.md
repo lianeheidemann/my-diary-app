@@ -9,6 +9,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ### Changed
 - The Diary icon in the menu and the bottom bar is now an open book.
+- Settings → Appearance: the font of the pages is chosen from a drop-down list, like the text size.
 
 ## [2.4.0] - 2026-12-02
 

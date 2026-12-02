@@ -45,8 +45,8 @@ pages.settings = {
   textRows(choice) {
     const f = currentTextFont(), n = currentTextSize();
     const names = { default: 'settings.fontDefault', sans: 'settings.fontSans', serif: 'settings.fontSerif', mono: 'settings.fontMono' };
-    return `<div class="settings-row"><div><strong>${t('settings.textFont')}</strong><p class="muted">${t('settings.textFontHint')}</p></div>
-      <div class="settings-control">${TEXT_FONTS.map(v => choice('set-font', v, f, t(names[v]))).join('')}</div></div>
+    return `<div class="settings-row"><div><label for="set-font"><strong>${t('settings.textFont')}</strong></label><p class="muted">${t('settings.textFontHint')}</p></div>
+      <div class="settings-control"><select class="input size-select" id="set-font">${TEXT_FONTS.map(v => `<option value="${v}"${v === f ? ' selected' : ''}>${t(names[v])}</option>`).join('')}</select></div></div>
       <div class="settings-row"><div><label for="set-text-size"><strong>${t('settings.textSize')}</strong></label><p class="muted">${t('settings.textSizeHint')}</p></div>
       <div class="settings-control"><select class="input size-select" id="set-text-size">${FONT_SIZES.map(v => `<option value="${v}"${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></div></div>`;
   },
@@ -216,11 +216,8 @@ pages.settings = {
     pages.settings.mountSecurity();
     document.getElementById('security-help').addEventListener('click', () => infoDialog(t('lock.note')));   // the note about the PIN lives behind the "?"
     pages.settings.mountZoom();
-    document.querySelectorAll('[data-set-font]').forEach(b => b.addEventListener('click', () => {
-      applyTextFont(b.dataset.setFont); savePref('textFont', b.dataset.setFont);
-      document.querySelectorAll('[data-set-font]').forEach(x => { const on = x === b; x.classList.toggle('selected', on); x.setAttribute('aria-pressed', on); });
-      toast(t('settings.textSaved'));
-    }));
+    const fontSel = document.getElementById('set-font');
+    fontSel.addEventListener('change', () => { applyTextFont(fontSel.value); savePref('textFont', fontSel.value); toast(t('settings.textSaved')); });
     const sizeSel = document.getElementById('set-text-size');
     sizeSel.addEventListener('change', () => { const n = Number(sizeSel.value); applyTextSize(n); savePref('textSize', n); toast(t('settings.textSaved')); });
     const nameInput = document.getElementById('set-name');

@@ -508,8 +508,8 @@ function a11yAudit() {
     await page.goto(`${INDEX}#settings`);
     await page.waitForSelector('#set-text-size');
     expect((await page.inputValue('#set-text-size')) === '14' && (await page.$$('#set-text-size option')).length === 14, 'Settings offers sizes 7 to 20, 14 selected');
-    expect((await page.$$eval('[data-set-font]', els => els.map(e => e.dataset.setFont + ':' + e.getAttribute('aria-pressed')))).join() === 'default:true,sans:false,serif:false,mono:false', 'font choices, Default selected');
-    await page.click('[data-set-font="mono"]');
+    expect((await page.$$eval('#set-font option', o => o.map(x => x.value))).join() === 'default,sans,serif,mono' && (await page.inputValue('#set-font')) === 'default', 'font list, Default selected');
+    await page.selectOption('#set-font', 'mono');
     await page.selectOption('#set-text-size', '18');
     await page.waitForSelector('.toast');
     await page.goto(`${INDEX}#page/${id}`);
