@@ -24,6 +24,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ### Changed
 - Home screen: the decorative ✦ symbol on the welcome card was removed.
+- Settings: removed the explanatory texts under Your data, Export backup, Import backup and About.
 - Editor: the buttons that did nothing (text color, highlight, formula, more, text size, link, record audio) were removed.
 
 ## [1.7.0] - 2026-12-01

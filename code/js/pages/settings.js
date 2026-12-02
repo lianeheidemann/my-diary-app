@@ -19,8 +19,7 @@ pages.settings = {
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
       ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`)}
       ${section('bell', 'settings.reminder', `<div id="settings-reminder">${pages.settings.reminderSection(row)}</div>`)}
-      ${section('info', 'settings.about', row('settings.version', '', `<span class="muted">v${APP_VERSION}</span>`) +
-        `<p class="muted settings-note">${t('settings.privacy')}</p>`)}
+      ${section('info', 'settings.about', row('settings.version', '', `<span class="muted">v${APP_VERSION}</span>`))}
     </div>`;
   },
 
@@ -109,10 +108,9 @@ pages.settings = {
   },
 
   /** Data section: export and import a backup. */
-  dataSection: () => `<p class="muted">${t('settings.dataHint')}</p>
-    <div class="settings-row"><div><strong>${t('backup.export')}</strong><p class="muted">${t('backup.exportHint')}</p></div>
+  dataSection: () => `<div class="settings-row"><div><strong>${t('backup.export')}</strong></div>
       <div class="settings-control"><button class="btn" id="backup-export" type="button">${I('download')}${t('backup.export')}</button></div></div>
-    <div class="settings-row"><div><strong>${t('backup.import')}</strong><p class="muted">${t('backup.importHint')}</p></div>
+    <div class="settings-row"><div><strong>${t('backup.import')}</strong></div>
       <div class="settings-control"><label class="btn" for="backup-file">${I('upload')}${t('backup.import')}</label>
       <input id="backup-file" class="visually-hidden" type="file" accept="application/json,.json"></div></div>`,
 
