@@ -242,12 +242,22 @@ const THEMES = ['dark', 'light'];
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');                          // leave the list
     await page.keyboard.type('Centered title');
-    await page.click('[data-cmd="justifyCenter"]');
-    expect((await page.getAttribute('[data-cmd="justifyCenter"]', 'aria-pressed')) === 'true', 'center button shows it is on');
+    // one alignment button: each tap goes to the next alignment and its icon follows
+    const alignState = () => page.$eval('[data-cmd="align"]', b => b.dataset.align + '|' + b.getAttribute('aria-label'));
+    const paraAlign = () => page.evaluate(() => { const n = getSelection().anchorNode; const b = (n.nodeType === 1 ? n : n.parentElement).closest('div, p, li'); return b && b.id !== 'f-body' ? (b.dataset.align || 'left') : 'left'; });
+    expect((await alignState()) === 'left|Alignment: left', 'alignment button starts at left');
+    const seen = [];
+    for (let i = 0; i < 4; i++) { await page.click('[data-cmd="align"]'); seen.push((await alignState()).split('|')[0] + '/' + (await paraAlign())); }
+    expect(seen.join() === 'center/center,right/right,justify/justify,left/left', `tapping cycles center → right → justify → left: ${seen}`);
+    await page.click('[data-cmd="align"]');                      // center
+    expect((await page.getAttribute('[data-cmd="align"]', 'aria-pressed')) === 'true' && (await alignState()) === 'center|Alignment: center', 'button shows "center" and is highlighted');
     await page.keyboard.press('Enter');
-    await page.click('[data-cmd="justifyFull"]');
     await page.keyboard.type('Justified paragraph');
-    await page.click('[data-cmd="justifyRight"]');
+    await page.click('[data-cmd="align"]');                      // the new line was center → right
+    expect((await alignState()).startsWith('right'), 'next tap on the new line goes to right');
+    await page.click('#f-body div[data-align="center"]');        // caret back in the centered title
+    await page.waitForFunction(() => document.querySelector('[data-cmd="align"]').dataset.align === 'center');
+    expect(true, 'moving the caret updates the icon to that paragraph');
     await page.fill('#f-title', 'Aligned');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
@@ -260,7 +270,9 @@ const THEMES = ['dark', 'light'];
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 11 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, 3 lists and 4 alignments; attach row only image and camera');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 8 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, 3 lists and 1 alignment button; attach row only image and camera');
+    const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
+    expect(rows === 1, `toolbar fits in one row on a phone (${rows} rows)`);
     await context.close();
   }
 

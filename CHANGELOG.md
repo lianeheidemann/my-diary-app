@@ -9,6 +9,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Zoom** in Settings → Appearance: a slider from 80% to 150% enlarges or shrinks the whole app (text, buttons and spacing), with a Reset button; the choice is kept on this device.
 
 ### Changed
+- Editor: the four alignment buttons became one; each tap switches to the next alignment (left → center → right → justified) and its icon shows the alignment of the paragraph where the cursor is. The toolbar now fits in one row on phones.
 - Book: in the dark theme the page is now a dark plum paper with light text, instead of the bright page.
 - Entry lists (Home, Notes, Favorites, tags, search): lower, more compact cards (about 60 px instead of 82 px), so the home screen hierarchy is clearer.
 - Home screen (phone): the app name and version at the bottom were removed; the version is still in Settings → About.

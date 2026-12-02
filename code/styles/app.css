@@ -412,3 +412,4 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .entry:not(.entry-card) .date-box{width:var(--date-box-sm);height:var(--date-box-sm);font-size:var(--text-sm);border-radius:var(--radius-sm)}
 .entry:not(.entry-card) .date-box small{font-size:var(--text-2xs)}
 .entry:not(.entry-card) .star{font-size:var(--text-md)}
+@media(max-width:650px){.toolbar{column-gap:var(--space-2);justify-content:space-between}.tool-group{gap:0}}

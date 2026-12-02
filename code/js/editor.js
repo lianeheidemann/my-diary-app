@@ -52,12 +52,22 @@ const entryText = e => htmlToText(entryHtml(e));
 const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li');
 
 /** Toolbar HTML for the editor: B/I/U/S, bulleted list and checklist. */
+/* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
+const ALIGN_CYCLE = ['left', 'center', 'right', 'justify'];
+const ALIGN_INFO = {
+  left: { cmd: 'justifyLeft', icon: 'alignLeft', name: 'tool.alignLeft' },
+  center: { cmd: 'justifyCenter', icon: 'alignCenter', name: 'tool.alignCenter' },
+  right: { cmd: 'justifyRight', icon: 'alignRight', name: 'tool.alignRight' },
+  justify: { cmd: 'justifyFull', icon: 'alignJustify', name: 'tool.justify' },
+};
+const alignLabel = a => tf('tool.align', { name: t(ALIGN_INFO[a].name) });
+const alignButton = a => `<button class="tool" type="button" data-cmd="align" data-align="${a}" aria-label="${alignLabel(a)}" title="${alignLabel(a)}" aria-pressed="${a !== 'left'}">${I(ALIGN_INFO[a].icon)}</button>`;
+
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}">
     <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
-    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}</span>
-    <span class="tool-group">${tool('justifyLeft', 'tool.alignLeft', I('alignLeft'))}${tool('justifyCenter', 'tool.alignCenter', I('alignCenter'))}${tool('justifyRight', 'tool.alignRight', I('alignRight'))}${tool('justifyFull', 'tool.justify', I('alignJustify'))}</span></div>`;
+    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span></div>`;
 }
 
 /* The editor on screen; one selectionchange listener serves it (screens are rebuilt on every render). */
@@ -106,7 +116,24 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     syncState();
     onInput();
   };
+  /** Alignment of the paragraph at the caret ('left' when none). */
+  const alignAtCaret = () => {
+    const sel = getSelection();
+    const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+    const block = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('div, p, li, ul, ol');
+    const a = getComputedStyle(block && el.contains(block) && block !== el ? block : el).textAlign;
+    return ALIGN_CYCLE.includes(a) ? a : 'left';
+  };
+  const showAlign = a => {
+    const b = toolbar.querySelector('[data-cmd="align"]');
+    if (!b || b.dataset.align === a) return;
+    b.dataset.align = a;
+    b.innerHTML = I(ALIGN_INFO[a].icon);
+    b.setAttribute('aria-label', alignLabel(a));
+    b.title = alignLabel(a);
+  };
   const syncState = () => {
+    showAlign(alignAtCaret());
     const list = listAtCaret();
     const ul = list && list.tagName === 'UL' ? list : null;
     toolbar.querySelectorAll('[data-cmd]').forEach(b => {
@@ -114,6 +141,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
       const on = c === 'list' ? !!ul && ul.dataset.type !== 'checklist'
         : c === 'checklist' ? !!ul && ul.dataset.type === 'checklist'
         : c === 'numbered' ? !!list && list.tagName === 'OL'
+        : c === 'align' ? b.dataset.align !== 'left'
         : document.queryCommandState(c);
       b.setAttribute('aria-pressed', on);
     });
@@ -138,6 +166,9 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
         const created = listAtCaret();
         if (created && cmd === 'checklist') created.dataset.type = 'checklist';
       }
+    } else if (cmd === 'align') {
+      const next = ALIGN_CYCLE[(ALIGN_CYCLE.indexOf(alignAtCaret()) + 1) % ALIGN_CYCLE.length];
+      exec(ALIGN_INFO[next].cmd);
     } else exec(cmd);
     changed();
   });
