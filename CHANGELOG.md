@@ -4,6 +4,8 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-02
+
 ### Added
 - **Text of the pages** in Settings → Appearance: the font (Default, Without serif, With serif or Typewriter) and the default size (7 to 20, 14 by default), saved on this device. They apply to the editor, the page and the book; the rest of the app keeps its font. Each page can now choose a size from 7 to 20.
 
