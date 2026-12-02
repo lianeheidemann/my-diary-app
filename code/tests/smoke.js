@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const INDEX = 'file://' + path.join(__dirname, '..', 'index.html');
-const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'notes', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites', 'search', 'search/ideas'];
+const ROUTES = ['home', 'settings', 'new', 'new/demo-1', 'entry/demo-1', 'entry/does-not-exist', 'diary', 'diary/demo-3', 'view', 'pages', 'calendar', 'calendar/2026-11-28', 'tags', 'tags/tag-ideas', 'favorites', 'search', 'search/ideas'];
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 const LANGS = ['en', 'pt'];
 const THEMES = ['dark', 'light'];
@@ -80,14 +80,14 @@ function a11yAudit() {
       if (r.theme !== theme) failures.push(`${label} #${route}: theme "${r.theme}" instead of "${theme}"`);
       if (!r.lang.startsWith(lang)) failures.push(`${label} #${route}: language "${r.lang}" instead of "${lang}"`);
       for (const problem of await page.evaluate(a11yAudit)) failures.push(`${label} #${route}: ${problem}`);
-      if (route === 'home' || route === 'notes') {
+      if (route === 'home' || route === 'pages') {
         checked++;
         const hasSearch = !!(await page.$('.topbar a[href="#search"]'));
-        if (hasSearch !== (route === 'notes')) failures.push(`${label} #${route}: search button ${hasSearch ? 'should not be' : 'missing'} in the header`);
+        if (hasSearch !== (route === 'pages')) failures.push(`${label} #${route}: search button ${hasSearch ? 'should not be' : 'missing'} in the header`);
       }
       checked++;
       const current = await page.$$eval('[data-nav][aria-current=page]', els => els.length);
-      if (route.split('/')[0] in { home: 1, notes: 1, diary: 1, calendar: 1, tags: 1, favorites: 1 } && !current) failures.push(`${label} #${route}: no menu item marked aria-current`);
+      if (route.split('/')[0] in { home: 1, pages: 1, diary: 1, calendar: 1, tags: 1, favorites: 1 } && !current) failures.push(`${label} #${route}: no menu item marked aria-current`);
     }
     await context.close();
   }
@@ -138,9 +138,9 @@ function a11yAudit() {
     expect(await page.isVisible('.entry-view'), 'cancelling should not delete');
     await page.click('#delete');
     await page.click('[data-answer="yes"]');
-    await page.waitForFunction(() => location.hash === '#notes');
+    await page.waitForFunction(() => location.hash === '#pages');
     await page.waitForSelector('.entries');
-    expect(!(await texts('.entry-info strong')).includes('Edited title'), 'deleted entry should not appear in Notes');
+    expect(!(await texts('.entry-info strong')).includes('Edited title'), 'deleted entry should not appear in Pages');
     // empty state
     await page.evaluate(async () => { for (const e of await store.listEntries()) await store.deleteEntry(e.id); });
     await page.goto(`${INDEX}#home`);
@@ -190,7 +190,7 @@ function a11yAudit() {
       localStorage.setItem('diario.dados', JSON.stringify({ schemaVersion: 1, entries: [{ id: 'old', date: '2025-01-01', title: 'Old', body: 'x', tags: [] }], tags: [], settings: {} }));
     });
     const page = await context.newPage();
-    await page.goto(`${INDEX}#notes`);
+    await page.goto(`${INDEX}#pages`);
     await page.waitForSelector('.entry');
     const r = await page.evaluate(async () => ({ titles: [...document.querySelectorAll('.entry-info strong')].map(e => e.textContent), kind: await store.storageKind(), old: localStorage.getItem('diario.dados') }));
     checked++;
@@ -233,7 +233,7 @@ function a11yAudit() {
     const imgId = await page.getAttribute('#r-photos img', 'data-img');
     await page.click('#delete');
     await page.click('[data-answer="yes"]');
-    await page.waitForFunction(() => location.hash === '#notes');
+    await page.waitForFunction(() => location.hash === '#pages');
     expect((await page.evaluate(id => store.getImage(id), imgId)) == null, 'deleting the entry should delete the photo');
     await context.close();
   }
@@ -502,7 +502,7 @@ function a11yAudit() {
     await page.waitForSelector('.entry-info');
     const dateLines = await page.$$eval('.entry-info > span', els => els.map(e => e.textContent.trim()));
     expect(dateLines.length === 3 && dateLines.every(s => /^\p{L}{3} · \d{4}$/u.test(s)), `card date lines should be "Tue · 2026", got ${JSON.stringify(dateLines)}`);
-    await page.goto(`${INDEX}#notes`);                            // the home screen has no search button
+    await page.goto(`${INDEX}#pages`);                            // the home screen has no search button
     await page.click('.topbar a[href="#search"]');
     await page.waitForSelector('#q');
     expect(await page.evaluate(() => document.activeElement.id === 'q'), 'search field should get the focus');
@@ -526,7 +526,7 @@ function a11yAudit() {
     await context.close();
   }
 
-  // View: saved mode (grid, timeline; no book/calendar), sorting and tag filter applied in Notes.
+  // View: saved mode (grid, timeline; no book/calendar), sorting and tag filter applied in Pages.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -538,7 +538,7 @@ function a11yAudit() {
     expect(true, 'list is the default mode');
     await page.click('[data-mode="grid"]');
     await page.waitForSelector('.entries-grid .entry-card');
-    expect(await page.evaluate(() => location.hash) === '#notes' && (await page.$$('.entry-card')).length === 5, 'grid mode shows 5 cards in Notes');
+    expect(await page.evaluate(() => location.hash) === '#pages' && (await page.$$('.entry-card')).length === 5, 'grid mode shows 5 cards in Pages');
     await page.reload();
     await page.waitForSelector('.topbar');
     expect(await page.isVisible('.entries-grid'), 'the mode is kept after reloading');
@@ -552,7 +552,7 @@ function a11yAudit() {
     await page.selectOption('#f-sort', 'oldest');
     await page.selectOption('#f-tag', 'tag-personal');
     await page.waitForFunction(async () => (await store.getSetting('view')).tag === 'tag-personal');
-    await page.goto(`${INDEX}#notes`);
+    await page.goto(`${INDEX}#pages`);
     await page.waitForSelector('.timeline-item');
     expect((await titles('.entry-info strong')).join() === 'Small wins,Planning the week', `oldest first, only "Personal", got ${await titles('.entry-info strong')}`);
     await page.click('#clear-tag');
@@ -565,9 +565,9 @@ function a11yAudit() {
     await page.reload();
     await page.waitForSelector('[data-mode="list"]');
     expect(await page.getAttribute('[data-mode="list"]', 'aria-pressed') === 'true', 'an old "book" mode shows List selected');
-    await page.goto(`${INDEX}#notes`);
+    await page.goto(`${INDEX}#pages`);
     await page.waitForSelector('.topbar');
-    expect((await page.$$('.entries-grid, .timeline')).length === 0 && (await page.$$('.entry')).length === 5, 'an old "book" mode shows Notes as a list');
+    expect((await page.$$('.entries-grid, .timeline')).length === 0 && (await page.$$('.entry')).length === 5, 'an old "book" mode shows Pages as a list');
     await context.close();
   }
 
@@ -609,7 +609,7 @@ function a11yAudit() {
     await page.waitForFunction(() => document.querySelector('.entry-view-body').style.getPropertyValue('--nb-img').startsWith('url("data:'));
     expect(true, 'image background shown in the entry');
     await page.evaluate(() => store.setSetting('view', { mode: 'grid', sort: 'newest', tag: '' }));
-    await page.goto(`${INDEX}#notes`);
+    await page.goto(`${INDEX}#pages`);
     await page.waitForSelector('.entry-card.nb-image');
     expect(true, 'grid card shows the background');
     // removing the background deletes the stored image
@@ -857,7 +857,7 @@ function a11yAudit() {
     const page = await context.newPage();
     await page.goto(INDEX);
     await page.evaluate(() => { localStorage.setItem('idioma', 'pt'); localStorage.setItem('tema', 'light'); });
-    for (const [old, nav] of [['calendario', 'calendar'], ['registro/demo-1', 'notes'], ['configuracoes', 'home']]) {
+    for (const [old, nav] of [['calendario', 'calendar'], ['registro/demo-1', 'pages'], ['notes', 'pages'], ['notas', 'pages'], ['configuracoes', 'home']]) {
       await page.goto(`${INDEX}#${old}`);
       await page.reload();
       await page.waitForSelector('.topbar');

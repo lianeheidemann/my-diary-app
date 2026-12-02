@@ -303,9 +303,9 @@ label.attach{cursor:pointer}
 .search-snippet mark{background:var(--accent-soft);color:var(--accent);border-radius:var(--radius-sm);padding:0 calc(var(--space-1) / 2)}
 .search-box input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 
-/* ---- View modes (Notes: grid and timeline) ---- */
+/* ---- View modes (Pages: grid and timeline) ---- */
 button.view-option{font:inherit;color:inherit;cursor:pointer}
-.notes-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4)}
+.pages-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4)}
 .chip-clear{border:0;background:none;padding:0 0 0 var(--space-1);color:inherit;font-size:var(--text-xs);cursor:pointer}
 .entries-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--card-min-h) * 1.5)),1fr))}
 .entry.entry-card{flex-direction:column;align-items:stretch;gap:var(--space-2)}

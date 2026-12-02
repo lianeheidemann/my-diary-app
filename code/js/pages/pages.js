@@ -1,8 +1,8 @@
-/* Screen #notes — all entries, shown as chosen in #view: list, grid (cards with a preview)
+/* Screen #pages — all entries, shown as chosen in #view: list, grid (cards with a preview)
    or timeline (grouped by month), with the saved sorting and tag filter. */
-pages.notes = {
-  title: 'notes.title',
-  sub: 'notes.sub',
+pages.pages = {
+  title: 'pages.title',
+  sub: 'pages.sub',
 
   async body() {
     const v = await viewSettings();
@@ -11,15 +11,15 @@ pages.notes = {
     const list = await store.listEntries({ sort: v.sort, tag: tag ? tag.id : undefined });
     const mode = ['grid', 'timeline'].includes(v.mode) ? v.mode : 'list';
     const icons = { list: 'list', grid: 'grid', timeline: 'timeline' };
-    const bar = `<div class="notes-bar">
+    const bar = `<div class="pages-bar">
         <a class="chip" href="#view">${I(icons[mode])}${t('view.' + mode)} · ${t(v.sort === 'oldest' ? 'view.sortOldShort' : 'view.sortNewShort')}</a>
         ${tag ? `<span class="chip selected">${I('tag')}${esc(tagName(tag))}<button class="chip-clear" id="clear-tag" type="button" aria-label="${t('view.clearFilter')}" title="${t('view.clearFilter')}">✕</button></span>` : ''}
       </div>`;
     if (!list.length) {
       return bar + entryList([], tag ? { title: 'tags.emptyList', hint: 'tags.emptyListHint' } : undefined);
     }
-    if (mode === 'grid') return bar + `<div class="entries entries-grid">${list.map(e => pages.notes.gridCard(e)).join('')}</div>`;
-    if (mode === 'timeline') return bar + pages.notes.timeline(list);
+    if (mode === 'grid') return bar + `<div class="entries entries-grid">${list.map(e => pages.pages.gridCard(e)).join('')}</div>`;
+    if (mode === 'timeline') return bar + pages.pages.timeline(list);
     return bar + entryList(list);
   },
 

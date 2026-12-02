@@ -26,13 +26,13 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 
 ## Phase 1 — Real entries
 - [x] 5. **Save entry.** New entry saves title, text and date and goes back to Home with a "Saved" notice. Files: js/pages/new.js.
-- [x] 6. **Real lists.** Home (recent) and Notes read from the store, with an empty state. Files: js/pages/home.js, notes.js, js/components.js (entry card).
+- [x] 6. **Real lists.** Home (recent) and Pages read from the store, with an empty state. Files: js/pages/home.js, pages.js, js/components.js (entry card).
 - [x] 7. **View, edit and delete.** Route `#entry/<id>`; reuse the editor for editing; delete with confirmation. Files: js/pages/entry.js, new.js, app.js.
 - [x] 8. **Favorites.** The star saves to the store; the Favorites screen filters. Files: components.js, favorites.js.
 - [x] 9. **Tags.** Create, rename and delete tags; choose tags in the editor; the Tags screen shows counts and opens the filtered list. Files: tags.js, new.js.
 - [x] 10. **Book.** Page through the real entries (arrows and swipe), "n / total" indicator, open an entry's page. Files: diary.js.
 - [x] 11. **Calendar.** Real month, navigation between months, days with entries marked; tapping a day lists its entries. Files: calendar.js.
-- [x] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, notes.js.
+- [x] 12. **View.** Save the choice (book/list/grid/timeline/calendar), the sorting and the tag filter; create the grid and timeline modes. Files: view.js, pages.js.
 - [x] 13. **Rich text editor.** Replace the textarea with a `contenteditable` editor with clean (sanitized) HTML; B/I/U/S, list and checklist buttons. Hide the buttons that do nothing (π, link, microphone). Files: js/editor.js, new.js.
 - [x] 14. **Search.** The search button opens `#search` with results by title, text and tag while typing. Files: search.js, app.js.
 
@@ -68,13 +68,13 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 31. **Translate to English.** Documentation, comments, file and folder names, routes (`#home`, `#entry/<id>`…), preference keys and the Java package in English, keeping the old routes, keys and stored data working. Files: all documentation and code files.
 
 ## Extras
-- [x] 32. **Entry backgrounds.** In the editor, choose one of 10 backgrounds (rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset, night) or an image from the gallery; shown in the entry, the book and the grid cards. Files: `styles/tokens.css`, `styles/app.css`, `js/components.js`, `js/store.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `notes.js`, `../../DESIGN.md`.
+- [x] 32. **Entry backgrounds.** In the editor, choose one of 10 backgrounds (rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset, night) or an image from the gallery; shown in the entry, the book and the grid cards. Files: `styles/tokens.css`, `styles/app.css`, `js/components.js`, `js/store.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `pages.js`, `../../DESIGN.md`.
 - [x] 33. **Entry text size.** In the editor, choose the size of the entry's text, 7 to 16 (default 15); shown in the editor, the entry and the book. Files: `styles/tokens.css`, `styles/app.css`, `js/store.js`, `js/components.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `../../DESIGN.md`.
 - [x] 34. **App zoom.** In Settings → Appearance, a slider from 80% to 150% (and Reset) enlarges or shrinks the whole app; saved on the device. Files: `js/app.js`, `js/dates.js`, `js/pages/settings.js`, `styles/tokens.css`, `styles/app.css`, `../../DESIGN.md`.
 - [x] 35. **Your name.** In Settings → Profile, the user's name is used in the home greeting and in the sidebar avatar's initial (generic greeting without a name). Files: `index.html`, `js/app.js`, `js/i18n.js`, `js/icons.js`, `js/pages/home.js`, `js/pages/settings.js`, `styles/app.css`.
 - [x] 36. **Numbered list and alignment.** A numbered list button (converts to and from bullets and checklist) and paragraph alignment as a single button that cycles left → center → right → justified; alignment is a fixed attribute the sanitizer knows. Files: `js/editor.js`, `js/i18n.js`, `js/icons.js`, `styles/app.css`, `../../DESIGN.md`.
 - [x] 37. **Dark book paper.** In the dark theme the book page is a dark plum paper with light text. Files: `styles/tokens.css`, `styles/app.css`, `../../DESIGN.md`.
-- [x] 38. **Compact entry cards.** Lower cards (about 60 px) in Home, Notes, Favorites, tags and search; the app name and version leave the bottom of the phone home screen. Files: `styles/tokens.css`, `styles/app.css`, `js/pages/home.js`, `../../DESIGN.md`.
+- [x] 38. **Compact entry cards.** Lower cards (about 60 px) in Home, Pages, Favorites, tags and search; the app name and version leave the bottom of the phone home screen. Files: `styles/tokens.css`, `styles/app.css`, `js/pages/home.js`, `../../DESIGN.md`.
 - [x] 39. **Form fits at high zoom.** Form fields keep the form's width (grid columns `minmax(0,1fr)`) so there is no sideways scroll at 150% on phones. Files: `styles/app.css`.
 - [x] 40. **Home without repeated shortcuts.** Remove the home shortcuts that repeat the menu; "New entry" becomes a wide banner; Tags and Favorites move to the phone bottom bar. Files: `index.html`, `js/pages/home.js`, `js/icons.js`, `js/i18n.js`, `styles/tokens.css`, `styles/app.css`, `tests/smoke.js`, `../../DESIGN.md`.
 - [x] 41. **View without repeated modes.** Remove the Book and Calendar options from the View screen (they are menu items); an old saved "book"/"calendar" mode is treated as List. Files: `js/pages/view.js`, `js/components.js`, `js/i18n.js`, `tests/smoke.js`.

@@ -7,7 +7,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ## [2.2.1] - 2026-12-02
 
 ### Changed
-- Home screen: the search button was removed from the top (search is still on Notes, Calendar, Tags, Favorites and the other screens).
+- Home screen: the search button was removed from the top (search is still on Pages, Calendar, Tags, Favorites and the other screens).
 
 ### Fixed
 - Android: the gallery button under the editor did nothing, because the gallery returns the chosen photos as a list (multiple choice) and the app only read a single one. Now one or several photos are added.
@@ -19,7 +19,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - Zoom now goes from 50% to 150% (it was 80–150%).
 - Settings: the theme and search buttons left the top of the screen (the theme is chosen in Appearance).
 - Settings → Security: the note about the PIN (no encryption, keep a backup) moved behind a "?" button next to the title; tapping it shows the note with an OK button.
-- View: removed the Book and Calendar options, which repeat the Diary and Calendar items of the menu; View now only chooses how Notes are shown (list, grid, timeline), the sorting and the tag filter.
+- View: removed the Book and Calendar options, which repeat the Diary and Calendar items of the menu; View now only chooses how Pages are shown (list, grid, timeline), the sorting and the tag filter.
 - README: new interface screenshots (v2.1), with the dark and light images under the right labels.
 
 ### Fixed
@@ -28,8 +28,8 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ## [2.1.0] - 2026-12-02
 
 ### Changed
-- Home screen: the shortcuts that repeated the menu (Notes, Book, Calendar, Tags, Favorites) were removed; "New entry" is now a wide banner with soft waves and a feather.
-- Phone bottom bar: Tags and Favorites joined Home, Diary, Notes and Calendar (6 items).
+- Home screen: the shortcuts that repeated the menu (Pages, Book, Calendar, Tags, Favorites) were removed; "New entry" is now a wide banner with soft waves and a feather.
+- Phone bottom bar: Tags and Favorites joined Home, Diary, Pages and Calendar (6 items).
 
 ## [2.0.0] - 2026-12-02
 
@@ -51,7 +51,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 ### Changed
 - Editor: the four alignment buttons became one; each tap switches to the next alignment (left → center → right → justified) and its icon shows the alignment of the paragraph where the cursor is. The toolbar now fits in one row on phones.
 - Book: in the dark theme the page is now a dark plum paper with light text, instead of the bright page.
-- Entry lists (Home, Notes, Favorites, tags, search): lower, more compact cards (about 60 px instead of 82 px), so the home screen hierarchy is clearer.
+- Entry lists (Home, Pages, Favorites, tags, search): lower, more compact cards (about 60 px instead of 82 px), so the home screen hierarchy is clearer.
 - Home screen (phone): the app name and version at the bottom were removed; the version is still in Settings → About.
 
 ### Fixed
@@ -87,7 +87,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 - **Calendar** (step 11): navigate between months (with a Today button), days with entries are marked and the month shows its entry count; tapping a day lists its entries (`#calendar/YYYY-MM` and `#calendar/YYYY-MM-DD`).
 - **Rich text editor** (step 13): bold, italic, underline, strikethrough, bulleted list and checklist (tap the box to check an item); formatting shows in the entry and in the book. Pasted text comes in without formatting. Entry text is stored as HTML limited to an allowlist (anything else, such as scripts or links, is removed on save, on display and on backup import); existing entries are converted automatically (data format version 3).
 - **Search** (step 14): the search button opens `#search`; results by title, text and tag appear while typing, with the matching words highlighted. Every word must match; case and accents are ignored ("inspiracao" finds "Inspiração"). The address keeps the words (`#search/<words>`).
-- **View** (step 12): the choice of book, list, grid, timeline or calendar, the sorting and the tag filter are saved; Notes shows the entries as a list, as a grid of cards with a preview of the text, or as a timeline grouped by month, with the chosen sorting and tag filter (shown at the top, with a button to remove the filter).
+- **View** (step 12): the choice of book, list, grid, timeline or calendar, the sorting and the tag filter are saved; Pages shows the entries as a list, as a grid of cards with a preview of the text, or as a timeline grouped by month, with the chosen sorting and tag filter (shown at the top, with a button to remove the filter).
 - **Entry backgrounds**: in the editor, choose one of 10 backgrounds — rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset and night — or an image from the gallery. The background shows in the editor, on the entry screen, on the book page and on the grid cards, with text colors that stay readable in both themes. A background image is stored like a photo: included in backups and deleted with the entry or when replaced.
 
 ### Changed
@@ -101,7 +101,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 
 ### Changed
 - Documentation, code comments, file names and messages translated to English.
-- Screen routes in English: `#home`, `#new`, `#entry/<id>`, `#diary`, `#view`, `#notes`, `#calendar`, `#tags`, `#favorites`, `#settings` (files in `code/js/pages/` renamed to match). The old Portuguese routes (`#inicio`, `#registro/<id>`, `#configuracoes`…) still work.
+- Screen routes in English: `#home`, `#new`, `#entry/<id>`, `#diary`, `#view`, `#pages`, `#calendar`, `#tags`, `#favorites`, `#settings` (files in `code/js/pages/` renamed to match). The old Portuguese routes (`#inicio`, `#registro/<id>`, `#configuracoes`…) still work.
 - Preferences saved as `lang` and `theme`; choices saved under the old keys (`idioma`, `tema`) are still read. Stored diary data is unchanged.
 - Icon files renamed from `diary-icon-rosa-*` to `diary-icon-pink-*`; Java package `com.mydiary.app` (the Android `applicationId` stays `com.meudiario.app`, so updates install over existing installs).
 - `android.yml` workflow input renamed from `substituir_apk` to `replace_apk`.
@@ -118,7 +118,7 @@ First complete version: every step of the roadmap is done (entries, book, calend
 ## [1.5.0] - 2026-12-01
 
 ### Added
-- Real entries (steps 5–8): **save** a new entry (date, title, text) with an "Entry saved" notice; Home, Notes and Favorites show the entries stored on the device, with an empty-list screen; **view** an entry (`#entry/<id>`), **edit** it (`#new/<id>`) and **delete** it with confirmation; the **star** favorites it and is saved.
+- Real entries (steps 5–8): **save** a new entry (date, title, text) with an "Entry saved" notice; Home, Pages and Favorites show the entries stored on the device, with an empty-list screen; **view** an entry (`#entry/<id>`), **edit** it (`#new/<id>`) and **delete** it with confirmation; the **star** favorites it and is saved.
 - Components: quick notice (`toast`), custom confirmation dialog (`confirmDialog`, works on Android), `entryList`/`entryCard` and `esc()` to show typed text safely.
 - The screen test covers the full entry flow (create, view, edit, favorite, delete, empty list).
 

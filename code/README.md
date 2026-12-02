@@ -50,7 +50,7 @@ code/
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): entries, tags, photos, backup
 │   ├── lock.js           PIN lock: hash, lock screen, when to lock (Settings → Security)
 │   ├── components.js     Screen registry (pages) and shared pieces: entry card and list, notice, dialog, esc()
-│   ├── pages/            One screen per file: home, new (create/edit), entry (view), notes, favorites, settings…
+│   ├── pages/            One screen per file: home, new (create/edit), entry (view), pages, favorites, settings…
 │   └── app.js            Navigation, header, language and theme — loaded last, ties it all together
 ├── assets/icon/          Logo (light and dark) and icon used as favicon
 ├── scripts/check.js      Standard check (loose values, text in both languages, version)
@@ -67,9 +67,9 @@ code/
    They are plain scripts (no `import`), because modules don't work when opening the file directly or inside the Android app.
 2. Each file in `js/pages/` registers a screen:
    ```js
-   pages.notes = {
-     title: 'notes.title',            // text key (or a function of the route parameter)
-     sub: 'notes.sub',                // line above the title
+   pages.pages = {
+     title: 'pages.title',            // text key (or a function of the route parameter)
+     sub: 'pages.sub',                // line above the title
      body: async (param) => entryList(await store.listEntries()),   // HTML; may await the store
      actions: (param) => headerButtons.theme(),  // optional: header buttons
      back: '#home',                   // optional: where the back button goes
@@ -77,7 +77,7 @@ code/
    };
    ```
    Routes with a parameter: `#entry/<id>` calls `body('<id>')`.
-3. `app.js` reads the address (`#notes`, `#calendar`…), builds the header and puts the screen's `body()` into `<main>`.
+3. `app.js` reads the address (`#pages`, `#calendar`…), builds the header and puts the screen's `body()` into `<main>`.
    Switching language or screen calls `render()` again.
 
 ## Everyday rules

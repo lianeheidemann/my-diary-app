@@ -23,9 +23,9 @@ function toggleLang() {
 }
 
 const APP_VERSION = document.querySelector('meta[name=app-version]').content;
-/* Routes used up to 1.6.0 (Portuguese names), kept so old links still work. */
+/* Old routes, kept so old links still work: Portuguese names (up to 1.6.0) and #notes (renamed #pages in 2.3.0). */
 const ALIASES = {
-  inicio: 'home', livro: 'diary', diario: 'diary', novo: 'new', notas: 'notes', calendario: 'calendar',
+  inicio: 'home', livro: 'diary', diario: 'diary', novo: 'new', notas: 'pages', notes: 'pages', calendario: 'calendar',
   favoritos: 'favorites', visualizacao: 'view', registro: 'entry', configuracoes: 'settings',
 };
 

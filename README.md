@@ -81,7 +81,7 @@ If the version's release already exists, nothing is overwritten. To replace the 
 - New and edit entry: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags and photos
 - View entry
 - Book to page through (arrows, swipe or keys)
-- Notes as a list, grid or timeline, with sorting and a tag filter
+- Pages as a list, grid or timeline, with sorting and a tag filter
 - Calendar with marked days and the entries of each day
 - Tags (create, rename, delete, filter)
 - Favorites

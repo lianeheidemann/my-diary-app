@@ -119,7 +119,7 @@ async function createTagFlow() {
 /* ---- View preferences (#view) ---- */
 /** mode: 'list' | 'grid' | 'timeline' (older saves may hold 'book'/'calendar': treated as list); sort: 'newest' | 'oldest'; tag: tag id or '' (all). */
 const VIEW_DEFAULT = { mode: 'list', sort: 'newest', tag: '' };
-const VIEW_ROUTES = { list: '#notes', grid: '#notes', timeline: '#notes' };
+const VIEW_ROUTES = { list: '#pages', grid: '#pages', timeline: '#pages' };
 async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSetting('view', {})) }; }
 async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
 
@@ -201,7 +201,7 @@ async function hydratePhotos(root) {
 /** Displayed title: the one typed by the user or, for samples, the translated text. */
 const entryTitle = e => e.title || (e.titleKey ? t(e.titleKey) : '') || t('entry.untitled');
 
-/** Card for a store entry (Home list, Notes, Favorites…). `extra`: optional HTML line under the date (e.g. a search snippet). */
+/** Card for a store entry (Home list, Pages, Favorites…). `extra`: optional HTML line under the date (e.g. a search snippet). */
 function entryCard(e, extra = '') {
   const d = fromIso(e.date);
   return `<a class="entry" href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">

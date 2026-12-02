@@ -2,8 +2,8 @@
 pages.entry = {
   title: 'entry.title',
   sub: '',
-  nav: 'notes',
-  back: '#notes',
+  nav: 'pages',
+  back: '#pages',
   actions: id => id ? `<a class="icon-btn" href="#new/${encodeURIComponent(id)}" aria-label="${t('entry.edit')}" title="${t('entry.edit')}">${I('pencil')}</a>
     <button class="icon-btn btn-icon-danger" id="delete" type="button" aria-label="${t('entry.delete')}" title="${t('entry.delete')}">${I('trash')}</button>` : '',
 
@@ -12,7 +12,7 @@ pages.entry = {
     if (!e) {
       return `<div class="panel simple-empty"><div class="empty-icon">${I('book')}</div>
         <h2>${t('entry.notFound')}</h2><p>${t('entry.notFoundHint')}</p>
-        <a class="btn" href="#notes">${t('nav.notes')}</a></div>`;
+        <a class="btn" href="#pages">${t('nav.pages')}</a></div>`;
     }
     const d = fromIso(e.date);
     const tags = await store.listTags();
@@ -43,7 +43,7 @@ pages.entry = {
       if (!ok) return;
       await store.deleteEntry(id);
       toast(t('entry.deleted'));
-      location.hash = '#notes';
+      location.hash = '#pages';
     });
   },
 };
