@@ -8,6 +8,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Your name** in Settings → Profile: the home greeting uses it ("Hi, Ana. How was your day?") and the sidebar avatar shows its initial. Without a name, the greeting is "Hi! How was your day?". The name was fixed in the app before.
 
 ### Fixed
+- Checklist: the boxes were higher than the text on some phones; they are now centered on the first line of each item, also with larger system fonts.
 - Entry lists: a stray number (0, 1, 2…) appeared after the year under each entry title.
 
 ## [1.9.0] - 2026-12-02

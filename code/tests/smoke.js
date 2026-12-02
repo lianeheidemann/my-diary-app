@@ -204,6 +204,12 @@ const THEMES = ['dark', 'light'];
     const box = await page.$eval('#f-body ul[data-type="checklist"] > li', li => { const r = li.getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; });
     await page.mouse.click(box.x, box.y);
     expect((await page.getAttribute('#f-body li', 'data-checked')) === 'true', 'tapping the box should check the item');
+    const offset = await page.$eval('#f-body ul[data-type="checklist"] > li', li => {
+      const range = document.createRange(); range.selectNodeContents(li.firstChild);
+      const text = range.getClientRects()[0], box = getComputedStyle(li, '::before');
+      return Math.abs(li.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height) / 2 - (text.top + text.height / 2));
+    });
+    expect(offset <= 2, `checklist box should be centered on the first line of text (off by ${offset}px)`);
     await page.fill('#f-title', 'Formatted');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
