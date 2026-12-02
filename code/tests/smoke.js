@@ -288,6 +288,29 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Book: the plant is always drawn behind the text (where they overlap, the text is on top).
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('book plant: ' + msg); };
+    let overlaps = 0;
+    for (const id of ['demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-5']) {
+      await page.goto(`${INDEX}#diary/${id}`);
+      await page.waitForSelector('.book-branch');
+      const r = await page.evaluate(() => {
+        const b = document.querySelector('.book-branch').getBoundingClientRect();
+        const range = document.createRange(); range.selectNodeContents(document.querySelector('.book-copy'));
+        const hits = [...range.getClientRects()].filter(x => x.width && x.right > b.left && x.left < b.right && x.bottom > b.top && x.top < b.bottom);
+        return hits.map(x => { const px = Math.max(x.left, b.left) + 1, py = (Math.max(x.top, b.top) + Math.min(x.bottom, b.bottom)) / 2;
+          return !!document.elementFromPoint(px, py)?.closest('.book-copy'); });
+      });
+      overlaps += r.length;
+      expect(r.every(Boolean), `${id}: the text is on top of the plant`);
+    }
+    expect(overlaps > 0, 'at least one sample overlaps the plant, so the check really runs');
+    await context.close();
+  }
+
   // Older entries with photos attached below the text still show them (thumbnail, enlarge).
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

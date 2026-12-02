@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Fixed
+- Book: the plant at the bottom of the page was drawn over the last lines of long entries; it now always stays behind the text.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

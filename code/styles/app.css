@@ -113,7 +113,8 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .book-date{text-align:center;font:italic var(--text-xl) var(--font-serif);margin:var(--space-3) 0 var(--space-6)}
 .book-rule{height:var(--border-width);background:var(--paper-line);margin:0 12% var(--space-6)}
 .book-copy{font:italic var(--text-md)/var(--leading-relaxed) var(--font-serif)}
-.book-branch{position:absolute;right:var(--space-6);bottom:var(--space-5);width:var(--space-24);height:auto;aspect-ratio:110/130;opacity:.75;color:var(--leaf)}
+.book-branch{position:absolute;right:var(--space-6);bottom:var(--space-5);width:var(--space-24);height:auto;aspect-ratio:110/130;z-index:0;opacity:.75;color:var(--leaf)}
+.book>:not(.book-branch){position:relative;z-index:1}   /* the plant always stays behind the text */
 .book-controls{display:grid;grid-template-columns:var(--control-h) 1fr var(--control-h);align-items:center;gap:var(--space-3);max-width:var(--reading-max);margin:var(--space-6) auto 0}
 .book-controls .icon-btn{border-radius:var(--radius-round)}
 .page-num{font-size:var(--text-sm);color:var(--muted);text-align:center}
