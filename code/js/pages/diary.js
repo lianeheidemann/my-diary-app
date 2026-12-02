@@ -11,6 +11,7 @@ pages.diary = {
     let i = list.findIndex(e => e.id === id);
     if (i < 0) i = list.length - 1;
     const e = list[i];
+    const look = await bookLook();
     const prev = list[i - 1];
     const next = list[i + 1];
     const title = e.title || (e.titleKey ? t(e.titleKey) : '');
@@ -18,7 +19,7 @@ pages.diary = {
       ? `<button class="icon-btn" type="button" data-go="${esc(to.id)}" aria-label="${t(label)}">${I(icon)}</button>`
       : `<button class="icon-btn" type="button" disabled aria-label="${t(label)}">${I(icon)}</button>`;
     return `<div class="panel book-wrap" id="book" data-prev="${prev ? esc(prev.id) : ''}" data-next="${next ? esc(next.id) : ''}">
-      <article class="book ${noteBgClass(e.background)}"${noteBgAttr(e.background)} aria-live="polite">
+      <article class="book ${noteBgClass(e.background)}"${noteBgAttr(e.background)}${bookLookAttrs(look)} aria-live="polite">
         <div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
@@ -27,7 +28,7 @@ pages.diary = {
         <svg class="book-branch" viewBox="0 0 110 130" fill="currentColor" aria-hidden="true"><path d="M30 128C45 95 62 62 98 8" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="88" cy="22" rx="6" ry="16" transform="rotate(35 88 22)"/><ellipse cx="72" cy="38" rx="6" ry="16" transform="rotate(-30 72 38)"/><ellipse cx="80" cy="54" rx="6" ry="17" transform="rotate(60 80 54)"/><ellipse cx="56" cy="62" rx="6" ry="17" transform="rotate(-40 56 62)"/><ellipse cx="66" cy="82" rx="6" ry="18" transform="rotate(70 66 82)"/><ellipse cx="40" cy="92" rx="6" ry="17" transform="rotate(-50 40 92)"/><ellipse cx="50" cy="108" rx="5" ry="15" transform="rotate(75 50 108)"/></svg>
       </article></div>
       <div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}<span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>${turn(next, 'book.next', 'next')}</div>
-      <div class="book-foot"><a class="text-link" href="#entry/${encodeURIComponent(e.id)}">${t('book.open')}</a><a class="text-link" href="#view">${t('book.changeView')}</a></div>`;
+      <div class="book-foot"><a class="text-link" href="#entry/${encodeURIComponent(e.id)}">${t('book.open')}</a><a class="text-link" href="#view">${t('book.changeView')}</a><button class="icon-btn book-look-btn" id="book-look" type="button" aria-label="${t('book.look')}" title="${t('book.look')}">${I('palette')}</button></div>`;
   },
 
   /** Goes to the previous (-1) or next (+1) page, replacing the history entry (Back leaves the book). */
@@ -43,6 +44,10 @@ pages.diary = {
     const photos = document.getElementById('book-photos');
     if (photos) hydratePhotos(photos);
     hydrateRichImages(book);
+    const article = book.querySelector('.book');
+    document.getElementById('book-look').addEventListener('click', () => bookLookDialog(look => {
+      article.dataset.paper = look.paper; article.dataset.font = look.font; article.dataset.branch = look.branch ? 'on' : 'off';
+    }));
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => location.replace('#diary/' + encodeURIComponent(b.dataset.go))));
     // Swipe: a mostly horizontal move of at least 50 CSS pixels turns the page.
     let start = null;

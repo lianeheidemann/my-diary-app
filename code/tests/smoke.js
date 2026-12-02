@@ -288,6 +288,58 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Book: the plant never covers the text; the palette changes paper, font and plant (kept after reloading).
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`book look: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push(`book look ${width}px: ` + msg); };
+    for (const id of ['demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-5']) {
+      await page.goto(`${INDEX}#diary/${id}`);
+      await page.waitForSelector('.book-branch');
+      const r = await page.evaluate(() => {
+        const branch = document.querySelector('.book-branch').getBoundingClientRect();
+        const copy = document.querySelector('.book-copy');
+        const range = document.createRange(); range.selectNodeContents(copy);
+        const rects = [...range.getClientRects()].filter(x => x.width && x.height);
+        const textBottom = Math.max(...rects.map(x => x.bottom));
+        const book = document.querySelector('.book').getBoundingClientRect();
+        return { top: branch.top, textBottom, inside: branch.bottom <= book.bottom + 1 && branch.right <= book.right + 1 };
+      });
+      expect(r.top >= r.textBottom - 1 && r.inside, `${id}: plant below the text and inside the page (${Math.round(r.top)} vs ${Math.round(r.textBottom)})`);
+    }
+    if (width === 1280) { await context.close(); continue; }
+    await page.goto(`${INDEX}#diary/demo-1`);
+    await page.waitForSelector('#book-look');
+    expect((await page.getAttribute('#book-look', 'aria-label')) === 'Book appearance', 'the palette button has a name');
+    await page.click('#book-look');
+    await page.waitForSelector('.dialog [data-paper="rose"]');
+    expect((await page.$$('.dialog [role=radio]')).length === 5 && (await page.getAttribute('.dialog [data-paper="classic"]', 'aria-checked')) === 'true', '5 papers, classic selected');
+    await page.click('.dialog [data-paper="rose"]');
+    await page.click('.dialog [data-font="sans"]');
+    await page.click('.dialog [data-branch="off"]');
+    const live = await page.evaluate(() => { const b = document.querySelector('.book'); return [b.dataset.paper, b.dataset.font, getComputedStyle(document.querySelector('.book-branch')).display, getComputedStyle(document.querySelector('.book-copy')).fontStyle]; });
+    expect(live.join() === 'rose,sans,none,normal', `live preview: rose paper, no serif, no plant, got ${live}`);
+    await page.click('.dialog [data-answer="ok"]');
+    expect(!(await page.$('.dialog')) && (await page.evaluate(() => document.activeElement.id)) === 'book-look', 'OK closes and focus returns to the palette');
+    await page.reload();
+    await page.waitForSelector('.book');
+    const kept = await page.evaluate(() => { const b = document.querySelector('.book'); return [b.dataset.paper, b.dataset.font, b.dataset.branch]; });
+    expect(kept.join() === 'rose,sans,off', `choices kept after reloading, got ${kept}`);
+    for (const paper of ['rose', 'cream', 'lavender', 'night']) {
+      await page.evaluate(p => store.setSetting('bookLook', { paper: p, font: 'serif', branch: true }), paper);
+      for (const theme of ['dark', 'light']) {
+        await page.evaluate(th => localStorage.setItem('theme', th), theme);
+        await page.goto(`${INDEX}#diary/demo-2`);
+        await page.reload();
+        await page.waitForSelector('.book');
+        for (const problem of await page.evaluate(a11yAudit)) failures.push(`book paper ${paper} ${theme}: ${problem}`);
+        checked++;
+      }
+    }
+    await context.close();
+  }
+
   // Older entries with photos attached below the text still show them (thumbnail, enlarge).
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -406,8 +458,9 @@ function a11yAudit() {
     const size = sel => page.$eval(sel, el => getComputedStyle(el).fontSize);
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#f-size');
-    expect((await page.$$eval('#f-size option', o => o.map(x => x.value))).join() === ',7,8,9,10,11,12,13,14,15,16', 'options: default + 7 to 16');
-    expect((await size('#f-body')) === '15px', 'default size is 15px');
+    expect((await page.$$eval('#f-size option', o => o.map(x => x.value))).join() === ',7,8,9,10,11,12,13,14,15,16,17,18,19,20', 'options: default + 7 to 20');
+    expect((await size('#f-body')) === '14px', 'default size is 14px');
+    expect((await page.textContent('#f-size option')).includes('14'), 'the "Default" option shows 14');
     await page.selectOption('#f-size', '9');
     expect((await size('#f-body')) === '9px', 'the editor previews the chosen size');
     await page.fill('#f-title', 'Small text');
@@ -431,8 +484,30 @@ function a11yAudit() {
     await page.click('#save');
     await page.waitForSelector('.entry-view');
     expect((await page.evaluate(async i => (await store.getEntry(i)).fontSize, id)) === null, '"Default" saves null');
+    // Settings → Appearance: default text size 18 for entries without their own size
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#set-text-size');
+    expect((await page.inputValue('#set-text-size')) === '14' && (await page.$$('#set-text-size option')).length === 14, 'Settings offers 7 to 20, 14 selected');
+    await page.selectOption('#set-text-size', '18');
+    await page.waitForSelector('.toast');
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.reload();
+    await page.waitForSelector('.entry-view-body');
+    expect((await size('.entry-view-body')) === '18px', 'an entry without its own size follows the default (18px), also after reloading');
+    await page.goto(`${INDEX}#diary/${id}`);
+    await page.waitForSelector('.book-copy');
+    expect((await size('.book-copy')) === '18px', 'the book follows the default size');
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-size');
+    expect((await page.textContent('#f-size option')).includes('18') && (await size('#f-body')) === '18px', 'the editor shows "Default (18)" and uses it');
+    await page.evaluate(async i => { await store.saveEntry({ id: i, fontSize: 10 }); }, id);
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.reload();
+    await page.waitForSelector('.entry-view-body');
+    expect((await size('.entry-view-body')) === '10px', 'an entry with its own size keeps it');
+    await page.evaluate(() => localStorage.removeItem('textSize'));
     // checklist box stays on the text line at 7 and 16
-    for (const n of [7, 16]) {
+    for (const n of [7, 20]) {
       await page.evaluate(async ([i, n]) => { await store.saveEntry({ id: i, fontSize: n, body: '<ul data-type="checklist"><li>item</li></ul>' }); }, [id, n]);
       await page.goto(`${INDEX}#entry/${id}`);
       await page.reload();

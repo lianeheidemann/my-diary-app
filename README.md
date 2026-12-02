@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Adevelop"><img alt="Android build — develop" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20develop"></a>
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Amain"><img alt="Android build — main" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20main"><br></a>
-  <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Current app version" src="https://img.shields.io/badge/version-2.3.0-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
+  <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Current app version" src="https://img.shields.io/badge/version-2.4.0-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
   <img alt="Android with WebView" src="https://img.shields.io/badge/Android-WebView-3DDC84?style=for-the-badge&logo=android&logoColor=white">
   <img alt="English and Portuguese" src="https://img.shields.io/badge/EN-English%20%7C%20PT--BR-7C3AED?style=for-the-badge">
   <img alt="Interface prototype" src="https://img.shields.io/badge/status-prototype-64748B?style=for-the-badge">
@@ -80,7 +80,7 @@ If the version's release already exists, nothing is overwritten. To replace the 
 - Home and recent entries
 - New and edit entry: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags, and photos in the middle of the text
 - View entry
-- Book to page through (arrows, swipe or keys)
+- Book to page through (arrows, swipe or keys), with its own appearance: paper, font and plant
 - Pages as a list, grid or timeline, with sorting and a tag filter
 - Calendar with marked days and the entries of each day
 - Tags (create, rename, delete, filter)
