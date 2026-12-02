@@ -9,6 +9,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Fingerprint or face** (step 22, Android 9+): with a PIN set, Settings → Security can turn on unlocking with the fingerprint or face registered on the phone (it asks for it once to confirm it works). The lock screen then opens the system prompt by itself; the PIN keeps working as the alternative.
 - **Content protection** (step 23, Android): while the PIN lock is on, the app shows a blank preview in the recent apps list and screenshots are blocked; it applies from the moment the app opens.
 - **Daily reminder, Android side** (step 24): a daily notification at the chosen time (inexact alarm, so it needs no special permission and may arrive a few minutes late), scheduled again after a restart, an app update or a time-zone change; asks for the notification permission on Android 13+; tapping it opens the app.
+- **Daily reminder** (step 25): in Settings → Daily reminder (Android app), turn the reminder on or off and choose the time; the notification text follows the app's language. In the browser, the section says it is available in the Android app. The "Coming soon" labels in Security and Daily reminder are gone.
 
 ## [1.8.0] - 2026-12-02
 

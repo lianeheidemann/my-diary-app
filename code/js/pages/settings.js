@@ -10,7 +10,6 @@ pages.settings = {
       `<button class="chip${value === current ? ' selected' : ''}" type="button" data-${name}="${value}" aria-pressed="${value === current}">${label}</button>`;
     const section = (icon, title, content, extra = '') =>
       `<section class="panel card-pad settings-section"><h2 class="settings-title">${I(icon)}${t(title)}${extra}</h2>${content}</section>`;
-    const soon = `<span class="chip settings-soon">${t('settings.soon')}</span>`;
     const row = (label, hint, control) =>
       `<div class="settings-row"><div><strong>${t(label)}</strong>${hint ? `<p class="muted">${t(hint)}</p>` : ''}</div><div class="settings-control">${control}</div></div>`;
     return `<div class="settings">
@@ -19,7 +18,7 @@ pages.settings = {
         row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))))}
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
       ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`)}
-      ${section('bell', 'settings.reminder', `<p class="muted">${t('settings.reminderHint')}</p>`, soon)}
+      ${section('bell', 'settings.reminder', `<div id="settings-reminder">${pages.settings.reminderSection(row)}</div>`)}
       ${section('info', 'settings.about', row('settings.version', '', `<span class="muted">v${APP_VERSION}</span>`) +
         `<p class="muted settings-note">${t('settings.privacy')}</p>`)}
     </div>`;
@@ -52,6 +51,61 @@ pages.settings = {
       lock.setBiometric(turnOn);
       render();
     });
+  },
+
+  /* ---- Daily reminder (Android only: AndroidApp.setReminder / cancelReminder / getReminder) ---- */
+  reminderAvailable: () => !!(window.AndroidApp && typeof AndroidApp.setReminder === 'function'),
+  reminderState() {
+    try { return { enabled: false, hour: 20, minute: 0, ...JSON.parse(AndroidApp.getReminder()) }; } catch (e) { return { enabled: false, hour: 20, minute: 0 }; }
+  },
+  /** "20:00" → "8:00 PM" / "20:00", in the app's language. */
+  reminderTime: (h, m) => fmt(new Date(2026, 0, 1, h, m), { hour: 'numeric', minute: '2-digit' }),
+
+  reminderSection(row) {
+    if (!pages.settings.reminderAvailable()) {
+      return row('reminder.toggle', '', `<button class="chip" type="button" disabled aria-pressed="false">${t('lock.off')}</button>`)
+        + `<p class="muted settings-note">${t('reminder.appOnly')}</p>`;
+    }
+    const s = pages.settings.reminderState();
+    const pad2 = n => String(n).padStart(2, '0');
+    const hint = s.enabled ? tf('reminder.onHint', { time: pages.settings.reminderTime(s.hour, s.minute) }) : t('reminder.offHint');
+    return `<div class="settings-row"><div><strong>${t('reminder.toggle')}</strong><p class="muted">${esc(hint)}</p></div>
+        <div class="settings-control"><button class="chip${s.enabled ? ' selected' : ''}" id="rem-toggle" type="button" aria-pressed="${s.enabled}">${t(s.enabled ? 'lock.on' : 'lock.off')}</button></div></div>
+      <div class="settings-row"><div><label for="rem-time"><strong>${t('reminder.time')}</strong></label></div>
+        <div class="settings-control"><input class="input reminder-time" id="rem-time" type="time" value="${pad2(s.hour)}:${pad2(s.minute)}"></div></div>`;
+  },
+
+  /** Turns the reminder on at hour:minute (texts in the current language). Resolves 'ok' | 'denied'. */
+  reminderOn(hour, minute) {
+    return new Promise(resolve => {
+      window.onAndroidReminder = result => { window.onAndroidReminder = null; resolve(result); };
+      AndroidApp.setReminder(hour, minute, t('reminder.title'), t('reminder.text'), t('settings.reminder'));
+    });
+  },
+
+  /** After a language change, saves the notification texts again in the new language. */
+  reminderSync() {
+    if (!pages.settings.reminderAvailable()) return;
+    const s = pages.settings.reminderState();
+    if (s.enabled) pages.settings.reminderOn(s.hour, s.minute);
+  },
+
+  mountReminder() {
+    const toggle = document.getElementById('rem-toggle');
+    const time = document.getElementById('rem-time');
+    if (!toggle) return;
+    const chosen = () => { const [h, m] = (time.value || '20:00').split(':').map(Number); return { h, m }; };
+    const turnOn = async () => {
+      const { h, m } = chosen();
+      const result = await pages.settings.reminderOn(h, m);
+      toast(result === 'ok' ? tf('reminder.saved', { time: pages.settings.reminderTime(h, m) }) : t('reminder.denied'));
+      render();
+    };
+    toggle.addEventListener('click', () => {
+      if (pages.settings.reminderState().enabled) { AndroidApp.cancelReminder(); toast(t('reminder.off')); render(); }
+      else turnOn();
+    });
+    time.addEventListener('change', () => { if (pages.settings.reminderState().enabled) turnOn(); });
   },
 
   /** Data section: export and import a backup. */
@@ -122,5 +176,6 @@ pages.settings = {
     }));
     if (pages.settings.mountData) pages.settings.mountData();
     pages.settings.mountSecurity();
+    pages.settings.mountReminder();
   },
 };

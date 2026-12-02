@@ -15,7 +15,12 @@ function pref(key, oldKey) { try { return localStorage.getItem(key) ?? localStor
 let LANG = 'en';
 { const l = pref('lang', 'idioma'); if (l && I18N[l]) LANG = l; }
 function t(k) { return (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k; }
-function toggleLang() { LANG = LANG === 'en' ? 'pt' : 'en'; try { localStorage.setItem('lang', LANG); } catch (e) {} render(); }
+function toggleLang() {
+  LANG = LANG === 'en' ? 'pt' : 'en';
+  try { localStorage.setItem('lang', LANG); } catch (e) {}
+  pages.settings.reminderSync();   // the reminder notification follows the language
+  render();
+}
 
 const APP_VERSION = document.querySelector('meta[name=app-version]').content;
 /* Routes used up to 1.6.0 (Portuguese names), kept so old links still work. */

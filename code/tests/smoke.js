@@ -569,6 +569,58 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Daily reminder: Android bridge (simulated) and the browser notice.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+      window.__rem = { enabled: false, hour: 20, minute: 0, answer: 'ok' };
+      window.AndroidApp = {
+        setTheme() {}, setSecure() {},
+        getReminder: () => JSON.stringify({ enabled: window.__rem.enabled, hour: window.__rem.hour, minute: window.__rem.minute }),
+        setReminder(h, m, title, text, channel) {
+          Object.assign(window.__rem, { enabled: window.__rem.answer === 'ok', hour: h, minute: m, title, text, channel });
+          setTimeout(() => window.onAndroidReminder && window.onAndroidReminder(window.__rem.answer), 10);
+        },
+        cancelReminder() { window.__rem.enabled = false; },
+      };
+    });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`reminder: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('reminder: ' + msg); };
+    const rem = () => page.evaluate(() => window.__rem);
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#rem-toggle[aria-pressed="false"]');
+    await page.fill('#rem-time', '21:30');
+    await page.click('#rem-toggle');
+    await page.waitForSelector('#rem-toggle[aria-pressed="true"]');
+    let r = await rem();
+    expect(r.enabled && r.hour === 21 && r.minute === 30 && r.title === 'A moment for your diary', `turning it on schedules 21:30 in English: ${JSON.stringify(r)}`);
+    await page.fill('#rem-time', '07:05');
+    await page.dispatchEvent('#rem-time', 'change');
+    await page.waitForFunction(() => window.__rem.hour === 7 && window.__rem.minute === 5);
+    expect(true, 'changing the time reschedules it');
+    await page.click('[data-set-lang="pt"]');
+    await page.waitForFunction(() => window.__rem.title === 'Um momento para o seu diário');
+    expect(true, 'the notification text follows the language');
+    await page.click('#rem-toggle');
+    await page.waitForSelector('#rem-toggle[aria-pressed="false"]');
+    expect(!(await rem()).enabled, 'turning it off cancels it');
+    // notifications not allowed: stays off with a message
+    await page.evaluate(() => { window.__rem.answer = 'denied'; });
+    await page.click('#rem-toggle');
+    await page.waitForSelector('.toast:has-text("bloqueadas")');
+    await page.waitForSelector('#rem-toggle[aria-pressed="false"]');
+    expect(!(await rem()).enabled, 'denied permission keeps it off and explains why');
+    await context.close();
+    // browser: not available
+    const ctx2 = await browser.newContext();
+    const p2 = await ctx2.newPage();
+    await p2.goto(`${INDEX}#settings`);
+    await p2.waitForSelector('#settings-reminder');
+    expect((await p2.textContent('#settings-reminder')).includes('Available in the Android app') && !(await p2.$('#rem-toggle')), 'the browser shows "available in the app"');
+    await ctx2.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -624,5 +676,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
