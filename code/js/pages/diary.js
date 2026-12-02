@@ -8,7 +8,9 @@ pages.diary = {
   async body(id) {
     const list = await store.listPages({ sort: 'oldest' });
     if (!list.length) return pageList([]);
-    let i = list.findIndex(e => e.id === id);
+    // Without an id the book opens on the bookmarked page (if it still exists), else on the latest one.
+    const mark = await store.getSetting('bookmark', '');
+    let i = list.findIndex(e => e.id === (id || mark));
     if (i < 0) i = list.length - 1;
     const e = list[i];
     const prev = list[i - 1];
@@ -19,6 +21,7 @@ pages.diary = {
       : `<button class="icon-btn" type="button" disabled aria-label="${t(label)}">${I(icon)}</button>`;
     return `<div class="panel book-wrap" id="book" data-prev="${prev ? esc(prev.id) : ''}" data-next="${next ? esc(next.id) : ''}">
       <article class="book ${noteBgClass(e.background)}"${noteBgAttr(e.background)} aria-live="polite">
+        <button class="book-ribbon" id="book-mark" type="button" data-id="${esc(e.id)}">${I('bookmark')}</button>
         <div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
@@ -28,6 +31,14 @@ pages.diary = {
       </article></div>
       <div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}<span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>${turn(next, 'book.next', 'next')}</div>
       <div class="book-foot"><a class="text-link" href="#page/${encodeURIComponent(e.id)}">${t('book.open')}</a></div>`;
+  },
+
+  /** Shows the bookmark ribbon as on (this page is the bookmarked one) or off. */
+  setRibbon(btn, on) {
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.setAttribute('aria-label', t(on ? 'book.unmark' : 'book.mark'));
+    btn.title = t(on ? 'book.unmark' : 'book.mark');
   },
 
   /** Goes to the previous (-1) or next (+1) page, replacing the history page (Back leaves the book). */
@@ -43,6 +54,15 @@ pages.diary = {
     const photos = document.getElementById('book-photos');
     if (photos) hydratePhotos(photos);
     hydrateRichImages(book);
+    // Bookmark ribbon: one bookmark for the whole book; #diary (no id) opens on it.
+    const ribbon = document.getElementById('book-mark');
+    store.getSetting('bookmark', '').then(mark => pages.diary.setRibbon(ribbon, mark === ribbon.dataset.id));
+    ribbon.addEventListener('click', async () => {
+      const on = ribbon.getAttribute('aria-pressed') !== 'true';
+      pages.diary.setRibbon(ribbon, on);
+      await store.setSetting('bookmark', on ? ribbon.dataset.id : '');
+      toast(t(on ? 'book.marked' : 'book.unmarked'));
+    });
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => location.replace('#diary/' + encodeURIComponent(b.dataset.go))));
     // Swipe: a mostly horizontal move of at least 50 CSS pixels turns the page.
     let start = null;

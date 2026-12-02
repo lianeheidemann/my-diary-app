@@ -4,6 +4,12 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- **Bookmark in the book**: a ribbon at the top right of each page marks it (tap again to remove). Opening the Diary goes straight to the bookmarked page; without a bookmark (or if that page was deleted) it opens the latest page. One bookmark for the whole book, kept in backups.
+
+### Changed
+- The Diary icon in the menu and the bottom bar is now an open book.
+
 ## [2.4.0] - 2026-12-02
 
 ### Added

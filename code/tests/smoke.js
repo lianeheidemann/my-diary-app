@@ -288,6 +288,38 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Book: bookmark ribbon. #diary (no id) opens on the bookmarked page; one bookmark; falls back to the latest.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`bookmark: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('bookmark: ' + msg); };
+    const shown = async () => { await page.waitForSelector('.book'); return page.getAttribute('#book-mark', 'data-id'); };
+    const openBook = async () => { await page.goto(`${INDEX}#home`); await page.goto(`${INDEX}#diary`); return shown(); };
+    expect((await openBook()) === 'demo-1', 'without a bookmark the book opens on the latest page');
+    await page.goto(`${INDEX}#diary/demo-3`);
+    await page.waitForSelector('#book-mark');
+    expect((await page.getAttribute('#book-mark', 'aria-pressed')) === 'false' && (await page.getAttribute('#book-mark', 'aria-label')) === 'Bookmark this page', 'ribbon off, with a name');
+    const r = await page.evaluate(() => { const a = document.querySelector('#book-mark').getBoundingClientRect(), b = document.querySelector('.book-date').getBoundingClientRect(); return a.bottom <= b.top || a.right <= b.left || a.left >= b.right; });
+    expect(r, 'the ribbon does not cover the date');
+    await page.click('#book-mark');
+    await page.waitForSelector('.toast');
+    expect((await page.getAttribute('#book-mark', 'aria-pressed')) === 'true' && (await page.evaluate(() => store.getSetting('bookmark'))) === 'demo-3', 'tapping marks this page');
+    expect((await openBook()) === 'demo-3', 'the book opens on the bookmarked page');
+    expect((await page.getAttribute('#book-mark', 'aria-pressed')) === 'true', 'the bookmarked page shows the ribbon on');
+    await page.goto(`${INDEX}#diary/demo-2`);
+    await page.waitForSelector('#book-mark');
+    await page.click('#book-mark');
+    await page.waitForFunction(async () => (await store.getSetting('bookmark')) === 'demo-2');
+    expect((await openBook()) === 'demo-2', 'marking another page moves the bookmark');
+    await page.click('#book-mark');
+    await page.waitForFunction(async () => (await store.getSetting('bookmark')) === '');
+    expect((await openBook()) === 'demo-1', 'removing the bookmark opens the latest page again');
+    await page.evaluate(async () => { await store.setSetting('bookmark', 'demo-4'); await store.deletePage('demo-4'); });
+    expect((await openBook()) === 'demo-1', 'a deleted bookmarked page falls back to the latest one');
+    await context.close();
+  }
+
   // Book footer: only "Open page", which opens that page.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

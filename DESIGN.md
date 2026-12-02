@@ -94,6 +94,7 @@ Use these classes before creating a new one:
 | `.btn` | Secondary button with a border |
 | `.btn-primary` (alias `.primary`) | Main button with gradient |
 | `.rich img[data-img]` | Photo placed in a page's text: only the photo id is stored (see `js/editor.js`); `hydrateRichImages(root)` loads it from the store, a tap opens `openLightbox`; inline-block, follows the paragraph's alignment |
+| `.book-ribbon` | Bookmark ribbon at the top right of the book page (`--ribbon-w` × `--ribbon-h`); outline when off, filled `--accent` when this is the bookmarked page (`aria-pressed`). Store setting `bookmark` = page id; `#diary` without an id opens on it |
 | `.settings-help` | Round "?" button next to a section title (`extra` of `section()` in Settings); opens `infoDialog(message)` (one OK button, focus returns to the "?") |
 | `.new-banner` | Home only: wide "New page" banner with the gradient, `--banner-min-h` tall, soft waves and a decorative feather (`--banner-feather`, `aria-hidden`) |
 | `.btn-icon` (alias `.icon-btn`) | Square icon-only button; add `.btn-round` for a round one |

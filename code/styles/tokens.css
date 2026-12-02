@@ -159,6 +159,8 @@
   --option-min-h: 136px;     /* option cards (view) */
   --editor-min-h: 288px;
   --book-min-h: 480px;
+  --ribbon-w: 28px;          /* bookmark ribbon on the book page */
+  --ribbon-h: 44px;
   --nav-pad-bottom: 100px;   /* room for the bottom bar on phones */
 
   /* ---- Motion ---------------------------------------------------------- */
