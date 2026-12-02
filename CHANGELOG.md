@@ -4,6 +4,10 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- Book: the link under the page reads "Open page" ("Abrir página"); "Change view" was removed from the book (View is reached from Pages).
+- Entry screen: its title reads "Page" ("Página") instead of "Entry" ("Registro").
+
 ## [2.3.1] - 2026-12-02
 
 ### Changed

@@ -27,7 +27,7 @@ pages.diary = {
         <svg class="book-branch" viewBox="0 0 110 130" fill="currentColor" aria-hidden="true"><path d="M30 128C45 95 62 62 98 8" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="88" cy="22" rx="6" ry="16" transform="rotate(35 88 22)"/><ellipse cx="72" cy="38" rx="6" ry="16" transform="rotate(-30 72 38)"/><ellipse cx="80" cy="54" rx="6" ry="17" transform="rotate(60 80 54)"/><ellipse cx="56" cy="62" rx="6" ry="17" transform="rotate(-40 56 62)"/><ellipse cx="66" cy="82" rx="6" ry="18" transform="rotate(70 66 82)"/><ellipse cx="40" cy="92" rx="6" ry="17" transform="rotate(-50 40 92)"/><ellipse cx="50" cy="108" rx="5" ry="15" transform="rotate(75 50 108)"/></svg>
       </article></div>
       <div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}<span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>${turn(next, 'book.next', 'next')}</div>
-      <div class="book-foot"><a class="text-link" href="#entry/${encodeURIComponent(e.id)}">${t('book.open')}</a><a class="text-link" href="#view">${t('book.changeView')}</a></div>`;
+      <div class="book-foot"><a class="text-link" href="#entry/${encodeURIComponent(e.id)}">${t('book.open')}</a></div>`;
   },
 
   /** Goes to the previous (-1) or next (+1) page, replacing the history entry (Back leaves the book). */

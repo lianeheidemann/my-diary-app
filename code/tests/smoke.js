@@ -288,6 +288,18 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Book footer: only "Open page", which opens that entry.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(`${INDEX}#diary/demo-1`);
+    await page.waitForSelector('.book-foot');
+    const links = await page.$$eval('.book-foot a, .book-foot button', els => els.map(e => [e.textContent.trim(), e.getAttribute('href')]));
+    checked++;
+    if (JSON.stringify(links) !== JSON.stringify([['Open page', '#entry/demo-1']])) failures.push('book footer: only "Open page" expected, got ' + JSON.stringify(links));
+    await context.close();
+  }
+
   // Book: the plant is always drawn behind the text (where they overlap, the text is on top).
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

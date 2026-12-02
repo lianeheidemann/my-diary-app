@@ -86,3 +86,4 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 47. **5 formatted samples.** Sample bodies as translated HTML (`demo.b1`–`b5`) with backgrounds and text size; schema 4 updates untouched samples. Files: `js/store.js`, `js/editor.js`, `js/i18n.js`, `tests/store.test.js`, `tests/smoke.js`.
 - [x] 48. **Plant behind the text.** The book's plant keeps its place but is drawn under the text (layers in CSS). Files: `styles/app.css`, `tests/smoke.js`.
 - [x] 49. **Tag counts as (n).** The tag list shows "(1)" instead of "1 entry"; the full text stays for screen readers. Files: `js/pages/tags.js`, `tests/smoke.js`.
+- [x] 50. **Book footer.** "Open page" instead of "Open entry"; no "Change view" link in the book. The entry screen is titled "Page" / "Página". Files: `js/pages/diary.js`, `js/i18n.js`, `tests/smoke.js`.
