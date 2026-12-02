@@ -4,11 +4,18 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-02
+
 ### Changed
+- Settings → Profile: an OK button next to "Your name" saves the name (Enter and leaving the field still work); it sits at the right edge of the card.
+- Zoom now goes from 50% to 150% (it was 80–150%).
 - Settings: the theme and search buttons left the top of the screen (the theme is chosen in Appearance).
 - Settings → Security: the note about the PIN (no encryption, keep a backup) moved behind a "?" button next to the title; tapping it shows the note with an OK button.
 - View: removed the Book and Calendar options, which repeat the Diary and Calendar items of the menu; View now only chooses how Notes are shown (list, grid, timeline), the sorting and the tag filter.
 - README: new interface screenshots (v2.1), with the dark and light images under the right labels.
+
+### Fixed
+- Settings on phones: the zoom slider has its own line, so it no longer shrinks to a stub at high zoom; at low zoom the cards fill the screen width.
 
 ## [2.1.0] - 2026-12-02
 

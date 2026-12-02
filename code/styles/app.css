@@ -380,6 +380,8 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.lock-box.shake{animation:none}}
 .reminder-time{width:auto;min-width:calc(var(--control-h) * 3)}
 .settings-name{width:auto;min-width:calc(var(--control-h) * 5)}
+.name-control{flex-wrap:nowrap;align-items:center}
+@media(max-width:650px){.name-control{width:100%}.name-control .settings-name{flex:1;min-width:0}.name-control .btn{margin-left:auto}}   /* OK at the right edge */
 .avatar .ico{width:var(--icon-sm);height:var(--icon-sm)}
 .toolbar{flex-wrap:wrap;column-gap:var(--space-4);row-gap:0}
 .tool-group{display:flex;gap:var(--space-1)}
@@ -405,9 +407,10 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .zoom-control{align-items:center;flex-wrap:nowrap}
 .zoom-range{width:calc(var(--control-h) * 4);accent-color:var(--accent);cursor:pointer}
 .zoom-value{min-width:calc(var(--control-h) * 1.2);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
-@media(max-width:650px){.zoom-control{flex-wrap:wrap}.zoom-range{flex:1;min-width:0;width:auto}}
+@media(max-width:650px){.zoom-control{flex-wrap:wrap}.zoom-range{flex:1 1 100%;min-width:0;width:auto}}   /* the slider gets its own line on phones */
 .zoom-reset[hidden]{display:none}
 .settings{grid-template-columns:minmax(0,1fr)}
+@media(max-width:650px){.settings{max-width:none}}   /* phones: Settings fills the width at any zoom */
 .settings-control{min-width:0;max-width:100%}
 .settings-control .input{max-width:100%}
 

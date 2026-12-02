@@ -793,8 +793,9 @@ function a11yAudit() {
     await page.goto(`${INDEX}#settings`);
     await page.waitForSelector('#set-name');
     await page.fill('#set-name', 'Ana <b>');
-    await page.press('#set-name', 'Enter');
+    await page.click('#set-name-ok');
     await page.waitForSelector('.toast:has-text("Name saved")');
+    expect(await page.evaluate(async () => store.getSetting('name')) === 'Ana <b>', 'the OK button saves the name');
     await page.goto(`${INDEX}#home`);
     await page.waitForSelector('.welcome h2');
     expect((await page.textContent('.welcome h2')) === 'Hi, Ana <b>. How was your day?' && !(await page.$('.welcome h2 b')), 'the greeting uses the name, as plain text');
@@ -818,7 +819,8 @@ function a11yAudit() {
     await page.reload();
     await page.waitForSelector('#set-zoom');
     expect((await page.evaluate(() => document.documentElement.style.zoom)) === '1.5' && (await page.inputValue('#set-zoom')) === '150', 'zoom kept after reloading');
-    for (const [width, z] of [[390, 150], [390, 80], [1280, 150], [1280, 80]]) {
+    expect(await page.getAttribute('#set-zoom', 'min') === '50', 'zoom goes down to 50%');
+    for (const [width, z] of [[390, 150], [390, 50], [1280, 150], [1280, 50]]) {
       await page.setViewportSize({ width, height: 800 });
       await setZoom(z);
       for (const route of ['home', 'new', 'settings']) {
@@ -827,6 +829,10 @@ function a11yAudit() {
         const r = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth > innerWidth, side: document.querySelector('.sidebar').getBoundingClientRect().height, h: innerHeight }));
         expect(!r.overflow, `no horizontal scroll at ${width}px ${z}% #${route}`);
         if (width === 1280) expect(r.side <= r.h + 1, `sidebar fits the screen at ${z}% (${r.side} > ${r.h})`);
+        if (route === 'settings' && width === 390) {
+          const w = await page.evaluate(() => [document.getElementById('set-zoom').getBoundingClientRect().width, document.getElementById('set-zoom').closest('.settings-section').getBoundingClientRect().width]);
+          expect(w[0] >= w[1] / 2, `zoom slider not squeezed at ${width}px ${z}% (${Math.round(w[0])} of ${Math.round(w[1])})`);
+        }
         await page.goto(`${INDEX}#settings`);
         await page.waitForSelector('#set-zoom');
       }

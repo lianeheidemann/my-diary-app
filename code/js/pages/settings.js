@@ -16,7 +16,7 @@ pages.settings = {
       `<div class="settings-row"><div><strong>${t(label)}</strong>${hint ? `<p class="muted">${t(hint)}</p>` : ''}</div><div class="settings-control">${control}</div></div>`;
     return `<div class="settings">
       ${section('user', 'settings.profile', `<div class="settings-row"><div><label for="set-name"><strong>${t('settings.name')}</strong></label><p class="muted">${t('settings.nameHint')}</p></div>
-        <div class="settings-control"><input class="input settings-name" id="set-name" maxlength="40" autocomplete="given-name" placeholder="${t('settings.name')}" value="${esc(name)}"></div></div>`)}
+        <div class="settings-control name-control"><input class="input settings-name" id="set-name" maxlength="40" autocomplete="given-name" placeholder="${t('settings.name')}" value="${esc(name)}"><button class="btn" id="set-name-ok" type="button">${t('action.ok')}</button></div></div>`)}
       ${section('moon', 'settings.appearance',
         row('settings.theme', '', choice('set-theme', 'dark', theme, t('settings.dark')) + choice('set-theme', 'light', theme, t('settings.light'))) +
         row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))) +
@@ -207,8 +207,15 @@ pages.settings = {
     document.getElementById('security-help').addEventListener('click', () => infoDialog(t('lock.note')));   // the note about the PIN lives behind the "?"
     pages.settings.mountZoom();
     const nameInput = document.getElementById('set-name');
-    nameInput.addEventListener('change', async () => { await store.setSetting('name', nameInput.value.trim()); toast(t('settings.nameSaved')); render(); });
+    const saveName = async () => {
+      const value = nameInput.value.trim();
+      if (value !== await store.getSetting('name', '')) { await store.setSetting('name', value); render(); }
+      toast(t('settings.nameSaved'));   // OK always confirms, even when nothing changed
+    };
+    nameInput.addEventListener('change', saveName);
     nameInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') nameInput.blur(); });
+    // Tapping OK blurs the field first ("change" saves and re-renders); the click only runs if nothing changed.
+    document.getElementById('set-name-ok').addEventListener('click', () => { if (document.contains(nameInput)) saveName(); });
     pages.settings.mountReminder();
   },
 };
