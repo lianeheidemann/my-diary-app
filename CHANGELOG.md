@@ -4,6 +4,8 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-02
+
 ### Changed
 - Tags: the list shows only the number of entries in parentheses, e.g. "(1)" (screen readers still hear "1 entry").
 
