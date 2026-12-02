@@ -70,6 +70,7 @@ Quick reference:
 ### Sizes
 - Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools).
 - Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
+- Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).
 - Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
 
 ### Breakpoints

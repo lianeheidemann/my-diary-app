@@ -45,7 +45,7 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 - [x] 20. **Images in entries.** The image and camera buttons attach a resized photo (max. 1600px) and show thumbnails in the entry. Files: new.js, entry.js, components.js, store.js. _Photos are attachments below the text (the step 13 editor doesn't exist yet); thumbnails in the Book come in step 10._
 
 ## Phase 3 — Security and reminder
-- [ ] 21. **PIN lock.** In Settings → Security: create, change and remove the PIN (salted SHA-256 hash). The lock screen appears on launch and when returning from the background. Files: js/lock.js, settings.js, app.js.
+- [x] 21. **PIN lock.** In Settings → Security: create, change and remove the PIN (salted SHA-256 hash). The lock screen appears on launch and when returning from the background. Files: js/lock.js, settings.js, app.js.
 - [ ] 22. **Fingerprint/face.** `AndroidApp.biometric()` bridge with `BiometricPrompt` (Android 9+). On/off option, only available with an active PIN; the PIN stays as the alternative. Files: MainActivity.java, lock.js, settings.js.
 - [ ] 23. **Protect content.** With the lock active, use `FLAG_SECURE` to hide the app in the recents list and block screenshots. Files: MainActivity.java.
 - [ ] 24. **Reminder (Android).** `AlarmManager` + notification channel + `POST_NOTIFICATIONS` permission; reschedule after the device restarts. The bridge is `setReminder(time)`/`cancelReminder()`. Files: Java (new ReminderReceiver), Manifest.

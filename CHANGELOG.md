@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- **PIN lock** (step 21): in Settings → Security, set, change or remove a PIN (4 to 8 digits, typed twice). The lock screen appears when the app opens and when you come back after more than 10 seconds away (not after taking a photo or picking a file); "Lock now" shows it right away. Only a salted PBKDF2-SHA-256 hash of the PIN is stored, on this device only (not in backups). After 5 wrong attempts the app waits 30 seconds. "Forgot PIN?" erases the diary on this device (a backup can then be imported).
+
 ## [1.8.0] - 2026-12-02
 
 ### Added

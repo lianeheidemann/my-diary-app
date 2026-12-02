@@ -88,4 +88,5 @@ function toggleTheme() {
 /* Theme: dark by default; the button's choice is saved in localStorage ('theme') */
 applyTheme(pref('theme', 'tema') === 'light' ? 'light' : 'dark');
 window.addEventListener('hashchange', render);
+lock.init();      // shows the lock screen first when a PIN is set
 render();

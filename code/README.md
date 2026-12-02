@@ -48,6 +48,7 @@ code/
 │   ├── dates.js          Today's date and date formats in the current language
 │   ├── editor.js         Rich text: HTML sanitizer (allowlist) and the entry editor
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): entries, tags, photos, backup
+│   ├── lock.js           PIN lock: hash, lock screen, when to lock (Settings → Security)
 │   ├── components.js     Screen registry (pages) and shared pieces: entry card and list, notice, dialog, esc()
 │   ├── pages/            One screen per file: home, new (create/edit), entry (view), notes, favorites, settings…
 │   └── app.js            Navigation, header, language and theme — loaded last, ties it all together

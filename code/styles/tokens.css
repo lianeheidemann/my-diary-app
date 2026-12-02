@@ -153,6 +153,8 @@
   --dialog-max: 420px;
   --photo-thumb: 96px;      /* photo thumbnail (side) */
   --z-lightbox: 30;
+  --z-lock: 15;             /* lock screen: above the page and toasts, below dialogs (Forgot PIN) */
+  --lock-key: 64px;         /* PIN pad key (touch target) */
 
   /* ---- Breakpoints (CSS does not accept variables in @media) -----------
      phone    : max-width: 650px

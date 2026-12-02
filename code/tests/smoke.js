@@ -458,6 +458,78 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // PIN lock: set, unlock (wrong and right), lock after the background, change, remove, forgot.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`lock: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('lock: ' + msg); };
+    const type = async pin => { for (const d of pin) await page.click(`.lock-screen [data-key="${d}"]`); await page.click('.lock-screen [data-key="ok"]'); };
+    await page.clock.install();
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#pin-set');
+    await page.click('#pin-set');
+    await page.waitForSelector('.lock-screen');
+    await type('1234');
+    await page.waitForSelector('.lock-title:text-is("Enter the PIN again")');
+    await type('1299');
+    await page.waitForSelector('.lock-error:text-is("The PINs don\'t match. Try again.")');
+    await type('1234');
+    await page.waitForSelector('.lock-screen', { state: 'detached' });
+    await page.waitForSelector('#pin-change');
+    const saved = await page.evaluate(() => localStorage.getItem('lock'));
+    expect(!saved.includes('1234') && /"hash":"[0-9a-f]{64}"/.test(saved), 'only a hash of the PIN is stored');
+    // launch: locked, content hidden
+    await page.reload();
+    await page.waitForSelector('.lock-screen');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.app')).visibility === 'hidden'), 'the diary is hidden behind the lock screen');
+    await type('0000');
+    await page.waitForSelector('.lock-error:text-is("Wrong PIN")');
+    // keyboard works too
+    await page.keyboard.type('1234');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.lock-screen', { state: 'detached' });
+    expect(true, 'right PIN unlocks');
+    // coming back after more than 10 s in the background locks again; after the camera it does not
+    await page.evaluate(() => window.onAndroidPause());
+    await page.clock.fastForward(11000);
+    await page.evaluate(() => window.onAndroidResume());
+    expect(await page.isVisible('.lock-screen'), 'locks after more than 10 s away');
+    await type('1234');
+    await page.waitForSelector('.lock-screen', { state: 'detached' });
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#pick-image');
+    await page.evaluate(() => { document.querySelector('label[for="pick-image"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); window.onAndroidPause(); });
+    await page.clock.fastForward(60000);
+    await page.evaluate(() => window.onAndroidResume());
+    expect(!(await page.isVisible('.lock-screen')), 'coming back from the photo picker does not lock');
+    // change, then remove
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#pin-change');
+    await page.click('#pin-change');
+    await type('1234');
+    await page.waitForSelector('.lock-title:text-is("Choose a PIN")');
+    await type('567890');
+    await page.waitForSelector('.lock-title:text-is("Enter the PIN again")');
+    await type('567890');
+    await page.waitForSelector('.lock-screen', { state: 'detached' });
+    expect(await page.waitForFunction(() => lock.verify('567890'), null, { timeout: 10000 }).then(() => true, () => false), 'PIN changed');
+    await page.click('#pin-remove');
+    await page.waitForSelector('.lock-screen');
+    await type('567890');
+    await page.waitForSelector('#pin-set');
+    expect(!(await page.evaluate(() => localStorage.getItem('lock'))), 'PIN removed');
+    // forgot PIN: erase everything
+    await page.evaluate(async () => { await lock.setPin('2468'); await store.saveEntry({ date: '2026-12-11', title: 'Secret', body: 'x' }); });
+    await page.reload();
+    await page.waitForSelector('.lock-forgot');
+    await page.click('.lock-forgot');
+    await page.click('.dialog [data-answer="yes"]');
+    await page.waitForSelector('.lock-screen', { state: 'detached' });
+    expect(!(await page.evaluate(async () => (await store.listEntries()).some(e => e.title === 'Secret'))) && !(await page.evaluate(() => lock.enabled())), 'forgot PIN erases the diary and the PIN');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -513,5 +585,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });
