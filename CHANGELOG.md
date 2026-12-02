@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Fixed
+- New entry at high zoom on phones: the form fields no longer stick out past the card (which could cause sideways scrolling).
+
 ## [1.11.0] - 2026-12-02
 
 ### Added
