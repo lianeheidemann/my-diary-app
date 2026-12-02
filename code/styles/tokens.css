@@ -24,7 +24,7 @@
   --gradient-accent: linear-gradient(135deg, var(--accent), var(--accent-2));
   --danger: #bf3b5b;
 
-  /* ---- Colors: book (paper, same in both themes) ----------------------- */
+  /* ---- Colors: book paper (a darker version in [data-theme=dark]) -------- */
   --paper: #fffafc;
   --paper-ink: #34242d;
   --paper-line: #e4ced8;
@@ -35,6 +35,7 @@
   --leaf-stem: #c85f91;
 
   /* ---- Note backgrounds (chosen per entry; same in both themes, like the book paper) */
+  --note-paper: #fffafc;        /* base under an image background */
   --note-ink: #34242d;          /* text on the light backgrounds */
   --note-muted: #7a6670;        /* secondary text on the light backgrounds */
   --note-accent: #c42a70;       /* checklist and highlights on the light backgrounds */
@@ -194,4 +195,13 @@
   --danger: #ff829a;
   --shadow-sm: 0 2px 8px #0003;
   --shadow-md: 0 14px 40px #0004;
+  /* book paper: a dark plum page instead of the bright one */
+  --paper: #261c25;
+  --paper-ink: #f3e6ec;
+  --paper-line: #4a3542;
+  --paper-margin: #3b2b36;
+  --paper-edge: #120d13;
+  --paper-spine: #33252f;
+  --leaf: #a8708d;
+  --leaf-stem: #c06a95;
 }

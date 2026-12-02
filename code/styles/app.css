@@ -328,7 +328,7 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .nb-dots{background:var(--note-dots)}
 .nb-sunset{background:var(--note-sunset)}
 .nb-night{background:var(--note-night);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
-.nb-image{background:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--paper)}
+.nb-image{background:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
 .note-surface{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg)}
 .book.nb{color:var(--note-ink)}
 .book.nb-night{color:var(--note-ink-night)}
@@ -346,8 +346,8 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .bg-swatch:not(.nb){background:var(--surface)}
 .bg-none .ico{opacity:.6}
 .bg-upload{border-style:dashed;color:var(--accent)}
-.bg-swatch.nb-image{background:var(--nb-img,none) center/cover no-repeat,var(--paper)}
-.nb-image .rich,.nb-image.rich{text-shadow:0 0 var(--space-2) var(--paper)}
+.bg-swatch.nb-image{background:var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
+.nb-image .rich,.nb-image.rich{text-shadow:0 0 var(--space-2) var(--note-paper)}
 
 /* ---- Lock screen (PIN pad) ---- */
 .is-locked .app,.is-locked .mobile-nav,.is-locked .toast{visibility:hidden}

@@ -20,8 +20,9 @@ All visual values live in **`code/styles/tokens.css`**. New screens and componen
 | `--on-accent` | Text/icon on `--accent` or `--gradient-accent` |
 | `--gradient-accent` | Primary button and main shortcut background |
 | `--danger` | Destructive actions and errors |
-| `--paper*`, `--leaf*` | Book only (same in both themes) |
+| `--paper*`, `--leaf*` | Book only: light paper in the light theme, dark plum paper in the dark theme |
 | `--entry-text-7` … `--entry-text-16` | Text size chosen per entry in the editor (7–16 px; default `--text-base`), applied as `.rich[data-size="N"]` |
+| `--note-paper` | Light base under an entry image background (stays light in both themes) |
 | `--note-*` | Entry backgrounds chosen in the editor (same in both themes): `--note-rose`, `-peach`, `-lemon`, `-mint`, `-sky`, `-lavender`, `-lined`, `-dots`, `-sunset`, `-night`; their text colors `--note-ink`/`-muted`/`-accent` (and the `-night` versions); `--note-veil` over an image |
 
 The **dark theme is the default** (`<html data-theme="dark">`); light is optional via the theme button. The dark theme redefines the same variables in `[data-theme=dark]`. Components never test the theme — they only use the variables.
