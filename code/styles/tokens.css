@@ -35,20 +35,6 @@
   --leaf: #da82a9;
   --leaf-stem: #c85f91;
 
-  /* ---- Book papers (Diary → palette; same in both themes; "classic" = --paper above) */
-  --paper-rose: #fdeef3;      --paper-rose-ink: #3a2430;      --paper-rose-muted: #6b5562;
-  --paper-rose-line: #efc9d8; --paper-rose-margin: #f5d6e2;   --paper-rose-edge: #e2b9c9;
-  --paper-rose-spine: #f0cddb; --paper-rose-leaf: #d77aa3;    --paper-rose-stem: #b9507f;
-  --paper-cream: #fbf4e4;     --paper-cream-ink: #3b2f22;     --paper-cream-muted: #6b5a45;
-  --paper-cream-line: #e8d9b8; --paper-cream-margin: #efe2c5; --paper-cream-edge: #dccaa4;
-  --paper-cream-spine: #ecdcb9; --paper-cream-leaf: #b8a15f;  --paper-cream-stem: #8c7a3e;
-  --paper-lavender: #f2edfb;  --paper-lavender-ink: #2f2640;  --paper-lavender-muted: #5f5573;
-  --paper-lavender-line: #dcd1f0; --paper-lavender-margin: #e5dcf5; --paper-lavender-edge: #cfc2e8;
-  --paper-lavender-spine: #e1d7f4; --paper-lavender-leaf: #a48bd1; --paper-lavender-stem: #7d63b0;
-  --paper-night: #1e2340;     --paper-night-ink: #eef0fb;     --paper-night-muted: #b4b9de;
-  --paper-night-line: #3a4070; --paper-night-margin: #2f3560; --paper-night-edge: #10132a;
-  --paper-night-spine: #2a3055; --paper-night-leaf: #8d93c9;  --paper-night-stem: #a3a9e0;
-
   /* ---- Note backgrounds (chosen per entry; same in both themes, like the book paper) */
   --note-paper: #fffafc;        /* base under an image background */
   --note-ink: #34242d;          /* text on the light backgrounds */
@@ -69,7 +55,7 @@
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
 
-  /* ---- Entry text size (7–20, chosen per entry in the editor; the default comes from Settings) */
+  /* ---- Entry text size (chosen per entry in the editor; default = --text-base) */
   --entry-text-7: 7px;
   --entry-text-8: 8px;
   --entry-text-9: 9px;
@@ -80,11 +66,6 @@
   --entry-text-14: 14px;
   --entry-text-15: 15px;
   --entry-text-16: 16px;
-  --entry-text-17: 17px;
-  --entry-text-18: 18px;
-  --entry-text-19: 19px;
-  --entry-text-20: 20px;
-  --entry-text-default: var(--entry-text-14);   /* entries without their own size; Settings → Appearance changes it */
 
   /* ---- Typography ------------------------------------------------------ */
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

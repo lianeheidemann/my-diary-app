@@ -137,9 +137,9 @@ async function hydrateNoteBackgrounds(root) {
   }
 }
 
-/* ---- Entry text size (entry.fontSize: 7–20 px, or null for the default chosen in Settings) ---- */
-const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-const DEFAULT_FONT_SIZE = 14;   // until the user picks another one in Settings (see currentTextSize in app.js)
+/* ---- Entry text size (entry.fontSize: 7–16 px, or null for the default) ---- */
+const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const DEFAULT_FONT_SIZE = 15;
 /** ` data-size="N"` for an entry with a chosen size, '' otherwise. */
 const fontSizeAttr = e => (e && FONT_SIZES.includes(e.fontSize) ? ` data-size="${e.fontSize}"` : '');
 
@@ -182,59 +182,6 @@ async function hydratePhotos(root) {
     if (url) img.src = url; else img.closest('.photo')?.classList.add('photo-missing');
   }
   root.querySelectorAll('[data-photo]').forEach(b => b.addEventListener('click', () => openLightbox(b.querySelector('img')?.src)));
-}
-
-/* ---- Book appearance (Diary → palette), store setting "bookLook" ---- */
-const BOOK_PAPERS = ['classic', 'rose', 'cream', 'lavender', 'night'];
-const BOOK_LOOK_DEFAULT = { paper: 'classic', font: 'serif', branch: true };
-async function bookLook() {
-  const v = { ...BOOK_LOOK_DEFAULT, ...(await store.getSetting('bookLook', {})) };
-  return { paper: BOOK_PAPERS.includes(v.paper) ? v.paper : 'classic', font: v.font === 'sans' ? 'sans' : 'serif', branch: v.branch !== false };
-}
-/** data-* attributes for the .book element. */
-const bookLookAttrs = l => ` data-paper="${l.paper}" data-font="${l.font}" data-branch="${l.branch ? 'on' : 'off'}"`;
-const PAPER_NAME = { classic: 'book.paperClassic', rose: 'book.paperRose', cream: 'book.paperCream', lavender: 'book.paperLavender', night: 'book.paperNight' };
-
-/** Panel to choose the paper, the font and the plant of the book. Each choice is saved at once and
-    passed to onChange (live preview). Focus returns to the element that opened it. */
-async function bookLookDialog(onChange) {
-  let look = await bookLook();
-  const opener = document.activeElement;
-  const wrap = document.createElement('div');
-  wrap.className = 'dialog-backdrop';
-  const render = () => {
-    const chip = (attr, value, label, on) => `<button class="chip${on ? ' selected' : ''}" type="button" data-${attr}="${value}" aria-pressed="${on}">${t(label)}</button>`;
-    wrap.innerHTML = `<div class="dialog card" role="dialog" aria-modal="true" aria-labelledby="look-title">
-      <h2 class="dialog-title" id="look-title">${t('book.look')}</h2>
-      <span class="dialog-label" id="look-paper">${t('book.paper')}</span>
-      <div class="look-row" role="radiogroup" aria-labelledby="look-paper">${BOOK_PAPERS.map(p => `<button class="bg-swatch paper-swatch" type="button" role="radio" data-paper="${p}" aria-checked="${look.paper === p}" aria-label="${t(PAPER_NAME[p])}" title="${t(PAPER_NAME[p])}"></button>`).join('')}</div>
-      <span class="dialog-label" id="look-font">${t('book.font')}</span>
-      <div class="look-row" role="group" aria-labelledby="look-font">${chip('font', 'serif', 'book.serif', look.font === 'serif')}${chip('font', 'sans', 'book.sans', look.font === 'sans')}</div>
-      <span class="dialog-label" id="look-branch">${t('book.branch')}</span>
-      <div class="look-row" role="group" aria-labelledby="look-branch">${chip('branch', 'on', 'lock.on', look.branch)}${chip('branch', 'off', 'lock.off', !look.branch)}</div>
-      <div class="dialog-actions"><button class="btn-primary" type="button" data-answer="ok">${t('action.ok')}</button></div></div>`;
-  };
-  render();
-  return new Promise(resolve => {
-    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); opener?.focus?.(); resolve(look); };
-    const onKey = e => { if (e.key === 'Escape') close(); };
-    wrap.addEventListener('click', async e => {
-      if (e.target === wrap || e.target.closest('[data-answer]')) return close();
-      const b = e.target.closest('[data-paper],[data-font],[data-branch]');
-      if (!b) return;
-      if (b.dataset.paper) look = { ...look, paper: b.dataset.paper };
-      if (b.dataset.font) look = { ...look, font: b.dataset.font };
-      if (b.dataset.branch) look = { ...look, branch: b.dataset.branch === 'on' };
-      onChange(look);                                   // live preview first, then save
-      const sel = b.dataset.paper ? `[data-paper="${b.dataset.paper}"]` : b.dataset.font ? `[data-font="${b.dataset.font}"]` : `[data-branch="${b.dataset.branch}"]`;
-      render();
-      wrap.querySelector(sel)?.focus();
-      await store.setSetting('bookLook', look);
-    });
-    document.addEventListener('keydown', onKey);
-    document.body.appendChild(wrap);
-    wrap.querySelector('[aria-checked="true"]').focus();
-  });
 }
 
 /** Shows a photo full screen; a tap or Escape closes it. */

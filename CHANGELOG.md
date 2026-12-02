@@ -4,15 +4,6 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
-## [2.4.0] - 2026-12-02
-
-### Added
-- **Book appearance**: a palette button next to "Change view" in the Diary opens a panel to choose the paper (classic, rose, cream, lavender, night), the font (with or without serif) and whether the plant is shown. Changes show at once and are saved (also in backups). An entry's own background still wins over the paper.
-- **Default text size** in Settings → Appearance: from 7 to 20, 14 by default; used in the editor, the entry and the book by entries without their own size. Each entry can now also choose from 7 to 20.
-
-### Fixed
-- Book: the plant was drawn over the last lines of long entries; it now sits after the text, at the bottom right of the page.
-
 ## [2.3.0] - 2026-12-02
 
 ### Added

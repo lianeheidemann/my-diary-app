@@ -113,25 +113,7 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .book-date{text-align:center;font:italic var(--text-xl) var(--font-serif);margin:var(--space-3) 0 var(--space-6)}
 .book-rule{height:var(--border-width);background:var(--paper-line);margin:0 12% var(--space-6)}
 .book-copy{font:italic var(--text-md)/var(--leading-relaxed) var(--font-serif)}
-/* The plant sits after the last line (never over the text) and rests at the bottom of short pages. */
-.book{display:flex;flex-direction:column}
-.book-branch{flex:none;align-self:flex-end;margin:auto 0 calc(var(--space-5) - var(--space-16));padding-top:var(--space-4);width:var(--space-24);height:auto;aspect-ratio:110/130;opacity:.75;color:var(--leaf)}
-/* Book appearance (palette): paper, font, plant */
-.book[data-paper=rose]{--paper:var(--paper-rose);--paper-ink:var(--paper-rose-ink);--muted:var(--paper-rose-muted);--paper-line:var(--paper-rose-line);--paper-margin:var(--paper-rose-margin);--paper-edge:var(--paper-rose-edge);--paper-spine:var(--paper-rose-spine);--leaf:var(--paper-rose-leaf);--leaf-stem:var(--paper-rose-stem)}
-.book[data-paper=cream]{--paper:var(--paper-cream);--paper-ink:var(--paper-cream-ink);--muted:var(--paper-cream-muted);--paper-line:var(--paper-cream-line);--paper-margin:var(--paper-cream-margin);--paper-edge:var(--paper-cream-edge);--paper-spine:var(--paper-cream-spine);--leaf:var(--paper-cream-leaf);--leaf-stem:var(--paper-cream-stem)}
-.book[data-paper=lavender]{--paper:var(--paper-lavender);--paper-ink:var(--paper-lavender-ink);--muted:var(--paper-lavender-muted);--paper-line:var(--paper-lavender-line);--paper-margin:var(--paper-lavender-margin);--paper-edge:var(--paper-lavender-edge);--paper-spine:var(--paper-lavender-spine);--leaf:var(--paper-lavender-leaf);--leaf-stem:var(--paper-lavender-stem)}
-.book[data-paper=night]{--paper:var(--paper-night);--paper-ink:var(--paper-night-ink);--muted:var(--paper-night-muted);--paper-line:var(--paper-night-line);--paper-margin:var(--paper-night-margin);--paper-edge:var(--paper-night-edge);--paper-spine:var(--paper-night-spine);--leaf:var(--paper-night-leaf);--leaf-stem:var(--paper-night-stem)}
-.book[data-font=sans] .book-date,.book[data-font=sans] .book-title,.book[data-font=sans] .book-copy{font-family:var(--font-sans);font-style:normal}
-.book[data-branch=off] .book-branch{display:none}
-.book-look-btn{border-radius:var(--radius-round)}
-.look-row{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-5)}
-.bg-swatch.paper-swatch{border-radius:var(--radius-round)}
-.bg-swatch.paper-swatch[data-paper=classic]{background:var(--paper)}
-.bg-swatch.paper-swatch[data-paper=rose]{background:var(--paper-rose)}
-.bg-swatch.paper-swatch[data-paper=cream]{background:var(--paper-cream)}
-.bg-swatch.paper-swatch[data-paper=lavender]{background:var(--paper-lavender)}
-.bg-swatch.paper-swatch[data-paper=night]{background:var(--paper-night)}
-.dialog-title{margin:0 0 var(--space-4);font-size:var(--text-md);letter-spacing:var(--tracking-snug)}
+.book-branch{position:absolute;right:var(--space-6);bottom:var(--space-5);width:var(--space-24);height:auto;aspect-ratio:110/130;opacity:.75;color:var(--leaf)}
 .book-controls{display:grid;grid-template-columns:var(--control-h) 1fr var(--control-h);align-items:center;gap:var(--space-3);max-width:var(--reading-max);margin:var(--space-6) auto 0}
 .book-controls .icon-btn{border-radius:var(--radius-round)}
 .page-num{font-size:var(--text-sm);color:var(--muted);text-align:center}
@@ -200,8 +182,8 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .attach{flex:1 1 0;min-width:0;width:auto}
 .book-wrap{padding:var(--space-4) var(--space-3)}
 .book{min-height:calc(var(--book-min-h) - var(--space-10));padding:var(--space-12) var(--space-8)}
-.book-branch{margin-bottom:calc(var(--space-5) - var(--space-12))}
 .book-date{font-size:var(--text-lg)}
+.book-copy{font-size:var(--text-base)}
 .card-pad{padding:var(--space-4)}
 }
 
@@ -411,8 +393,7 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .rich [data-align=justify]{text-align:justify}
 .rich ol>li{padding-left:var(--space-1)}
 
-/* ---- Entry text size (data-size on .rich; tokens --entry-text-*; no data-size = the default from Settings) ---- */
-.rich{font-size:var(--entry-text-default)}
+/* ---- Entry text size (data-size on .rich; tokens --entry-text-*) ---- */
 .rich[data-size="7"]{font-size:var(--entry-text-7)}
 .rich[data-size="8"]{font-size:var(--entry-text-8)}
 .rich[data-size="9"]{font-size:var(--entry-text-9)}
@@ -423,10 +404,6 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .rich[data-size="14"]{font-size:var(--entry-text-14)}
 .rich[data-size="15"]{font-size:var(--entry-text-15)}
 .rich[data-size="16"]{font-size:var(--entry-text-16)}
-.rich[data-size="17"]{font-size:var(--entry-text-17)}
-.rich[data-size="18"]{font-size:var(--entry-text-18)}
-.rich[data-size="19"]{font-size:var(--entry-text-19)}
-.rich[data-size="20"]{font-size:var(--entry-text-20)}
 .size-select{width:auto;min-width:calc(var(--control-h) * 4)}
 
 /* ---- Zoom (Settings → Appearance) ---- */

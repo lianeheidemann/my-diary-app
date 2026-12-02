@@ -20,7 +20,7 @@ pages.settings = {
       ${section('moon', 'settings.appearance',
         row('settings.theme', '', choice('set-theme', 'dark', theme, t('settings.dark')) + choice('set-theme', 'light', theme, t('settings.light'))) +
         row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))) +
-        pages.settings.zoomRow() + pages.settings.textSizeRow())}
+        pages.settings.zoomRow())}
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
       ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`,
         `<button class="settings-help" id="security-help" type="button" aria-label="${t('lock.help')}" title="${t('lock.help')}">${I('help')}</button>`)}
@@ -40,13 +40,6 @@ pages.settings = {
       </div></div>`;
   },
   zoomText: pct => fmtNum(pct / 100, { style: 'percent' }),
-
-  /** Default text size of the entries that have no size of their own. */
-  textSizeRow() {
-    const n = currentTextSize();
-    return `<div class="settings-row"><div><label for="set-text-size"><strong>${t('settings.textSize')}</strong></label><p class="muted">${t('settings.textSizeHint')}</p></div>
-      <div class="settings-control"><select class="input size-select" id="set-text-size">${FONT_SIZES.map(v => `<option value="${v}"${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></div></div>`;
-  },
 
   mountZoom() {
     const range = document.getElementById('set-zoom');
@@ -213,8 +206,6 @@ pages.settings = {
     pages.settings.mountSecurity();
     document.getElementById('security-help').addEventListener('click', () => infoDialog(t('lock.note')));   // the note about the PIN lives behind the "?"
     pages.settings.mountZoom();
-    const sizeSel = document.getElementById('set-text-size');
-    sizeSel.addEventListener('change', () => { const n = Number(sizeSel.value); applyTextSize(n); saveTextSize(n); toast(t('settings.textSizeSaved')); });
     const nameInput = document.getElementById('set-name');
     const saveName = async () => {
       const value = nameInput.value.trim();

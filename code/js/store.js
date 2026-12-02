@@ -55,7 +55,7 @@ const store = (() => {
       ...(e.titleKey ? { titleKey: e.titleKey } : {}), ...(e.bodyKey ? { bodyKey: e.bodyKey } : {}),
       tags: Array.isArray(e.tags) ? e.tags : [], images: Array.isArray(e.images) ? e.images : [],
       background: typeof e.background === 'string' ? e.background : '',
-      fontSize: Number.isInteger(e.fontSize) && e.fontSize >= 7 && e.fontSize <= 20 ? e.fontSize : null,
+      fontSize: Number.isInteger(e.fontSize) && e.fontSize >= 7 && e.fontSize <= 16 ? e.fontSize : null,
       favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };
   }

@@ -22,9 +22,7 @@ All visual values live in **`code/styles/tokens.css`**. New screens and componen
 | `--gradient-accent` | Primary button and main shortcut background; goes from `--accent` to a 75% mix with `--accent-2`, so the text keeps 4.5:1 on both ends |
 | `--danger` | Destructive actions and errors |
 | `--paper*`, `--leaf*` | Book only: light paper in the light theme, dark plum paper in the dark theme |
-| `--entry-text-7` … `--entry-text-20` | Text size chosen per entry in the editor (7–20 px; default `--entry-text-default`), applied as `.rich[data-size="N"]` |
-| `--paper-rose` / `-cream` / `-lavender` / `-night` (+ `-ink`, `-muted`, `-line`, `-margin`, `-edge`, `-spine`, `-leaf`, `-stem`) | Book papers chosen with the palette in the Diary (same in both themes); `.book[data-paper=…]` maps them onto `--paper*`, `--muted` and `--leaf*`. "classic" uses `--paper*` of the theme |
-| `--entry-text-default` | Size of entries without their own size; set on `<html>` from Settings → Appearance (`applyTextSize`, 7–20, default 14) |
+| `--entry-text-7` … `--entry-text-16` | Text size chosen per entry in the editor (7–16 px; default `--text-base`), applied as `.rich[data-size="N"]` |
 | `--note-paper` | Light base under an entry image background (stays light in both themes) |
 | `--note-*` | Entry backgrounds chosen in the editor (same in both themes): `--note-rose`, `-peach`, `-lemon`, `-mint`, `-sky`, `-lavender`, `-lined`, `-dots`, `-sunset`, `-night`; their text colors `--note-ink`/`-muted`/`-accent` (and the `-night` versions); `--note-veil` over an image |
 
@@ -95,7 +93,6 @@ Use these classes before creating a new one:
 | `.btn` | Secondary button with a border |
 | `.btn-primary` (alias `.primary`) | Main button with gradient |
 | `.rich img[data-img]` | Photo placed in an entry's text: only the photo id is stored (see `js/editor.js`); `hydrateRichImages(root)` loads it from the store, a tap opens `openLightbox`; inline-block, follows the paragraph's alignment |
-| `.book[data-paper][data-font][data-branch]` | Book appearance (`bookLook()` / `bookLookDialog()` in `js/components.js`, store setting `bookLook`). The plant (`.book-branch`) is the last flex item of `.book`, so it never covers the text |
 | `.settings-help` | Round "?" button next to a section title (`extra` of `section()` in Settings); opens `infoDialog(message)` (one OK button, focus returns to the "?") |
 | `.new-banner` | Home only: wide "New entry" banner with the gradient, `--banner-min-h` tall, soft waves and a decorative feather (`--banner-feather`, `aria-hidden`) |
 | `.btn-icon` (alias `.icon-btn`) | Square icon-only button; add `.btn-round` for a round one |

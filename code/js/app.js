@@ -109,12 +109,6 @@ function applyZoom(pct) {
 }
 function saveZoom(pct) { try { localStorage.setItem('zoom', String(pct)); } catch (e) {} }
 applyZoom(currentZoom());
-
-/* ---- Default text size of the entries (Settings → Appearance), saved in localStorage ('textSize') ---- */
-function currentTextSize() { const n = Number(pref('textSize')); return FONT_SIZES.includes(n) ? n : DEFAULT_FONT_SIZE; }
-function applyTextSize(n) { document.documentElement.style.setProperty('--entry-text-default', `var(--entry-text-${n})`); }
-function saveTextSize(n) { try { localStorage.setItem('textSize', String(n)); } catch (e) {} }
-applyTextSize(currentTextSize());
 window.addEventListener('hashchange', render);
 lock.init();      // shows the lock screen first when a PIN is set
 render();
