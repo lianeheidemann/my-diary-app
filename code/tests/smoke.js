@@ -410,6 +410,54 @@ const THEMES = ['dark', 'light'];
     await context.close();
   }
 
+  // Note backgrounds: a preset, an image from the gallery, shown in the entry, the book and the grid.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`background: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('background: ' + msg); };
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-bg');
+    expect((await page.$$('#f-bg [data-bg]')).length === 11, '10 presets + no background');
+    await page.click('#f-bg [data-bg="mint"]');
+    expect(await page.$eval('#f-editor', el => el.classList.contains('nb-mint')), 'the editor shows the chosen background');
+    await page.fill('#f-title', 'Mint note');
+    await page.click('#f-body');
+    await page.keyboard.type('fresh');
+    await page.click('#save');
+    await page.waitForFunction(() => location.hash === '#home');
+    const id = await page.evaluate(async () => (await store.listEntries()).find(e => e.title === 'Mint note').id);
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.waitForSelector('.entry-view-body.nb-mint');
+    await page.goto(`${INDEX}#diary/${id}`);
+    await page.waitForSelector('.book.nb-mint');
+    expect(true, 'preset shown in the entry and the book');
+    // an image from the gallery
+    await page.goto(`${INDEX}#new/${id}`);
+    await page.waitForSelector('#pick-bg');
+    const png = Buffer.from(await page.evaluate(() => {
+      const c = Object.assign(document.createElement('canvas'), { width: 400, height: 300 });
+      const g = c.getContext('2d'); g.fillStyle = '#3a7bd5'; g.fillRect(0, 0, 400, 300);
+      return c.toDataURL('image/png').split(',')[1];
+    }), 'base64');
+    await page.setInputFiles('#pick-bg', { name: 'bg.png', mimeType: 'image/png', buffer: png });
+    await page.waitForFunction(() => document.getElementById('f-editor').style.getPropertyValue('--nb-img').startsWith('url("data:image/jpeg'));
+    expect((await page.getAttribute('#f-bg .nb-image', 'aria-checked')) === 'true', 'the uploaded image becomes the selected background');
+    await page.click('#save');
+    await page.waitForSelector('.entry-view-body.nb-image');
+    await page.waitForFunction(() => document.querySelector('.entry-view-body').style.getPropertyValue('--nb-img').startsWith('url("data:'));
+    expect(true, 'image background shown in the entry');
+    await page.evaluate(() => store.setSetting('view', { mode: 'grid', sort: 'newest', tag: '' }));
+    await page.goto(`${INDEX}#notes`);
+    await page.waitForSelector('.entry-card.nb-image');
+    expect(true, 'grid card shows the background');
+    // removing the background deletes the stored image
+    const imgId = (await page.evaluate(async id => (await store.getEntry(id)).background, id)).slice(4);
+    await page.evaluate(id => store.saveEntry({ id, background: '' }), id);
+    expect((await page.evaluate(i => store.getImage(i), imgId)) == null, 'a replaced background image is deleted');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -465,5 +513,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -19,6 +19,11 @@ pages.new = {
     const images = e ? e.images : [];
     const tags = await store.listTags();
     const chosen = new Set(e ? e.tags : []);
+    const bg = e ? e.background : '';
+    const swatch = (value, cls, label, content = '') => `<button class="bg-swatch ${cls}" type="button" role="radio" data-bg="${esc(value)}" aria-checked="${value === bg}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
+    const swatches = swatch('', 'bg-none', 'bg.none', I('close'))
+      + NOTE_BACKGROUNDS.map(n => swatch(n, noteBgClass(n), 'bg.' + n)).join('')
+      + (bg.startsWith('img:') ? swatch(bg, 'nb nb-image', 'bg.image').replace('<button ', `<button${noteBgAttr(bg)} `) : '');
     const tagChip = tag => `<button class="chip${chosen.has(tag.id) ? ' selected' : ''}" type="button" data-tag="${esc(tag.id)}" aria-pressed="${chosen.has(tag.id)}">${esc(tagName(tag))}</button>`;
     return `<div class="panel card-pad"><form class="form-stack" id="entry-form" data-id="${editing ? esc(e.id) : ''}" data-images="${esc(JSON.stringify(images))}" novalidate>
       ${editing ? `<p class="muted form-note">${t('edit.note')}</p>` : ''}
@@ -28,8 +33,11 @@ pages.new = {
         <input id="f-title" class="input" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholder')}"></div>
       <div class="field"><span class="field-label" id="f-body-label">${t('new.body')}</span>
         ${richToolbar()}
-        <div class="editor"><div id="f-body" class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
+        <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body" class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
+      <div class="field"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
+        <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
+          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></div>
       <div class="field"><span class="field-label" id="f-tags-label">${t('new.tags')}</span>
         <div class="tag-picker" id="f-tags" role="group" aria-labelledby="f-tags-label">${tags.map(tagChip).join('')}<button class="chip chip-add" id="tag-add" type="button">${t('tags.new')}</button></div></div>
       <div class="photo-grid" id="f-photos"></div>
@@ -74,6 +82,35 @@ pages.new = {
     });
     showPhotos();
 
+    // Background: a preset, none, or an image from the gallery (resized and stored like a photo).
+    const editorBox = document.getElementById('f-editor');
+    const bgPicker = document.getElementById('f-bg');
+    const setBg = value => {
+      editorBox.dataset.bg = value;
+      editorBox.className = ('editor ' + noteBgClass(value)).trim();
+      editorBox.style.removeProperty('--nb-img');
+      if (value.startsWith('img:')) { editorBox.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(editorBox.parentElement); }
+      else delete editorBox.dataset.bgImg;
+      bgPicker.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-checked', b.dataset.bg === value));
+    };
+    bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });
+    const bgInput = document.getElementById('pick-bg');
+    bgInput.addEventListener('change', async () => {
+      const file = bgInput.files && bgInput.files[0];
+      bgInput.value = '';
+      if (!file) return;
+      try {
+        const value = 'img:' + await store.saveImage(await resizeImage(file));
+        bgPicker.querySelector('.nb-image')?.remove();
+        bgPicker.querySelector('.bg-upload').insertAdjacentHTML('beforebegin',
+          `<button class="bg-swatch nb nb-image" type="button" role="radio" data-bg="${esc(value)}"${noteBgAttr(value)} aria-checked="false" aria-label="${t('bg.image')}" title="${t('bg.image')}"></button>`);
+        hydrateNoteBackgrounds(bgPicker);
+        setBg(value);
+      } catch (err) {
+        toast(t('photo.failed'));
+      }
+    });
+
     // Tags: chips toggle; "+ New tag" creates one and selects it.
     const picker = document.getElementById('f-tags');
     const toggle = b => { const on = !b.classList.contains('selected'); b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); };
@@ -94,6 +131,7 @@ pages.new = {
         title: document.getElementById('f-title').value.trim(),
         body,
         images,
+        background: editorBox.dataset.bg || '',
         tags: [...picker.querySelectorAll('[data-tag].selected')].map(b => b.dataset.tag),
         titleKey: undefined,
         bodyKey: undefined,

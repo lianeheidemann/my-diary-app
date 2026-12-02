@@ -34,6 +34,25 @@
   --leaf: #da82a9;
   --leaf-stem: #c85f91;
 
+  /* ---- Note backgrounds (chosen per entry; same in both themes, like the book paper) */
+  --note-ink: #34242d;          /* text on the light backgrounds */
+  --note-muted: #7a6670;        /* secondary text on the light backgrounds */
+  --note-accent: #c42a70;       /* checklist and highlights on the light backgrounds */
+  --note-ink-night: #f4f1ff;    /* text on "night" */
+  --note-muted-night: #b7b2d6;
+  --note-accent-night: #f59cc4;
+  --note-rose: #fde4ee;
+  --note-peach: #ffe6d5;
+  --note-lemon: #fff5c7;
+  --note-mint: #dcf4e6;
+  --note-sky: #dcebfb;
+  --note-lavender: #ebe3fb;
+  --note-lined: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.75em - var(--border-width)), #e4ced8 calc(1.75em - var(--border-width)), #e4ced8 1.75em), #fffafc;
+  --note-dots: radial-gradient(circle, #d9c2ce 1.2px, transparent 1.6px) 0 0 / 16px 16px, #fffafc;
+  --note-sunset: linear-gradient(160deg, #ffdbe9, #ffe8d4 55%, #fff4cc);
+  --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
+  --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
+
   /* ---- Typography ------------------------------------------------------ */
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;

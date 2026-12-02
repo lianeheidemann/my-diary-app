@@ -26,7 +26,7 @@ pages.notes = {
   /** Card with date, title and the start of the text. */
   gridCard(e) {
     const text = entryText(e);
-    return `<a class="entry entry-card" href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
+    return `<a class="entry entry-card ${noteBgClass(e.background)}"${noteBgAttr(e.background)} href="#entry/${encodeURIComponent(e.id)}" data-id="${esc(e.id)}">
       <div class="entry-card-top"><span class="entry-card-date">${dateMed(fromIso(e.date))}</span>
         <button class="star${e.favorite ? ' on' : ''}" type="button" aria-label="${t('action.favorite')}" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'}</button></div>
       <strong>${esc(entryTitle(e))}</strong>

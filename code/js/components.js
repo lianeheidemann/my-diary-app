@@ -104,6 +104,20 @@ const VIEW_ROUTES = { book: '#diary', list: '#notes', grid: '#notes', timeline: 
 async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSetting('view', {})) }; }
 async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
 
+/* ---- Note backgrounds (entry.background: '' | preset | 'img:<imageId>') ---- */
+const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night'];
+/** CSS classes for a background ('' for none). */
+const noteBgClass = bg => (!bg ? '' : bg.startsWith('img:') ? 'nb nb-image' : NOTE_BACKGROUNDS.includes(bg) ? 'nb nb-' + bg : '');
+/** Extra attribute marking an image background, loaded afterwards by hydrateNoteBackgrounds. */
+const noteBgAttr = bg => (bg && bg.startsWith('img:') ? ` data-bg-img="${esc(bg.slice(4))}"` : '');
+/** Puts the stored images into the elements that use an image background. */
+async function hydrateNoteBackgrounds(root) {
+  for (const el of root.querySelectorAll('[data-bg-img]')) {
+    const url = await store.getImage(el.dataset.bgImg);
+    if (url) el.style.setProperty('--nb-img', `url("${url}")`);
+  }
+}
+
 /* ---- Photos ---- */
 const MAX_PHOTOS = 10;
 const PHOTO_MAX_SIDE = 1600;     // px of the longest side after resizing

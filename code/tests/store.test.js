@@ -98,6 +98,16 @@ const tests = {
     await store.deleteEntry(e.id);                                   // deleting the entry deletes its photos
     assert.ok(!Object.keys(mem).some(k => k.includes(img2)));
   },
+  async 'background: kept, replaced image is deleted, exported in backups'() {
+    const { store } = freshStore();
+    const img = await store.saveImage('data:image/jpeg;base64,DDDD');
+    const e = await store.saveEntry({ date: '2026-12-10', body: 'x', background: 'img:' + img });
+    assert.equal((await store.getEntry(e.id)).background, 'img:' + img);
+    assert.equal(Object.keys((await store.exportAll()).images).includes(img), true);
+    await store.saveEntry({ id: e.id, background: 'mint' });            // switching to a preset deletes the old image
+    assert.equal(await store.getImage(img), null);
+    assert.equal((await store.getEntry('demo-1')).background, '');      // entries without one get ''
+  },
   async 'backup: export and import on another device'() {
     const a = freshStore();
     const img = await a.store.saveImage('data:image/jpeg;base64,CCCC');

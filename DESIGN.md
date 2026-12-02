@@ -21,6 +21,7 @@ All visual values live in **`code/styles/tokens.css`**. New screens and componen
 | `--gradient-accent` | Primary button and main shortcut background |
 | `--danger` | Destructive actions and errors |
 | `--paper*`, `--leaf*` | Book only (same in both themes) |
+| `--note-*` | Entry backgrounds chosen in the editor (same in both themes): `--note-rose`, `-peach`, `-lemon`, `-mint`, `-sky`, `-lavender`, `-lined`, `-dots`, `-sunset`, `-night`; their text colors `--note-ink`/`-muted`/`-accent` (and the `-night` versions); `--note-veil` over an image |
 
 The **dark theme is the default** (`<html data-theme="dark">`); light is optional via the theme button. The dark theme redefines the same variables in `[data-theme=dark]`. Components never test the theme — they only use the variables.
 
@@ -102,6 +103,7 @@ Use these classes before creating a new one:
 | `tf('key', {value})` | i18n text with values (`{n} photos`) |
 | `.visually-hidden` | Hides an element (e.g. an `<input type="file">` opened by a `<label>`) without removing it from screen readers |
 
+| `.nb` + `.nb-<name>` | Entry background (`noteBgClass(entry.background)`); it also redefines `--ink`, `--muted`, `--accent` and `--line` inside, so components stay readable. Image backgrounds: `.nb-image` + `noteBgAttr()`, loaded by `hydrateNoteBackgrounds()` |
 | `.rich` | Formatted entry text (paragraphs, lists, checklist); `richToolbar()` + `mountRichEditor()` build the editor |
 
 Text typed by the user always goes through `esc()` before going into HTML; an entry's formatted text goes through `sanitizeHtml()` (via `entryHtml()`).

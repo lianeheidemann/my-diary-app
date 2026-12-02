@@ -66,3 +66,6 @@ Rules for every step: follow AGENTS.md/DESIGN.md · new text in `js/i18n.js` (en
 
 ## English codebase
 - [x] 31. **Translate to English.** Documentation, comments, file and folder names, routes (`#home`, `#entry/<id>`…), preference keys and the Java package in English, keeping the old routes, keys and stored data working. Files: all documentation and code files.
+
+## Extras
+- [x] 32. **Entry backgrounds.** In the editor, choose one of 10 backgrounds (rose, peach, lemon, mint, sky, lavender, lined paper, dotted paper, sunset, night) or an image from the gallery; shown in the entry, the book and the grid cards. Files: `styles/tokens.css`, `styles/app.css`, `js/components.js`, `js/store.js`, `js/pages/new.js`, `entry.js`, `diary.js`, `notes.js`, `../../DESIGN.md`.

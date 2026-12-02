@@ -319,3 +319,36 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .timeline-items{display:grid;gap:var(--space-3);margin-left:var(--space-2);padding-left:var(--space-6);border-left:var(--border-width-strong) solid var(--line)}
 .timeline-item{position:relative}
 .timeline-item:before{content:"";position:absolute;top:50%;left:calc(-1 * (var(--space-6) + var(--border-width-strong) / 2 + var(--space-3) / 2));width:var(--space-3);height:var(--space-3);transform:translateY(-50%);border-radius:var(--radius-round);background:var(--accent);box-shadow:0 0 0 var(--space-1) var(--bg)}
+
+/* ---- Note backgrounds (.nb + .nb-<name>; tokens --note-*) ---- */
+.nb{color:var(--note-ink);--ink:var(--note-ink);--muted:var(--note-muted);--accent:var(--note-accent);--accent-soft:color-mix(in srgb,var(--note-accent) 14%,transparent);--line:color-mix(in srgb,var(--note-ink) 18%,transparent)}
+.nb-rose{background:var(--note-rose)}
+.nb-peach{background:var(--note-peach)}
+.nb-lemon{background:var(--note-lemon)}
+.nb-mint{background:var(--note-mint)}
+.nb-sky{background:var(--note-sky)}
+.nb-lavender{background:var(--note-lavender)}
+.nb-lined{background:var(--note-lined);background-origin:content-box;background-attachment:local}
+.nb-dots{background:var(--note-dots)}
+.nb-sunset{background:var(--note-sunset)}
+.nb-night{background:var(--note-night);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
+.nb-image{background:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--paper)}
+.note-surface{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg)}
+.book.nb{color:var(--note-ink)}
+.book.nb-night{color:var(--note-ink-night)}
+.entry.entry-card.nb{border-color:var(--line)}
+.entry.entry-card.nb .entry-card-text{color:var(--muted)}
+
+/* Background picker (editor) */
+.bg-picker{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.bg-swatch{position:relative;width:var(--control-h);height:var(--control-h);flex:none;display:grid;place-items:center;padding:0;border:var(--border);border-radius:var(--radius-md);color:var(--muted);cursor:pointer;overflow:hidden}
+.bg-swatch[aria-checked=true]{border:var(--border-strong);box-shadow:var(--focus-ring)}
+.bg-swatch[aria-checked=true]:after{content:"✓";position:absolute;right:var(--space-1);bottom:0;font-size:var(--text-xs);font-weight:var(--weight-bold);color:var(--accent)}
+.bg-swatch.nb[aria-checked=true]:after{color:var(--note-accent)}
+.bg-swatch.nb-night[aria-checked=true]:after{color:var(--note-accent-night)}
+.bg-swatch .ico{width:var(--icon-sm);height:var(--icon-sm)}
+.bg-swatch:not(.nb){background:var(--surface)}
+.bg-none .ico{opacity:.6}
+.bg-upload{border-style:dashed;color:var(--accent)}
+.bg-swatch.nb-image{background:var(--nb-img,none) center/cover no-repeat,var(--paper)}
+.nb-image .rich,.nb-image.rich{text-shadow:0 0 var(--space-2) var(--paper)}

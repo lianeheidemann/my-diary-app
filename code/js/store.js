@@ -9,6 +9,7 @@
 
    Data format: { schemaVersion, entries: [Entry], tags: [Tag], settings: {} }
    Entry: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
+            background ('' | preset name | 'img:<imageId>'),
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
    Photo: data URL (image/jpeg), stored separately, by id.
@@ -45,9 +46,12 @@ const store = (() => {
       id: e.id, date: e.date, title: e.title || '', body: e.body || '',
       ...(e.titleKey ? { titleKey: e.titleKey } : {}), ...(e.bodyKey ? { bodyKey: e.bodyKey } : {}),
       tags: Array.isArray(e.tags) ? e.tags : [], images: Array.isArray(e.images) ? e.images : [],
+      background: typeof e.background === 'string' ? e.background : '',
       favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };
   }
+  /** Photos an entry owns: its attachments plus its background image, if any. */
+  const ownedImages = e => (e.images || []).concat(e.background && e.background.startsWith('img:') ? [e.background.slice(4)] : []);
   const seed = () => ({ schemaVersion: SCHEMA_VERSION, entries: SEED_ENTRIES.map(normalizeEntry), tags: copy(SEED_TAGS), settings: {} });
 
   /* Format migrations: MIGRATIONS[n] goes from version n to n+1. */
@@ -177,7 +181,7 @@ const store = (() => {
       return copy(list);
     },
     async getEntry(id) { return copy((await load()).entries.find(e => e.id === id) || null); },
-    /** Creates (no id) or updates (with id). Photos removed from the entry are deleted. */
+    /** Creates (no id) or updates (with id). Photos removed from the entry (attachments or background) are deleted. */
     async saveEntry(entry) {
       const data = await load();
       const i = entry.id ? data.entries.findIndex(e => e.id === entry.id) : -1;
@@ -185,7 +189,7 @@ const store = (() => {
       const saved = normalizeEntry({ ...(before || {}), ...entry, id: entry.id || newId('e'), updatedAt: now() });
       if (i >= 0) data.entries[i] = saved; else data.entries.push(saved);
       await persist();
-      if (before) for (const img of before.images || []) if (!saved.images.includes(img)) await backend.deleteImage(img);
+      if (before) { const keep = ownedImages(saved); for (const img of ownedImages(before)) if (!keep.includes(img)) await backend.deleteImage(img); }
       return copy(saved);
     },
     async deleteEntry(id) {
@@ -193,7 +197,7 @@ const store = (() => {
       const e = data.entries.find(x => x.id === id);
       data.entries = data.entries.filter(x => x.id !== id);
       await persist();
-      for (const img of (e && e.images) || []) await backend.deleteImage(img);
+      for (const img of e ? ownedImages(e) : []) await backend.deleteImage(img);
     },
 
     /* ---------- Tags ---------- */
@@ -234,7 +238,7 @@ const store = (() => {
     async exportAll() {
       const data = await load();
       const all = await backend.allImages();
-      const used = new Set(data.entries.flatMap(e => e.images));
+      const used = new Set(data.entries.flatMap(ownedImages));
       const images = Object.fromEntries(Object.entries(all).filter(([id]) => used.has(id)));
       return { app: 'my-diary', format: BACKUP_FORMAT, schemaVersion: SCHEMA_VERSION, exportedAt: now(), data: copy(data), images };
     },

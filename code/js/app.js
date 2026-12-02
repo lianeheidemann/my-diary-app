@@ -70,6 +70,7 @@ async function render() {
   document.getElementById('lang')?.addEventListener('click', toggleLang);
   document.querySelectorAll('[data-version]').forEach(e => { e.textContent = t('app.name') + ' v' + APP_VERSION; });
   bindEntryCards(document.getElementById('main'));
+  hydrateNoteBackgrounds(document.getElementById('main'));
   if (p.mount) p.mount(param);
   window.scrollTo(0, 0);
 }

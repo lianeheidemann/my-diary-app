@@ -18,7 +18,7 @@ pages.diary = {
       ? `<button class="icon-btn" type="button" data-go="${esc(to.id)}" aria-label="${t(label)}">${I(icon)}</button>`
       : `<button class="icon-btn" type="button" disabled aria-label="${t(label)}">${I(icon)}</button>`;
     return `<div class="panel book-wrap" id="book" data-prev="${prev ? esc(prev.id) : ''}" data-next="${next ? esc(next.id) : ''}">
-      <article class="book" aria-live="polite">
+      <article class="book ${noteBgClass(e.background)}"${noteBgAttr(e.background)} aria-live="polite">
         <div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
