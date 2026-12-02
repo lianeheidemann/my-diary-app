@@ -184,7 +184,6 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .book-wrap{padding:var(--space-4) var(--space-3)}
 .book{min-height:calc(var(--book-min-h) - var(--space-10));padding:var(--space-12) var(--space-8)}
 .book-date{font-size:var(--text-lg)}
-.book-copy{font-size:var(--text-base)}
 .card-pad{padding:var(--space-4)}
 }
 
@@ -394,7 +393,12 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .rich [data-align=justify]{text-align:justify}
 .rich ol>li{padding-left:var(--space-1)}
 
-/* ---- Entry text size (data-size on .rich; tokens --entry-text-*) ---- */
+/* ---- Entry text size (data-size on .rich; tokens --entry-text-*; no data-size = the default from Settings) ---- */
+.rich{font-size:var(--entry-text-default)}
+/* Font of the entries (Settings → Appearance; <html data-entry-font>; none = sans on pages, serif italic in the book) */
+html[data-entry-font=sans] .rich{font-family:var(--font-sans);font-style:normal}
+html[data-entry-font=serif] .rich{font-family:var(--font-serif)}
+html[data-entry-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .rich[data-size="7"]{font-size:var(--entry-text-7)}
 .rich[data-size="8"]{font-size:var(--entry-text-8)}
 .rich[data-size="9"]{font-size:var(--entry-text-9)}
@@ -405,6 +409,10 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .rich[data-size="14"]{font-size:var(--entry-text-14)}
 .rich[data-size="15"]{font-size:var(--entry-text-15)}
 .rich[data-size="16"]{font-size:var(--entry-text-16)}
+.rich[data-size="17"]{font-size:var(--entry-text-17)}
+.rich[data-size="18"]{font-size:var(--entry-text-18)}
+.rich[data-size="19"]{font-size:var(--entry-text-19)}
+.rich[data-size="20"]{font-size:var(--entry-text-20)}
 .size-select{width:auto;min-width:calc(var(--control-h) * 4)}
 
 /* ---- Zoom (Settings → Appearance) ---- */

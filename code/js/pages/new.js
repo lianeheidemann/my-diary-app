@@ -36,7 +36,7 @@ pages.new = {
         <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
       <div class="field"><label for="f-size">${t('new.size')}</label>
-        <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: DEFAULT_FONT_SIZE })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+        <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="field"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
         <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
           <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></div>

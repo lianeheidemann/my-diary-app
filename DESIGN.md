@@ -22,7 +22,8 @@ All visual values live in **`code/styles/tokens.css`**. New screens and componen
 | `--gradient-accent` | Primary button and main shortcut background; goes from `--accent` to a 75% mix with `--accent-2`, so the text keeps 4.5:1 on both ends |
 | `--danger` | Destructive actions and errors |
 | `--paper*`, `--leaf*` | Book only: light paper in the light theme, dark plum paper in the dark theme |
-| `--entry-text-7` … `--entry-text-16` | Text size chosen per entry in the editor (7–16 px; default `--text-base`), applied as `.rich[data-size="N"]` |
+| `--entry-text-7` … `--entry-text-20` | Text size chosen per entry in the editor (7–20 px; default `--entry-text-default`, set from Settings → Appearance with `applyTextSize`), applied as `.rich[data-size="N"]` |
+| `--font-mono` | "Typewriter" font of the entries (Settings → Appearance → Font of the entries; `<html data-entry-font="sans|serif|mono">`, none = Default) |
 | `--note-paper` | Light base under an entry image background (stays light in both themes) |
 | `--note-*` | Entry backgrounds chosen in the editor (same in both themes): `--note-rose`, `-peach`, `-lemon`, `-mint`, `-sky`, `-lavender`, `-lined`, `-dots`, `-sunset`, `-night`; their text colors `--note-ink`/`-muted`/`-accent` (and the `-night` versions); `--note-veil` over an image |
 

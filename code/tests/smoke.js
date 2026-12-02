@@ -441,8 +441,9 @@ function a11yAudit() {
     const size = sel => page.$eval(sel, el => getComputedStyle(el).fontSize);
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#f-size');
-    expect((await page.$$eval('#f-size option', o => o.map(x => x.value))).join() === ',7,8,9,10,11,12,13,14,15,16', 'options: default + 7 to 16');
-    expect((await size('#f-body')) === '15px', 'default size is 15px');
+    expect((await page.$$eval('#f-size option', o => o.map(x => x.value))).join() === ',7,8,9,10,11,12,13,14,15,16,17,18,19,20', 'options: default + 7 to 20');
+    expect((await size('#f-body')) === '14px', 'default size is 14px');
+    expect((await page.textContent('#f-size option')).includes('14'), 'the "Default" option shows 14');
     await page.selectOption('#f-size', '9');
     expect((await size('#f-body')) === '9px', 'the editor previews the chosen size');
     await page.fill('#f-title', 'Small text');
@@ -466,8 +467,39 @@ function a11yAudit() {
     await page.click('#save');
     await page.waitForSelector('.entry-view');
     expect((await page.evaluate(async i => (await store.getEntry(i)).fontSize, id)) === null, '"Default" saves null');
+    // Settings → Appearance: font and default size of the entries
+    const fam = sel => page.$eval(sel, el => getComputedStyle(el).fontFamily + '|' + getComputedStyle(el).fontStyle);
+    await page.goto(`${INDEX}#diary/${id}`);
+    await page.waitForSelector('.book-copy');
+    const bookDefault = await fam('.book-copy');
+    expect(/Georgia/.test(bookDefault) && bookDefault.endsWith('italic'), `"Default" font keeps the book in serif italic, got ${bookDefault}`);
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#set-text-size');
+    expect((await page.inputValue('#set-text-size')) === '14' && (await page.$$('#set-text-size option')).length === 14, 'Settings offers sizes 7 to 20, 14 selected');
+    expect((await page.$$eval('[data-set-font]', els => els.map(e => e.dataset.setFont + ':' + e.getAttribute('aria-pressed')))).join() === 'default:true,sans:false,serif:false,mono:false', 'font choices, Default selected');
+    await page.click('[data-set-font="mono"]');
+    await page.selectOption('#set-text-size', '18');
+    await page.waitForSelector('.toast');
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.reload();
+    await page.waitForSelector('.entry-view-body');
+    expect((await size('.entry-view-body')) === '18px' && /mono/i.test(await fam('.entry-view-body')), 'an entry without its own size uses 18px and the typewriter font, also after reloading');
+    await page.goto(`${INDEX}#diary/${id}`);
+    await page.waitForSelector('.book-copy');
+    const bookMono = await fam('.book-copy');
+    expect((await size('.book-copy')) === '18px' && /mono/i.test(bookMono) && bookMono.endsWith('normal'), `the book follows the font and size, got ${bookMono}`);
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-size');
+    expect((await page.textContent('#f-size option')).includes('18') && (await size('#f-body')) === '18px' && /mono/i.test(await fam('#f-body')), 'the editor shows "Default (18)" and uses the font');
+    expect(!/mono/i.test(await fam('#f-title')), 'the title field and the rest of the app keep their font');
+    await page.evaluate(async i => { await store.saveEntry({ id: i, fontSize: 10 }); }, id);
+    await page.goto(`${INDEX}#entry/${id}`);
+    await page.reload();
+    await page.waitForSelector('.entry-view-body');
+    expect((await size('.entry-view-body')) === '10px', 'an entry with its own size keeps it');
+    await page.evaluate(() => { localStorage.removeItem('textSize'); localStorage.removeItem('textFont'); });
     // checklist box stays on the text line at 7 and 16
-    for (const n of [7, 16]) {
+    for (const n of [7, 20]) {
       await page.evaluate(async ([i, n]) => { await store.saveEntry({ id: i, fontSize: n, body: '<ul data-type="checklist"><li>item</li></ul>' }); }, [id, n]);
       await page.goto(`${INDEX}#entry/${id}`);
       await page.reload();

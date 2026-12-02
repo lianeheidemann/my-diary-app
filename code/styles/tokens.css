@@ -55,7 +55,7 @@
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
 
-  /* ---- Entry text size (chosen per entry in the editor; default = --text-base) */
+  /* ---- Entry text size (7–20, chosen per entry in the editor; the default comes from Settings) */
   --entry-text-7: 7px;
   --entry-text-8: 8px;
   --entry-text-9: 9px;
@@ -66,10 +66,16 @@
   --entry-text-14: 14px;
   --entry-text-15: 15px;
   --entry-text-16: 16px;
+  --entry-text-17: 17px;
+  --entry-text-18: 18px;
+  --entry-text-19: 19px;
+  --entry-text-20: 20px;
+  --entry-text-default: var(--entry-text-14);   /* entries without their own size; Settings → Appearance changes it */
 
   /* ---- Typography ------------------------------------------------------ */
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", "Courier New", monospace;   /* "typewriter" font of the entries */
 
   --text-2xs: 10px;   /* bottom navigation labels */
   --text-xs: 11px;    /* captions, uppercase labels */

@@ -137,9 +137,9 @@ async function hydrateNoteBackgrounds(root) {
   }
 }
 
-/* ---- Entry text size (entry.fontSize: 7–16 px, or null for the default) ---- */
-const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-const DEFAULT_FONT_SIZE = 15;
+/* ---- Entry text size (entry.fontSize: 7–20 px, or null for the default chosen in Settings) ---- */
+const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const DEFAULT_FONT_SIZE = 14;   // until the user picks another one in Settings (see currentTextSize in app.js)
 /** ` data-size="N"` for an entry with a chosen size, '' otherwise. */
 const fontSizeAttr = e => (e && FONT_SIZES.includes(e.fontSize) ? ` data-size="${e.fontSize}"` : '');
 

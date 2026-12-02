@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- **Text of the entries** in Settings → Appearance: the font (Default, Without serif, With serif or Typewriter) and the default size (7 to 20, 14 by default), saved on this device. They apply to the editor, the entry and the book; the rest of the app keeps its font. Each entry can now choose a size from 7 to 20.
+
 ### Changed
 - Book: the link under the page reads "Open page" ("Abrir página"); "Change view" was removed from the book (View is reached from Pages).
 - Entry screen: its title reads "Page" ("Página") instead of "Entry" ("Registro").
