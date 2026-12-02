@@ -9,7 +9,7 @@
 <h1 align="center">My Diary</h1>
 
 <p align="center">
-   <img width="200" src="https://github.com/user-attachments/assets/87f62317-c3c5-4709-a4a1-3fbdce1dfd3a" />
+   <img width="200" src="assets/badge/in-development-animated-v3-2.svg" />
 </p>
 
 <p align="center">
