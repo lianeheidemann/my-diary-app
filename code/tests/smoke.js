@@ -623,6 +623,27 @@ const THEMES = ['dark', 'light'];
     await ctx2.close();
   }
 
+  // Name: no fixed name; greeting and avatar follow Settings → Profile.
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`name: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('name: ' + msg); };
+    await page.goto(`${INDEX}#home`);
+    await page.waitForSelector('.welcome h2');
+    expect((await page.textContent('.welcome h2')) === 'Hi! How was your day?', 'without a name the greeting has no name');
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#set-name');
+    await page.fill('#set-name', 'Ana <b>');
+    await page.press('#set-name', 'Enter');
+    await page.waitForSelector('.toast:has-text("Name saved")');
+    await page.goto(`${INDEX}#home`);
+    await page.waitForSelector('.welcome h2');
+    expect((await page.textContent('.welcome h2')) === 'Hi, Ana <b>. How was your day?' && !(await page.$('.welcome h2 b')), 'the greeting uses the name, as plain text');
+    expect((await page.textContent('[data-avatar]')) === 'A', 'the avatar shows the initial');
+    await context.close();
+  }
+
   // Compatibility: Portuguese routes and preference keys used up to 1.6.0 still work.
   {
     const context = await browser.newContext();
@@ -678,5 +699,5 @@ const THEMES = ['dark', 'light'];
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + backup + migration + photos + old routes + calendar on 3 dates).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + entry flow + editor + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + backup + migration + photos + old routes + calendar on 3 dates).`);
 })().catch(e => { console.error(e); process.exit(1); });

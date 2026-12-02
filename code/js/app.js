@@ -73,6 +73,8 @@ async function render() {
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
   document.getElementById('theme')?.addEventListener('click', toggleTheme);
   document.getElementById('lang')?.addEventListener('click', toggleLang);
+  const name = await store.getSetting('name', '');
+  document.querySelectorAll('[data-avatar]').forEach(e => { e.innerHTML = name ? esc(name.trim().charAt(0).toLocaleUpperCase()) : I('user'); });
   document.querySelectorAll('[data-version]').forEach(e => { e.textContent = t('app.name') + ' v' + APP_VERSION; });
   bindEntryCards(document.getElementById('main'));
   hydrateNoteBackgrounds(document.getElementById('main'));
