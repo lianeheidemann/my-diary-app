@@ -3,6 +3,7 @@ package com.mydiary.app;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -178,6 +179,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Files chosen in the picker. With <input multiple> gallery apps answer with ClipData
+        (even for a single photo), which FileChooserParams.parseResult ignores. */
+    private static Uri[] pickedUris(int resultCode, Intent data) {
+        ClipData clip = data != null ? data.getClipData() : null;
+        if (clip != null && clip.getItemCount() > 0) {
+            Uri[] uris = new Uri[clip.getItemCount()];
+            for (int i = 0; i < uris.length; i++) uris[i] = clip.getItemAt(i).getUri();
+            return uris;
+        }
+        return WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+    }
+
     private void finishFileChooser(Uri[] result) {
         if (fileCallback != null) fileCallback.onReceiveValue(result);
         fileCallback = null;
@@ -189,8 +202,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         boolean ok = resultCode == RESULT_OK;
         if (requestCode == REQ_CHOOSE_FILE) {
-            Uri[] result = ok ? WebChromeClient.FileChooserParams.parseResult(resultCode, data) : null;
-            finishFileChooser(result);
+            finishFileChooser(ok ? pickedUris(resultCode, data) : null);
         } else if (requestCode == REQ_CAMERA) {
             finishFileChooser(ok && cameraUri != null ? new Uri[]{cameraUri} : null);
             cameraUri = null;

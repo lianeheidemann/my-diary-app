@@ -4,6 +4,14 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-02
+
+### Changed
+- Home screen: the search button was removed from the top (search is still on Notes, Calendar, Tags, Favorites and the other screens).
+
+### Fixed
+- Android: the gallery button under the editor did nothing, because the gallery returns the chosen photos as a list (multiple choice) and the app only read a single one. Now one or several photos are added.
+
 ## [2.2.0] - 2026-12-02
 
 ### Changed

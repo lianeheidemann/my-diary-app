@@ -80,6 +80,11 @@ function a11yAudit() {
       if (r.theme !== theme) failures.push(`${label} #${route}: theme "${r.theme}" instead of "${theme}"`);
       if (!r.lang.startsWith(lang)) failures.push(`${label} #${route}: language "${r.lang}" instead of "${lang}"`);
       for (const problem of await page.evaluate(a11yAudit)) failures.push(`${label} #${route}: ${problem}`);
+      if (route === 'home' || route === 'notes') {
+        checked++;
+        const hasSearch = !!(await page.$('.topbar a[href="#search"]'));
+        if (hasSearch !== (route === 'notes')) failures.push(`${label} #${route}: search button ${hasSearch ? 'should not be' : 'missing'} in the header`);
+      }
       checked++;
       const current = await page.$$eval('[data-nav][aria-current=page]', els => els.length);
       if (route.split('/')[0] in { home: 1, notes: 1, diary: 1, calendar: 1, tags: 1, favorites: 1 } && !current) failures.push(`${label} #${route}: no menu item marked aria-current`);
@@ -206,8 +211,11 @@ function a11yAudit() {
       const g = c.getContext('2d'); g.fillStyle = '#c42a70'; g.fillRect(0, 0, 2400, 1200);
       return c.toDataURL('image/png').split(',')[1];
     }), 'base64');
-    await page.setInputFiles('#pick-image', { name: 'photo.png', mimeType: 'image/png', buffer: png });
-    await page.waitForSelector('#f-photos img[src^="data:image/jpeg"]');
+    await page.setInputFiles('#pick-image', [{ name: 'a.png', mimeType: 'image/png', buffer: png }, { name: 'b.png', mimeType: 'image/png', buffer: png }]);
+    await page.waitForFunction(() => document.querySelectorAll('#f-photos img[src^="data:image/jpeg"]').length === 2);
+    expect(true, 'two photos picked at once are both added');
+    await page.click('#f-photos [data-remove] >> nth=1');
+    await page.waitForFunction(() => { const i = document.querySelectorAll('#f-photos img'); return i.length === 1 && i[0].complete && i[0].naturalWidth > 0; });
     const size = await page.evaluate(() => { const i = document.querySelector('#f-photos img'); return [i.naturalWidth, i.naturalHeight]; });
     expect(size[0] === 1600 && size[1] === 800, `photo should be resized to 1600×800, got ${size}`);
     await page.click('#save');                                     // photo only, no text: allowed
@@ -491,10 +499,11 @@ function a11yAudit() {
     const titles = () => page.$$eval('#search-results .entry-info strong', els => els.map(e => e.textContent));
     const search = async q => { await page.fill('#q', q); await page.waitForTimeout(50); };
     await page.goto(`${INDEX}#home`);
-    await page.waitForSelector('a[href="#search"]');
+    await page.waitForSelector('.entry-info');
     const dateLines = await page.$$eval('.entry-info > span', els => els.map(e => e.textContent.trim()));
     expect(dateLines.length === 3 && dateLines.every(s => /^\p{L}{3} · \d{4}$/u.test(s)), `card date lines should be "Tue · 2026", got ${JSON.stringify(dateLines)}`);
-    await page.click('a[href="#search"]');
+    await page.goto(`${INDEX}#notes`);                            // the home screen has no search button
+    await page.click('.topbar a[href="#search"]');
     await page.waitForSelector('#q');
     expect(await page.evaluate(() => document.activeElement.id === 'q'), 'search field should get the focus');
     await search('tech');
