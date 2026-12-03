@@ -9,6 +9,14 @@
 <h1 align="center">My Diary</h1>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/badge/badge_completed-dark-v2.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/badge/badge-completed-light-v2.svg">
+    <img width="260" src="assets/badge/badge-completed-light-v2.svg" alt="Completed">
+  </picture>
+</p>
+
+<p align="center">
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Adevelop"><img alt="Android build — develop" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20develop"></a>
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Amain"><img alt="Android build — main" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20main"><br></a>
   <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Current app version" src="https://img.shields.io/badge/version-2.5.0-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
