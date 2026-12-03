@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- README: new interface screenshots (2.5): home, new page, the book with its bookmark, and the Pages list.
+
 ### Fixed
 - Web version (GitHub Pages): after an update the browser could keep showing the old screens (cached files). Each version is now published with versioned file links, so the browser always loads the new files. The Android app is unchanged.
 
