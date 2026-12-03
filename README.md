@@ -52,10 +52,6 @@ Tests (inside `code/`, needs Node and `npm ci` once): `node scripts/check.js` ch
 
 Font sizes, spacing, borders, colors and shadows live in `code/styles/tokens.css`. The usage guide is in `DESIGN.md`. New screens use only these tokens, and `node code/scripts/check.js` flags loose values.
 
-## Web version (GitHub Pages)
-
-The `.github/workflows/pages.yml` workflow publishes the interface from `code/` to GitHub Pages on every push to `main` (only the files the page loads). It requires, once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-
 ## Android app (APK)
 
 The `code/android/` folder contains a minimal native app (WebView) that packages `code/index.html` — there is no copy of the interface to keep in sync.
@@ -70,14 +66,6 @@ The `code/android/` folder contains a minimal native app (WebView) that packages
 - `develop`: day-to-day development.
 - `main`: receives `develop` when a step or version is ready.
 
-## How to release a version
-
-1. Update the number in `VERSION` and in `<meta name="app-version">` in `code/index.html` (X.Y.Z: fix → Z, new screen → Y, big change → X).
-2. Move the content of `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - date`.
-3. Run `node code/scripts/check.js`, commit and push to `develop`.
-4. Bring `develop` into `main`. The workflow creates the `vX.Y.Z` release on its own, with the `MyDiary-vX.Y.Z.apk` APK and the CHANGELOG text (**Releases** tab).
-
-If the version's release already exists, nothing is overwritten. To replace the APK of an existing release, use **Actions → Android APK → Run workflow** on `main` and check "replace_apk".
 
 ## Screens
 
