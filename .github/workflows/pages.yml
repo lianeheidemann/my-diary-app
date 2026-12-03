@@ -30,6 +30,14 @@ jobs:
         run: |
           mkdir _site
           cp -r code/index.html code/manifest.webmanifest code/styles code/js code/assets _site/
+          # Versioned links (?v=X.Y.Z) so browsers fetch the new files after each release instead of
+          # cached old ones. Only the web copy changes: the APK loads code/index.html from file:// as is.
+          V=$(cat VERSION)
+          LINKS=$(grep -oE '(href|src)="((styles|js|assets)/[^"?]+|manifest\.webmanifest)"' _site/index.html | wc -l)
+          sed -E -i 's#(href|src)="((styles|js|assets)/[^"?]+|manifest\.webmanifest)"#\1="\2?v='"$V"'"#g' _site/index.html
+          STAMPED=$(grep -o "?v=$V\"" _site/index.html | wc -l)
+          echo "Version $V stamped on $STAMPED of $LINKS local links"
+          [ "$LINKS" -gt 0 ] && [ "$STAMPED" -eq "$LINKS" ]
 
       - uses: actions/configure-pages@v5
 

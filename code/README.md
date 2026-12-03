@@ -112,3 +112,7 @@ Up to 1.6.0 routes, files and keys had Portuguese names. So nothing breaks for e
 - Rules for coding assistants: [`../AGENTS.md`](../AGENTS.md)
 - Roadmap of what's left to do: [`../docs/code/step-by-step.md`](../docs/code/step-by-step.md)
 - Version history: [`../CHANGELOG.md`](../CHANGELOG.md)
+
+## Web version (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes these same files on every push to `main`. In the published copy every local link of `index.html` gets `?v=<VERSION>`, so browsers load the new files after each release instead of cached ones. The source `index.html` (used by the APK from `file://`) stays without it.
