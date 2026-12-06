@@ -7,7 +7,7 @@
    automatically; the old key is only removed after the write is confirmed.
    The localStorage key names keep their original (Portuguese) spelling so existing data is found.
 
-   Data format: { schemaVersion, pages: [Page], tags: [Tag], settings: {} }
+   Data format: { schemaVersion, pages: [Page], tags: [Tag], settings: {}, changedAt }
    Page: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
             background ('' | preset name | 'img:<imageId>'), fontSize (7–16 px, or null = default),
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
@@ -15,7 +15,7 @@
    Photo: data URL (image/jpeg), stored separately, by id.
 
    Public API (all asynchronous): listPages, getPage, savePage, deletePage, listTags, saveTag,
-   deleteTag, getSetting, setSetting, saveImage, getImage, discardImages, exportAll, importAll, summarize, reset. */
+   deleteTag, getSetting, setSetting, saveImage, getImage, discardImages, exportAll, importAll, summarize, changedAt, reset. */
 const store = (() => {
   const LS_KEY = 'diario.dados';
   const LS_IMG = 'diario.img.';
@@ -181,6 +181,7 @@ const store = (() => {
   }
   function load() { return (ready = ready || init()).then(() => cache); }
   async function persist() {
+    cache.changedAt = now();   // the automatic backup (js/backup.js) runs only when this is newer than its last copy
     try { await backend.save(cache); } catch (e) { console.warn('store: could not save', e); throw e; }
   }
 
@@ -263,6 +264,8 @@ const store = (() => {
     async getImage(id) { await load(); return backend.getImage(id); },
 
     /* ---------- Backup ---------- */
+    /** When the data last changed (ISO time; '' if never saved). */
+    async changedAt() { return (await load()).changedAt || ''; },
     /** Everything in a single object (data + photos), ready for JSON.stringify. */
     async exportAll() {
       const data = await load();

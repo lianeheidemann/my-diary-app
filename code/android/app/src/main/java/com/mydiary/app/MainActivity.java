@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
@@ -15,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.WindowInsets;
@@ -29,8 +31,11 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
@@ -38,8 +43,11 @@ public class MainActivity extends Activity {
     private static final int REQ_CHOOSE_FILE = 2;
     private static final int REQ_CAMERA = 3;
     private static final int REQ_NOTIFICATIONS = 4;
+    private static final int REQ_AUTO_BACKUP = 5;
     private static final String PREFS = "app";
     private static final String PREF_SECURE = "secure";
+    /** File chosen for the automatic backup (content:// URI with a persisted permission). */
+    private static final String PREF_AUTO_BACKUP = "autoBackupUri";
 
     private WebView webView;
     private FrameLayout root;
@@ -133,6 +141,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         if (webView != null) {
             webView.evaluateJavascript("window.onAndroidPause && window.onAndroidPause()", null);
+            webView.evaluateJavascript("window.onAndroidBackground && window.onAndroidBackground()", null);
             webView.onPause();
         }
         super.onPause();
@@ -213,19 +222,71 @@ public class MainActivity extends Activity {
                 notifySaved(false);
                 return;
             }
-            Uri target = data.getData();
-            new Thread(() -> {
-                boolean saved = false;
-                try (OutputStream out = getContentResolver().openOutputStream(target, "wt")) {
-                    if (out != null) {
-                        out.write(content.getBytes(StandardCharsets.UTF_8));
-                        saved = true;
-                    }
-                } catch (Exception ignored) { }
-                final boolean result = saved;
-                runOnUiThread(() -> notifySaved(result));
-            }).start();
+            writeInBackground(data.getData(), content, result -> notifySaved("saved".equals(result)));
+        } else if (requestCode == REQ_AUTO_BACKUP) {
+            Uri target = ok && data != null ? data.getData() : null;
+            if (target == null) {
+                replyAutoBackup("cancelled");
+                return;
+            }
+            try {
+                getContentResolver().takePersistableUriPermission(target,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (SecurityException e) {
+                replyAutoBackup("failed");   // this storage cannot keep the permission
+                return;
+            }
+            if (!target.equals(autoBackupUri())) releaseAutoBackup();   // a different file: give the old one back
+            prefs().edit().putString(PREF_AUTO_BACKUP, target.toString()).apply();
+            replyAutoBackup("chosen");
         }
+    }
+
+    private interface WriteResult { void done(String result); }
+
+    /** Writes the text to the file (replacing it) off the UI thread; answers 'saved', 'failed' or 'lost' (file gone or no permission). */
+    private void writeInBackground(Uri target, String content, WriteResult callback) {
+        new Thread(() -> {
+            String result = "failed";
+            try (OutputStream out = getContentResolver().openOutputStream(target, "wt")) {
+                if (out != null) {
+                    out.write(content.getBytes(StandardCharsets.UTF_8));
+                    result = "saved";
+                }
+            } catch (SecurityException | FileNotFoundException e) {
+                result = "lost";
+            } catch (Exception ignored) { }
+            final String r = result;
+            runOnUiThread(() -> callback.done(r));
+        }).start();
+    }
+
+    private Uri autoBackupUri() {
+        String s = prefs().getString(PREF_AUTO_BACKUP, null);
+        return s == null ? null : Uri.parse(s);
+    }
+
+    /** Forgets the automatic backup file and gives its permission back. */
+    private void releaseAutoBackup() {
+        Uri uri = autoBackupUri();
+        if (uri == null) return;
+        try {
+            getContentResolver().releasePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (Exception ignored) { }
+        prefs().edit().remove(PREF_AUTO_BACKUP).apply();
+    }
+
+    /** Name of the automatic backup file as the storage shows it (e.g. on Google Drive). */
+    private String autoBackupName(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0);
+        } catch (Exception ignored) { }
+        return "";
+    }
+
+    private void replyAutoBackup(String result) {
+        webView.evaluateJavascript("window.onAndroidAutoBackup && window.onAndroidAutoBackup('" + result + "')", null);
     }
 
     @Override
@@ -296,7 +357,7 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript("window.onAndroidBiometric && window.onAndroidBiometric('" + result + "')", null);
     }
 
-    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, content protection, fingerprint/face, daily reminder. */
+    /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, automatic backup, content protection, fingerprint/face, daily reminder. */
     private class Bridge {
         /** Content protection (FLAG_SECURE) while the PIN lock is on; remembered for the next launch. */
         @JavascriptInterface
@@ -361,6 +422,58 @@ public class MainActivity extends Activity {
                     notifySaved(false);
                 }
             });
+        }
+
+        /** Asks where to keep the automatic backup (system "Save as", e.g. Google Drive) and keeps the permission.
+         *  Replies via window.onAndroidAutoBackup('chosen' | 'cancelled' | 'failed'). */
+        @JavascriptInterface
+        public void chooseAutoBackup(final String name) {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                intent.putExtra(Intent.EXTRA_TITLE, name);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try {
+                    startActivityForResult(intent, REQ_AUTO_BACKUP);
+                } catch (Exception e) {
+                    replyAutoBackup("failed");
+                }
+            });
+        }
+
+        /** Replaces the automatic backup file with the content. Replies via window.onAndroidAutoBackup('saved' | 'failed' | 'lost'). */
+        @JavascriptInterface
+        public void writeAutoBackup(final String content) {
+            runOnUiThread(() -> {
+                Uri target = autoBackupUri();
+                if (target == null) {
+                    replyAutoBackup("lost");
+                    return;
+                }
+                writeInBackground(target, content, result -> {
+                    if ("lost".equals(result)) releaseAutoBackup();
+                    replyAutoBackup(result);
+                });
+            });
+        }
+
+        /** {"on": true|false, "name": "file name"} */
+        @JavascriptInterface
+        public String getAutoBackup() {
+            Uri uri = autoBackupUri();
+            JSONObject o = new JSONObject();
+            try {
+                o.put("on", uri != null);
+                o.put("name", uri == null ? "" : autoBackupName(uri));
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void stopAutoBackup() {
+            runOnUiThread(MainActivity.this::releaseAutoBackup);
         }
     }
 

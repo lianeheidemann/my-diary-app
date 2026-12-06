@@ -958,6 +958,65 @@ function a11yAudit() {
     await ctx2.close();
   }
 
+  // Automatic backup: Android bridge (simulated) and the browser notice.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+      window.__ab = { on: false, name: '', writes: [], answer: 'saved' };
+      const reply = r => setTimeout(() => window.onAndroidAutoBackup && window.onAndroidAutoBackup(r), 10);
+      window.AndroidApp = {
+        setTheme() {}, setSecure() {},
+        getAutoBackup: () => JSON.stringify({ on: window.__ab.on, name: window.__ab.name }),
+        chooseAutoBackup(name) { Object.assign(window.__ab, { on: true, name }); reply('chosen'); },
+        writeAutoBackup(json) {
+          window.__ab.writes.push(json);
+          if (window.__ab.answer === 'lost') window.__ab.on = false;
+          reply(window.__ab.answer);
+        },
+        stopAutoBackup() { window.__ab.on = false; },
+      };
+    });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`auto backup: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('auto backup: ' + msg); };
+    const writes = () => page.evaluate(() => window.__ab.writes.length);
+    await page.goto(`${INDEX}#settings`);
+    await page.waitForSelector('#auto-backup-choose');
+    await page.click('#auto-backup-choose');
+    await page.waitForSelector('#auto-backup-now');
+    const first = await page.evaluate(() => JSON.parse(window.__ab.writes[0] || 'null'));
+    expect(first && first.app === 'my-diary' && first.data.pages.length === 5, 'choosing a file writes a full backup at once');
+    expect((await page.textContent('#settings-data')).includes('Saving to my-diary-backup.json'), 'Settings shows the chosen file');
+    // going to the background without changes: no new copy; after a change: a new copy
+    await page.evaluate(() => window.onAndroidBackground());
+    await page.waitForTimeout(100);
+    expect((await writes()) === 1, 'no copy when nothing changed');
+    await page.evaluate(() => store.savePage({ date: '2026-12-05', title: 'For the cloud', body: '' }));
+    await page.evaluate(() => window.onAndroidBackground());
+    await page.waitForFunction(() => window.__ab.writes.length === 2);
+    expect((await page.evaluate(() => window.__ab.writes[1])).includes('For the cloud'), 'a change is copied when the app goes to the background');
+    await page.click('#auto-backup-now');
+    await page.waitForFunction(() => window.__ab.writes.length === 3);
+    expect(true, '"Back up now" always copies');
+    // file deleted on the other side: the option turns off and explains why
+    await page.evaluate(() => { window.__ab.answer = 'lost'; });
+    await page.click('#auto-backup-now');
+    await page.waitForSelector('#auto-backup-choose');
+    expect((await page.textContent('#settings-data')).includes('can no longer be reached'), 'a lost file turns it off with a message');
+    await page.evaluate(() => { window.__ab.answer = 'saved'; });
+    await page.click('#auto-backup-choose');
+    await page.click('#auto-backup-off');
+    await page.waitForSelector('#auto-backup-choose');
+    expect(!(await page.evaluate(() => window.__ab.on)), '"Turn off" stops it');
+    await context.close();
+    const ctx2 = await browser.newContext();
+    const p2 = await ctx2.newPage();
+    await p2.goto(`${INDEX}#settings`);
+    await p2.waitForSelector('#settings-data');
+    expect((await p2.textContent('#settings-data')).includes('Available in the Android app') && !(await p2.$('#auto-backup-choose')), 'the browser shows "available in the app"');
+    await ctx2.close();
+  }
+
   // Name: no fixed name; greeting and avatar follow Settings → Profile.
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
@@ -1074,5 +1133,5 @@ function a11yAudit() {
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
 })().catch(e => { console.error(e); process.exit(1); });

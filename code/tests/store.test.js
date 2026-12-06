@@ -26,6 +26,19 @@ const tests = {
     assert.equal(list[0].date, '2026-12-01');                    // newest first
     assert.ok(JSON.parse(mem['diario.dados']).schemaVersion >= 1);
   },
+  async 'changedAt moves forward on every change and on import'() {
+    const { store } = freshStore();
+    const t0 = await store.changedAt();
+    assert.ok(t0, 'first launch saves, so it has a time');
+    await new Promise(r => setTimeout(r, 5));
+    await store.savePage({ date: '2026-12-02', title: 'x', body: '' });
+    const t1 = await store.changedAt();
+    assert.ok(t1 > t0);
+    const backup = await store.exportAll();
+    await new Promise(r => setTimeout(r, 5));
+    await store.importAll(backup);
+    assert.ok((await store.changedAt()) > t1);
+  },
   async 'sorting, tag filter and favorites'() {
     const { store } = freshStore();
     assert.equal((await store.listPages({ sort: 'oldest' }))[0].date, '2026-11-19');

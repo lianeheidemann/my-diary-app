@@ -4,6 +4,11 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-06
+
+### Added
+- **Automatic backup** (Android app): in Settings → Your data, choose a file once in the Save as screen (pick Google Drive to keep a copy in the cloud). After that, the whole diary, photos included, replaces that file every time you leave the app after a change. "Back up now", "Change file" and "Turn off"; Settings shows the file and the time of the last copy, and warns if the file can no longer be reached. No Google sign-in needed. To restore, use Import backup and open the file from Drive. In the browser, the option shows "available in the app".
+
 ### Fixed
 - Web version (GitHub Pages): after an update the browser could keep showing the old screens (cached files). Each version is now published with versioned file links, so the browser always loads the new files. The Android app is unchanged.
 

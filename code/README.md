@@ -48,6 +48,7 @@ code/
 │   ├── dates.js          Today's date and date formats in the current language
 │   ├── editor.js         Rich text: HTML sanitizer (allowlist) and the page editor
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): pages, tags, photos, backup
+│   ├── backup.js         Automatic backup (Android): copies the data to a file chosen once, e.g. on Google Drive
 │   ├── lock.js           PIN lock: hash, lock screen, when to lock (Settings → Security)
 │   ├── components.js     Screen registry (pages) and shared pieces: page card and list, notice, dialog, esc()
 │   ├── pages/            One screen per file: home, new (create/edit), page (view), pages, favorites, settings…

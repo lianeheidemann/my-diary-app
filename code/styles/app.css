@@ -240,6 +240,9 @@ input[type=date].input{appearance:auto;-webkit-appearance:auto}
 .settings-section>p{margin:0}
 .settings-note{margin:var(--space-3) 0 0;font-size:var(--text-sm)}
 button.chip{cursor:pointer;color:var(--ink);font-family:inherit}
+/* Rows with several buttons (automatic backup): text above, buttons below, at every width. */
+.settings-row.stacked{flex-direction:column;align-items:stretch}
+.settings-row.stacked .settings-control{justify-content:flex-start}
 @media(max-width:650px){.settings-row{flex-direction:column;align-items:stretch}.settings-control{justify-content:flex-start}}
 .visually-hidden{position:absolute;width:var(--border-width);height:var(--border-width);overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 label.btn{cursor:pointer}
