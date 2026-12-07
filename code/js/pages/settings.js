@@ -3,11 +3,10 @@ pages.settings = {
   title: 'settings.title',
   sub: 'settings.sub',
   nav: 'home',
-  actions: () => '',   // no theme/search buttons: the theme is chosen in Appearance below
+  actions: () => '',   // no header buttons: theme and language are on the home screen
 
   body: async () => {
     const name = await store.getSetting('name', '');
-    const theme = document.documentElement.dataset.theme;
     const choice = (name, value, current, label) =>
       `<button class="chip${value === current ? ' selected' : ''}" type="button" data-${name}="${value}" aria-pressed="${value === current}">${label}</button>`;
     const section = (icon, title, content, extra = '') =>
@@ -18,8 +17,6 @@ pages.settings = {
       ${section('user', 'settings.profile', `<div class="settings-row"><div><label for="set-name"><strong>${t('settings.name')}</strong></label><p class="muted">${t('settings.nameHint')}</p></div>
         <div class="settings-control name-control"><input class="input settings-name" id="set-name" maxlength="40" autocomplete="given-name" placeholder="${t('settings.name')}" value="${esc(name)}"><button class="btn" id="set-name-ok" type="button">${t('action.ok')}</button></div></div>`)}
       ${section('moon', 'settings.appearance',
-        row('settings.theme', '', choice('set-theme', 'dark', theme, t('settings.dark')) + choice('set-theme', 'light', theme, t('settings.light'))) +
-        row('settings.language', '', choice('set-lang', 'en', LANG, t('lang.en')) + choice('set-lang', 'pt', LANG, t('lang.pt'))) +
         pages.settings.zoomRow() + pages.settings.textRows(choice))}
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
       ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`,
@@ -245,13 +242,6 @@ pages.settings = {
   },
 
   mount() {
-    document.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => {
-      if (document.documentElement.dataset.theme !== b.dataset.setTheme) toggleTheme();
-      render();
-    }));
-    document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => {
-      if (LANG !== b.dataset.setLang) toggleLang();
-    }));
     if (pages.settings.mountData) pages.settings.mountData();
     pages.settings.mountSecurity();
     document.getElementById('security-help').addEventListener('click', () => infoDialog(t('lock.note')));   // the note about the PIN lives behind the "?"

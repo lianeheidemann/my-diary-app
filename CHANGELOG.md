@@ -4,6 +4,12 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-07
+
+### Changed
+- The pink highlight box is now titled **Note** (Nota in Portuguese) instead of Gratitude. Pages that already use it keep working and show the new title.
+- Settings: the Theme and Language choices are gone from Appearance, since the home screen already has them.
+
 ## [2.8.0] - 2026-12-07
 
 ### Added

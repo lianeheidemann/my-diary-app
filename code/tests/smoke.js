@@ -949,7 +949,8 @@ function a11yAudit() {
     await page.dispatchEvent('#rem-time', 'change');
     await page.waitForFunction(() => window.__rem.hour === 7 && window.__rem.minute === 5);
     expect(true, 'changing the time reschedules it');
-    await page.click('[data-set-lang="pt"]');
+    expect(!(await page.$('[data-set-lang], [data-set-theme]')), 'settings has no theme or language choice (they are on the home screen)');
+    await page.evaluate(() => toggleLang());
     await page.waitForFunction(() => window.__rem.title === 'Um momento para o seu diário');
     expect(true, 'the notification text follows the language');
     await page.click('#rem-toggle');
@@ -1145,6 +1146,8 @@ function a11yAudit() {
     expect((await body()).includes('data-box="idea"'), 'highlight box');
     const label = await page.$eval('#f-body [data-box="idea"]', e => getComputedStyle(e, '::before').content);
     expect(label === `"Idea"`, `the box shows its title (${label})`);
+    const noteLabel = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--box-label-gratitude').trim());
+    expect(noteLabel === `"Note"`, `the pink box is titled Note (${noteLabel})`);
     await page.click('[data-cmd="divider"]');
     expect((await body()).includes('<hr>'), 'divider line');
     const clean = await page.evaluate(() => sanitizeHtml('<div data-indent="9" data-box="evil">a</div><p data-indent="2" data-box="gratitude">b</p><blockquote onclick="x()">c</blockquote><hr style="x"><span data-fs="huge" data-font="comic">d</span><span data-fs="xl" data-font="mono">e</span>'));
