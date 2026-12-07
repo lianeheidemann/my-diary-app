@@ -6,8 +6,11 @@
      data-align="center" | "right" | "justify" on div, p, li, ul, ol  — text alignment (left is the default)
      img[data-img="img-…"]  — a photo placed in the text; only the id of a photo saved in the store
                                (src is never kept: the page loads it from the store, see hydrateRichImages)
-   No other attribute survives, so scripts, event handlers, links and outside images can never get in,
-   whether the HTML comes from the editor, a paste or an imported backup. */
+     img[data-width="small" | "medium"]  — a smaller photo (large, the default, has no attribute)
+     a[href="http(s)://…"]  — a link; always opens outside the app (target="_blank" rel="noopener noreferrer")
+     lists inside lists      — sub-items (a smaller bullet, more indented)
+   No other attribute survives, so scripts, event handlers, javascript: links and outside images can never
+   get in, whether the HTML comes from the editor, a paste or an imported backup. */
 
 const RICH_TAGS = { DIV: 'div', P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li' };
 const RICH_ALIGN = new Set(['center', 'right', 'justify']);
@@ -16,6 +19,9 @@ const RICH_BLOCKS = new Set(['div', 'p', 'li', 'ul', 'ol']);
 const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n.style.textAlign) || ''; return RICH_ALIGN.has(a) ? a : ''; };
 /** Id of a photo saved by store.saveImage ("img-<time>-<random>"). */
 const RICH_IMG_ID = /^img-[a-z0-9]+-[a-z0-9]+$/;
+const RICH_IMG_WIDTHS = ['small', 'medium'];   // + large (no attribute)
+/** Only plain web addresses become links. */
+const RICH_HREF = /^https?:\/\/[^\s<>"'`]+$/i;
 const RICH_DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'HEAD', 'TITLE', 'NOSCRIPT']);
 
 /** Returns a safe copy of `html` that only uses the allowlist above. */
@@ -29,7 +35,24 @@ function sanitizeHtml(html) {
       if (n.nodeType !== Node.ELEMENT_NODE || RICH_DROP.has(n.tagName)) continue;
       if (n.tagName === 'IMG') {                       // only our own photos, by id
         const id = n.getAttribute('data-img') || '';
-        if (RICH_IMG_ID.test(id)) { const img = document.createElement('img'); img.setAttribute('data-img', id); img.setAttribute('alt', ''); dst.appendChild(img); }
+        if (RICH_IMG_ID.test(id)) {
+          const img = document.createElement('img');
+          img.setAttribute('data-img', id);
+          if (RICH_IMG_WIDTHS.includes(n.getAttribute('data-width'))) img.setAttribute('data-width', n.getAttribute('data-width'));
+          img.setAttribute('alt', '');
+          dst.appendChild(img);
+        }
+        continue;
+      }
+      if (n.tagName === 'A') {                         // links: web addresses only, opened outside the app
+        const href = (n.getAttribute('href') || '').trim();
+        if (!RICH_HREF.test(href)) { walk(n, dst); continue; }
+        const a = document.createElement('a');
+        a.setAttribute('href', href);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+        walk(n, a);
+        dst.appendChild(a);
         continue;
       }
       const name = RICH_TAGS[n.tagName];
@@ -60,6 +83,15 @@ const pageText = e => htmlToText(pageHtml(e));
 /** True when the editor has no text, no list item and no photo. */
 const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li, img[data-img]');
 
+/** A web address typed as text → its link ('' when it is not one). "www.…" gets https://. */
+function linkHref(text) {
+  const s = String(text || '').trim().replace(/[.,;:!?)]+$/, '');
+  const href = /^www\./i.test(s) ? 'https://' + s : s;
+  return RICH_HREF.test(href) ? href : '';
+}
+/** Web addresses inside plain text. */
+const RICH_URLS = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+
 /** Toolbar HTML for the editor: B/I/U/S, bulleted list and checklist. */
 /* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
 const ALIGN_CYCLE = ['left', 'center', 'right', 'justify'];
@@ -75,7 +107,7 @@ const alignButton = a => `<button class="tool" type="button" data-cmd="align" da
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}">
-    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
+    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}${tool('link', 'tool.link', I('link'))}</span>
     <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span></div>`;
 }
 
@@ -88,6 +120,14 @@ document.addEventListener('selectionchange', () => {
 /** Wires up the toolbar and a contenteditable element. `onInput` runs on every change. */
 function mountRichEditor(el, toolbar, onInput = () => {}) {
   const exec = (cmd, value) => document.execCommand(cmd, false, value);
+  const nodeAtCaret = () => {
+    const sel = getSelection();
+    const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+    return node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+  };
+  const linkAtCaret = () => { const a = nodeAtCaret()?.closest('a'); return a && el.contains(a) ? a : null; };
+  /** How many lists hold the caret (1 = a normal item, 2 = a sub-item…). */
+  const listDepth = list => { let n = 0; for (let x = list; x && x !== el; x = x.parentElement) if (x.tagName === 'UL' || x.tagName === 'OL') n++; return n; };
   const listAtCaret = () => {
     const sel = getSelection();
     const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
@@ -151,6 +191,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
         : c === 'checklist' ? !!ul && ul.dataset.type === 'checklist'
         : c === 'numbered' ? !!list && list.tagName === 'OL'
         : c === 'align' ? b.dataset.align !== 'left'
+        : c === 'link' ? !!linkAtCaret()
         : document.queryCommandState(c);
       b.setAttribute('aria-pressed', on);
     });
@@ -167,7 +208,11 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     const cmd = b.dataset.cmd;
     const list = listAtCaret();
     const kind = !list ? '' : list.tagName === 'OL' ? 'numbered' : list.dataset.type === 'checklist' ? 'checklist' : 'list';
-    if (cmd === 'list' || cmd === 'checklist' || cmd === 'numbered') {
+    if (cmd === 'link') { toggleLink(); return; }
+    if (cmd === 'list' && kind === 'list') {                                                      // bullets: tap again for a sub-item
+      if (listDepth(list) < 2) exec('indent');
+      else { exec('outdent'); exec('insertUnorderedList'); }                                      // from a sub-item: back to plain text
+    } else if (cmd === 'list' || cmd === 'checklist' || cmd === 'numbered') {
       if (kind === cmd) exec(cmd === 'numbered' ? 'insertOrderedList' : 'insertUnorderedList');   // same kind: remove the list
       else if (list) swapList(list, cmd === 'numbered' ? 'ol' : 'ul', cmd === 'checklist' ? 'checklist' : '');  // switch the whole list
       else {                                                                                      // new list
@@ -188,11 +233,102 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     if (li.dataset.checked === 'true') delete li.dataset.checked; else li.dataset.checked = 'true';
     onInput();
   });
-  // Paste as plain text: no foreign styles or markup.
+  // Tab / Shift+Tab in a list: sub-item / back.
+  el.addEventListener('keydown', ev => {
+    if (ev.key !== 'Tab' || !listAtCaret()) return;
+    ev.preventDefault();
+    exec(ev.shiftKey ? 'outdent' : 'indent');
+    changed();
+  });
+  // Paste as plain text: no foreign styles or markup; web addresses become links.
   el.addEventListener('paste', ev => {
     ev.preventDefault();
-    exec('insertText', (ev.clipboardData || window.clipboardData).getData('text/plain'));
+    const text = (ev.clipboardData || window.clipboardData).getData('text/plain');
+    if (!text.match(RICH_URLS)) { exec('insertText', text); return; }
+    const html = esc(text).replace(RICH_URLS, m => { const href = linkHref(m); return href ? `<a href="${esc(href)}">${m}</a>` : m; }).replace(/\n/g, '<br>');
+    exec('insertHTML', html);
   });
+
+  /* Links: inside a link the button removes it; on a selection or on a web address at the cursor it adds one
+     (a selection that is not an address asks for it). */
+  async function toggleLink() {
+    const sel = getSelection();
+    const current = linkAtCaret();
+    if (current) { current.replaceWith(...current.childNodes); changed(); return; }
+    if (!sel.rangeCount) return;
+    let range = sel.getRangeAt(0).cloneRange();
+    if (range.collapsed) {                            // the word at the cursor
+      const node = range.startContainer;
+      if (node.nodeType !== Node.TEXT_NODE) { toast(t('tool.linkHint')); return; }
+      const s = node.nodeValue;
+      let start = range.startOffset, end = range.startOffset;
+      while (start > 0 && !/\s/.test(s[start - 1])) start--;
+      while (end < s.length && !/\s/.test(s[end])) end++;
+      const word = s.slice(start, end).replace(/[.,;:!?)]+$/, '');
+      if (!linkHref(word)) { toast(t('tool.linkHint')); return; }
+      range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + word.length);
+    }
+    let href = linkHref(range.toString());
+    if (!href) {
+      const typed = await promptDialog({ label: t('tool.linkAsk'), value: 'https://', confirmLabel: t('tool.linkAdd'), maxLength: 2000 });
+      if (!typed) return;
+      href = linkHref(typed);
+      if (!href) { toast(t('tool.linkInvalid')); return; }
+      el.focus();
+    }
+    sel.removeAllRanges();
+    sel.addRange(range);
+    exec('createLink', href);
+    sel.collapseToEnd();
+    changed();
+  }
+
+  /* Photos in the text: tap one to choose its size (small, medium, large). */
+  const box = el.parentElement;                       // .editor (positioned): holds the size bar
+  let chosen = null;
+  const bar = document.createElement('div');
+  bar.className = 'img-tools';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', t('img.size'));
+  bar.hidden = true;
+  bar.innerHTML = ['small', 'medium', 'large'].map(w => `<button class="img-size" type="button" data-width="${w}" aria-pressed="false">${t('img.' + w)}</button>`).join('');
+  box.appendChild(bar);
+  const place = () => {
+    if (!chosen || !chosen.isConnected) { unselect(); return; }
+    const a = box.getBoundingClientRect(), r = chosen.getBoundingClientRect();
+    bar.style.top = `${r.top - a.top}px`;
+    bar.style.left = `${r.left - a.left}px`;
+    const w = chosen.dataset.width || 'large';
+    bar.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', b.dataset.width === w));
+  };
+  function unselect() {
+    if (chosen) chosen.classList.remove('rich-img-selected');
+    chosen = null;
+    bar.hidden = true;
+  }
+  el.addEventListener('click', ev => {
+    const img = ev.target.closest && ev.target.closest('img[data-img]');
+    if (!img) { unselect(); return; }
+    if (chosen !== img) unselect();
+    chosen = img;
+    img.classList.add('rich-img-selected');
+    bar.hidden = false;
+    place();
+  });
+  bar.addEventListener('mousedown', ev => ev.preventDefault());   // keep the editor's focus
+  bar.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-width]');
+    if (!b || !chosen) return;
+    if (b.dataset.width === 'large') delete chosen.dataset.width; else chosen.dataset.width = b.dataset.width;
+    place();
+    onInput();
+  });
+  el.addEventListener('input', () => { if (chosen && !chosen.isConnected) unselect(); else if (chosen) place(); });
+  document.addEventListener('click', ev => { if (chosen && !el.contains(ev.target) && !bar.contains(ev.target)) unselect(); });
+  window.addEventListener('resize', () => { if (chosen) place(); });
+
   el.addEventListener('input', changed);
   richActive = { el, sync: syncState };
 }

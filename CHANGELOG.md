@@ -4,6 +4,22 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-07
+
+### Added
+- **Photo size in the text**: tap a photo in the editor to choose Small, Medium or Large. Small photos can sit side by side. The size is shown in the page and the book.
+- **Links**: a new Link button in the editor turns the web address at the cursor (or a selection) into a clickable link, and tapping it inside a link removes it. Addresses you paste become links on their own. Links open in the browser.
+- **Sub-items in bulleted lists**: tapping the bullet button again on a bulleted item makes it a sub-item, more indented with a smaller bullet; a third tap goes back to plain text. Tab / Shift+Tab also work.
+
+### Changed
+- Home on phones and tablets: the "New page" banner and the recent pages sit in the middle of the screen instead of at the top.
+- The editor's note now says changes are saved automatically.
+- On phones the editor's tool buttons are slightly smaller, so all of them (with Link) fit in one row.
+
+### Fixed
+- Adding a photo while text was selected replaced the selected text with the photo; the photo now goes after it.
+- Checking a checklist box or changing the list type in the editor now also triggers the autosave.
+
 ## [2.7.0] - 2026-12-07
 
 ### Added

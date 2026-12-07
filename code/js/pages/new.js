@@ -53,7 +53,7 @@ pages.new = {
     const form = document.getElementById('page-form');
     const text = document.getElementById('f-body');
     const error = document.getElementById('f-error');
-    mountRichEditor(text, document.querySelector('#page-form .toolbar'), () => { error.hidden = true; });
+    mountRichEditor(text, document.querySelector('#page-form .toolbar'), () => { error.hidden = true; schedule(); });
 
     // Photos placed in the text: loaded from the store; the gallery/camera buttons insert at the cursor.
     hydrateRichImages(text, { zoom: false });
@@ -68,7 +68,7 @@ pages.new = {
       text.focus();
       const sel = document.getSelection();
       sel.removeAllRanges();
-      if (caret && text.contains(caret.startContainer)) sel.addRange(caret);
+      if (caret && text.contains(caret.startContainer)) { caret.collapse(false); sel.addRange(caret); }   // never replaces selected text
       else { const r = document.createRange(); r.selectNodeContents(text); r.collapse(false); sel.addRange(r); }
       const html = `<img data-img="${esc(id)}" src="${url}" alt="">`;
       if (!document.execCommand('insertHTML', false, html)) {

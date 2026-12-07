@@ -72,11 +72,13 @@ Quick reference:
 | `--focus-ring` / `--selected-ring` | Field focus / selected item |
 
 ### Sizes
-- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools).
+- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools; `--tool-phone` 33 on phones, so the 9 tools fit in one row at 390px).
 - Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
 - Zoom: `--zoom` (1 = 100%) is set on `<html>` together with CSS `zoom` (Settings → Appearance, 50–150%). Screen heights such as `100vh` must be written as `calc(100vh / var(--zoom))`, or they grow with the zoom.
 - Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).
 - Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--banner-min-h`, `--banner-feather`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
+- Editor: `--rich-img-small` 33% and `--rich-img-medium` 60% (photo sizes in the text; Large has no attribute and fills the width), `--sub-bullet-size` 0.8em (bullet of a sub-item).
+- Home on phones and tablets (≤980px): `.main[data-route=home]` is a column and `.home` centers the banner and the recent pages between the header and the bottom bar. `render()` sets `data-route` on `<main>` for every screen.
 
 ### Breakpoints
 CSS does not accept variables in `@media`, so these are fixed:
@@ -114,7 +116,10 @@ Use these classes before creating a new one:
 | `.visually-hidden` | Hides an element (e.g. an `<input type="file">` opened by a `<label>`) without removing it from screen readers |
 
 | `.nb` + `.nb-<name>` | Page background (`noteBgClass(page.background)`); it also redefines `--ink`, `--muted`, `--accent` and `--line` inside, so components stay readable. Image backgrounds: `.nb-image` + `noteBgAttr()`, loaded by `hydrateNoteBackgrounds()` |
-| `.rich` | Formatted page text (paragraphs, bulleted and numbered lists, checklist, alignment via `data-align`); `richToolbar()` + `mountRichEditor()` build the editor |
+| `.rich` | Formatted page text (paragraphs, bulleted and numbered lists, sub-items, checklist, alignment via `data-align`, links); `richToolbar()` + `mountRichEditor()` build the editor |
+| `.rich a` | Link in a page (`--accent`, underlined); only `http(s)` addresses survive `sanitizeHtml()`, always `target="_blank" rel="noopener noreferrer"` (the Android app opens them in the browser). The Link tool links the address at the cursor or the selection, or removes the link; pasted addresses become links |
+| `.img-tools` + `.img-size` | Size bar over a photo tapped in the editor (Small / Medium / Large → `img[data-width]`); the photo gets `.rich-img-selected` while chosen |
+| `.rich ul ul` | Sub-item: tapping the bullet tool again inside a bulleted list (or Tab) indents the item, with a smaller hollow bullet; a third tap goes back to plain text |
 
 Text typed by the user always goes through `esc()` before going into HTML; a page's formatted text goes through `sanitizeHtml()` (via `pageHtml()`).
 

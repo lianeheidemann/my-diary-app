@@ -139,6 +139,7 @@
   /* ---- Control and icon sizes ----------------------------------------- */
   --control-h: 44px;     /* buttons, fields, icon buttons */
   --control-h-sm: 36px;  /* tool buttons (editor) */
+  --tool-phone: 33px;    /* editor tool buttons on phones: 9 of them fit in one row at 390px */
   --icon-xs: 14px;
   --icon-sm: 18px;
   --icon-md: 20px;       /* default */
@@ -158,6 +159,9 @@
   --banner-feather: 88px;    /* decorative feather inside that banner */
   --option-min-h: 136px;     /* option cards (view) */
   --editor-min-h: 288px;
+  --rich-img-small: 33%;      /* photo in the text, "Small" (the "Large" default fills the width) */
+  --rich-img-medium: 60%;     /* photo in the text, "Medium" */
+  --sub-bullet-size: 0.8em;   /* bullet of a sub-item (list inside a list) */
   --book-min-h: 480px;
   --ribbon-w: 28px;          /* bookmark ribbon on the book page */
   --ribbon-h: 44px;
