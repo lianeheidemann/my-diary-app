@@ -12,7 +12,6 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Sub-items in bulleted lists**: tapping the bullet button again on a bulleted item makes it a sub-item, more indented with a smaller bullet; a third tap goes back to plain text. Tab / Shift+Tab also work.
 
 ### Changed
-- Home on phones and tablets: the "New page" banner and the recent pages sit in the middle of the screen instead of at the top.
 - The editor's note now says changes are saved automatically.
 - On phones the editor's tool buttons are slightly smaller, so all of them (with Link) fit in one row.
 

@@ -68,7 +68,6 @@ async function render() {
     : `<h1 class="page-title">${t(titleKey)}</h1>`;
   const actions = p.actions ? p.actions(param) : headerButtons.theme() + headerButtons.search();
 
-  document.getElementById('main').dataset.route = key;   // lets the CSS lay out a screen (e.g. the centered home on phones)
   document.getElementById('main').innerHTML =
     `<header class="topbar"><div class="title-row">${back}<div class="title-text"><p class="eyebrow">${p.sub ? t(p.sub) : ''}</p>${title}</div></div><div class="top-actions">${actions}</div></header>${body}`;
 

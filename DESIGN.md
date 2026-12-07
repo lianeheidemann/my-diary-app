@@ -78,7 +78,6 @@ Quick reference:
 - Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).
 - Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--banner-min-h`, `--banner-feather`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
 - Editor: `--rich-img-small` 33% and `--rich-img-medium` 60% (photo sizes in the text; Large has no attribute and fills the width), `--sub-bullet-size` 0.8em (bullet of a sub-item).
-- Home on phones and tablets (≤980px): `.main[data-route=home]` is a column and `.home` centers the banner and the recent pages between the header and the bottom bar. `render()` sets `data-route` on `<main>` for every screen.
 
 ### Breakpoints
 CSS does not accept variables in `@media`, so these are fixed:
