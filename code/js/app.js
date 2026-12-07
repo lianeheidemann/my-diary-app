@@ -56,6 +56,7 @@ async function render() {
   if (id !== renderId) return;
 
   document.documentElement.lang = t('locale');
+  RICH_BOXES.forEach(b => document.documentElement.style.setProperty('--box-label-' + b, JSON.stringify(t('box.' + b))));   // titles of the highlight boxes (CSS content)
   const titleKey = typeof p.title === 'function' ? p.title(param) : p.title;
   document.title = t(titleKey) + ' · ' + t('app.name');
   document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });

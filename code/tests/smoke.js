@@ -462,15 +462,15 @@ function a11yAudit() {
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 11 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, highlighter, color, link, 3 lists and 1 alignment button; attach row only image and camera');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 18 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row only image and camera');
     const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
     expect(rows === 1, `all tools are in one row on a phone (${rows} rows)`);
     // the row scrolls sideways; the arrow at the end shows the hidden tools and then goes back
     await page.waitForSelector('.tool-more:not([hidden])');
-    const align = await page.$('.toolbar [data-cmd="align"]');
+    const align = await page.$('.toolbar [data-cmd="divider"]');
     const inView = async () => page.evaluate(el => { const r = el.getBoundingClientRect(), s = document.querySelector('.tool-strip').getBoundingClientRect(); return r.right <= s.right + 1 && r.left >= s.left - 1; }, align);
     expect(!(await inView()), 'on a phone some tools start hidden to the right');
-    await page.click('.tool-more');
+    for (let i = 0; i < 6 && (await page.getAttribute('.tool-more', 'data-end')) !== 'true'; i++) { await page.click('.tool-more'); await page.waitForTimeout(100); }
     await page.waitForFunction(() => document.querySelector('.tool-more').dataset.end === 'true');
     expect(await inView(), '› shows the hidden tools');
     expect((await page.getAttribute('.tool-more', 'aria-label')) === 'Back to the first tools', 'at the end the arrow goes back');
@@ -1084,6 +1084,77 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Blocks and snippet styles: size/font, clear formatting, indent, quote, highlight box, divider, undo/redo.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`blocks: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('blocks: ' + msg); };
+    const select = (a, z) => page.evaluate(([a, z]) => {
+      const w = document.createTreeWalker(document.getElementById('f-body'), NodeFilter.SHOW_TEXT);
+      const r = document.createRange(); let n, pos = 0, started = false;
+      while ((n = w.nextNode())) {
+        if (!started && a <= pos + n.length) { r.setStart(n, a - pos); started = true; }
+        if (z <= pos + n.length) { r.setEnd(n, z - pos); break; }
+        pos += n.length;
+      }
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }, [a, z]);
+    const body = () => page.$eval('#f-body', e => e.innerHTML);
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-body');
+    expect(await page.$$eval('.field-head [data-history]', bs => bs.length === 2 && bs.every(b => b.disabled)), 'undo and redo sit next to the label, off at the start');
+    await page.click('#f-body');
+    await page.keyboard.type('hello world');
+    await select(0, 5);
+    await page.click('[data-cmd="text"]');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 9, 'the Aa row has 5 sizes and 4 fonts');
+    await page.click('.swatch[data-paint="fs:large"]');
+    await select(6, 11);
+    await page.click('[data-cmd="text"]');
+    await page.click('.swatch[data-paint="font:hand"]');
+    expect((await body()) === '<span data-fs="large">hello</span> <span data-font="hand">world</span>', `size and font per snippet (${await body()})`);
+    expect((await page.getAttribute('[data-cmd="text"]', 'aria-pressed')) === 'true', 'the Aa button shows a styled snippet');
+    await select(0, 11);
+    await page.click('[data-cmd="bold"]');
+    await select(0, 11);
+    await page.click('[data-cmd="clear"]');
+    expect((await body()) === 'hello world', `clear formatting removes bold, size and font (${await body()})`);
+    await page.click('[data-history="undo"]');
+    expect((await body()).includes('<b>') && (await body()).includes('data-fs="large"'), 'undo brings the formatting back');
+    await page.click('[data-history="undo"]');
+    expect(!(await body()).includes('<b>') && (await body()).includes('data-font="hand"'), 'a second undo removes the bold only');
+    await page.click('[data-history="redo"]');
+    expect((await body()).includes('<b>'), 'redo applies it again');
+    await page.keyboard.press('Control+z');
+    expect(!(await body()).includes('<b>'), 'Ctrl+Z uses the same history');
+
+    await page.evaluate(() => { document.getElementById('f-body').innerHTML = ''; });
+    await page.click('#f-body');
+    await page.keyboard.type('one');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('two');
+    await page.click('[data-cmd="indent"]');
+    await page.click('[data-cmd="indent"]');
+    await page.click('[data-cmd="outdent"]');
+    expect((await body()).includes('<div data-indent="1">two</div>'), `indent outside lists (${await body()})`);
+    await page.click('[data-cmd="quote"]');
+    expect((await body()).includes('<blockquote>two</blockquote>') && (await page.getAttribute('[data-cmd="quote"]', 'aria-pressed')) === 'true', 'quote');
+    await page.click('[data-cmd="quote"]');
+    expect(!(await body()).includes('blockquote'), 'quote again removes it');
+    await page.click('[data-cmd="box"]');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 4, 'the box row has reminder, idea, gratitude and none');
+    await page.click('.swatch[data-paint="idea"]');
+    expect((await body()).includes('data-box="idea"'), 'highlight box');
+    const label = await page.$eval('#f-body [data-box="idea"]', e => getComputedStyle(e, '::before').content);
+    expect(label === `"Idea"`, `the box shows its title (${label})`);
+    await page.click('[data-cmd="divider"]');
+    expect((await body()).includes('<hr>'), 'divider line');
+    const clean = await page.evaluate(() => sanitizeHtml('<div data-indent="9" data-box="evil">a</div><p data-indent="2" data-box="gratitude">b</p><blockquote onclick="x()">c</blockquote><hr style="x"><span data-fs="huge" data-font="comic">d</span><span data-fs="xl" data-font="mono">e</span>'));
+    expect(clean === '<div>a</div><p data-indent="2" data-box="gratitude">b</p><blockquote>c</blockquote><hr><span>d</span>'.replace('<span>d</span>', 'd') + '<span data-fs="xl" data-font="mono">e</span>', `sanitizer keeps only known blocks and styles (${clean})`);
+    await context.close();
+  }
+
   // Editor extras: links (button, paste), sub-items in bullet lists, photo sizes; the sanitizer keeps only safe links.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -1312,5 +1383,5 @@ function a11yAudit() {
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + blocks/undo + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
 })().catch(e => { console.error(e); process.exit(1); });

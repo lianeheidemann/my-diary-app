@@ -33,7 +33,7 @@ pages.new = {
         <div class="field-ico">${I('calendar')}<input id="f-date" class="input" type="date" value="${date}" required></div></div>
       <div class="field"><label for="f-title">${t('new.titleLabel')} <span class="muted">${t('new.optional')}</span></label>
         <input id="f-title" class="input" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholder')}"></div>
-      <div class="field"><span class="field-label" id="f-body-label">${t('new.body')}</span>
+      <div class="field"><div class="field-head"><span class="field-label" id="f-body-label">${t('new.body')}</span>${richHistory()}</div>
         ${richToolbar()}
         <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
@@ -53,7 +53,7 @@ pages.new = {
     const form = document.getElementById('page-form');
     const text = document.getElementById('f-body');
     const error = document.getElementById('f-error');
-    mountRichEditor(text, document.querySelector('#page-form .toolbar'), () => { error.hidden = true; schedule(); });
+    mountRichEditor(text, document.querySelector('#page-form .toolbar'), () => { error.hidden = true; schedule(); }, form.querySelector('.tool-history'));
 
     // Photos placed in the text: loaded from the store; the gallery/camera buttons insert at the cursor.
     hydrateRichImages(text, { zoom: false });

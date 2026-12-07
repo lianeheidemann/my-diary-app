@@ -76,6 +76,7 @@
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", "Courier New", monospace;   /* "typewriter" font of the pages */
+  --font-hand: "Segoe Print", "Bradley Hand", "Dancing Script", cursive;   /* handwritten snippet (Android: cursive) */
 
   --text-2xs: 10px;   /* bottom navigation labels */
   --text-xs: 11px;    /* captions, uppercase labels */
@@ -162,6 +163,12 @@
   --rich-img-small: 33%;      /* photo in the text, "Small" (the "Large" default fills the width) */
   --rich-img-medium: 60%;     /* photo in the text, "Medium" */
   --sub-bullet-size: 0.8em;   /* bullet of a sub-item (list inside a list) */
+  --rich-size-tiny: 0.7em;    /* snippet size "Very small" (relative to the page's text size) */
+  --rich-size-small: 0.85em;  /* "Small" */
+  --rich-size-large: 1.3em;   /* "Large" */
+  --rich-size-xl: 1.6em;      /* "Very large" */
+  --rich-indent: 2em;         /* one indent step outside lists */
+  --quote-bar: 3px;           /* side bar of a quote and of a highlight box */
   --book-min-h: 480px;
   --ribbon-w: 28px;          /* bookmark ribbon on the book page */
   --ribbon-h: 44px;

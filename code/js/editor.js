@@ -11,12 +11,26 @@
      lists inside lists      — sub-items (a smaller bullet, more indented)
      span[data-hl="<name>"] / span[data-color="<name>"]  — highlighter / text color, only names from
                                RICH_HIGHLIGHTS / RICH_COLORS (the colors themselves are tokens in tokens.css)
+     span[data-fs="<size>"] / span[data-font="<font>"]  — size / font of a snippet (RICH_SIZES / RICH_FONTS)
+     blockquote, hr          — quote and divider line
+     data-indent="1"…"4" on div, p, blockquote  — indent outside lists
+     data-box="<name>" on div, p, blockquote  — highlight box (RICH_BOXES: reminder, idea, gratitude)
    No other attribute survives, so scripts, event handlers, javascript: links and outside images can never
    get in, whether the HTML comes from the editor, a paste or an imported backup. */
 
-const RICH_TAGS = { DIV: 'div', P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li' };
+const RICH_TAGS = { DIV: 'div', P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li', BLOCKQUOTE: 'blockquote', HR: 'hr' };
 const RICH_ALIGN = new Set(['center', 'right', 'justify']);
-const RICH_BLOCKS = new Set(['div', 'p', 'li', 'ul', 'ol']);
+const RICH_BLOCKS = new Set(['div', 'p', 'li', 'ul', 'ol', 'blockquote']);
+/* Paragraphs that take an indent or a highlight box (list items use the list's own indent). */
+const RICH_PARAS = new Set(['div', 'p', 'blockquote']);
+const RICH_INDENT_MAX = 4;
+const RICH_BOXES = ['reminder', 'idea', 'gratitude'];
+/* Size and font of a snippet: names only (CSS: .rich [data-fs=…] / [data-font=…]). */
+const RICH_SIZES = ['tiny', 'small', 'large', 'xl'];
+const RICH_FONTS = ['hand', 'serif', 'mono'];
+/* execCommand('fontSize') values and the keywords the browser writes back for them (3 = normal size). */
+const RICH_SIZE_CMD = { tiny: '1', small: '2', large: '4', xl: '5' };
+const RICH_SIZE_READ = { 'x-small': 'tiny', small: 'small', large: 'large', 'x-large': 'xl' };
 /** Alignment of an element: data-align, or text-align from the editor (as left by execCommand). */
 const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n.style.textAlign) || ''; return RICH_ALIGN.has(a) ? a : ''; };
 /** Id of a photo saved by store.saveImage ("img-<time>-<random>"). */
@@ -65,9 +79,12 @@ function sanitizeHtml(html) {
       }
       if (n.tagName === 'SPAN') {                      // highlighter / text color: known names only
         const hl = n.getAttribute('data-hl'), color = n.getAttribute('data-color');
+        const fs = n.getAttribute('data-fs'), font = n.getAttribute('data-font');
         const span = document.createElement('span');
         if (RICH_HIGHLIGHTS.includes(hl)) span.setAttribute('data-hl', hl);
         if (RICH_COLORS.includes(color)) span.setAttribute('data-color', color);
+        if (RICH_SIZES.includes(fs)) span.setAttribute('data-fs', fs);
+        if (RICH_FONTS.includes(font)) span.setAttribute('data-font', font);
         if (!span.attributes.length) { walk(n, dst); continue; }
         walk(n, span);
         dst.appendChild(span);
@@ -79,6 +96,11 @@ function sanitizeHtml(html) {
       if (name === 'ul' && n.getAttribute('data-type') === 'checklist') el.setAttribute('data-type', 'checklist');
       if (name === 'li' && n.getAttribute('data-checked') === 'true') el.setAttribute('data-checked', 'true');
       if (RICH_BLOCKS.has(name) && richAlign(n)) el.setAttribute('data-align', richAlign(n));
+      if (RICH_PARAS.has(name)) {
+        const indent = n.getAttribute('data-indent'), box = n.getAttribute('data-box');
+        if (/^[1-9]$/.test(indent || '') && +indent <= RICH_INDENT_MAX) el.setAttribute('data-indent', indent);
+        if (RICH_BOXES.includes(box)) el.setAttribute('data-box', box);
+      }
       walk(n, el);
       dst.appendChild(el);
     }
@@ -90,7 +112,7 @@ function sanitizeHtml(html) {
 /** Plain text of a page HTML (one line per block), for search and short previews. */
 function htmlToText(html) {
   const tpl = document.createElement('template');
-  tpl.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n');
+  tpl.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li|blockquote)>/gi, '\n');
   return tpl.content.textContent.replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -110,7 +132,7 @@ function linkHref(text) {
 /** Web addresses inside plain text. */
 const RICH_URLS = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
 
-/** Toolbar HTML for the editor: B/I/U/S, bulleted list and checklist. */
+/** Toolbar HTML for the editor: text style, colors, lists, alignment, indent and blocks. */
 /* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
 const ALIGN_CYCLE = ['left', 'center', 'right', 'justify'];
 const ALIGN_INFO = {
@@ -124,12 +146,21 @@ const alignButton = a => `<button class="tool" type="button" data-cmd="align" da
 
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
+  /* actions (no on/off state) */
+  const act = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">
     <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
-    <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('link', 'tool.link', I('link'))}</span>
-    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span></div>
+    <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('text', 'tool.text', I('fontSize'))}${tool('link', 'tool.link', I('link'))}${act('clear', 'tool.clear', I('clearFormat'))}</span>
+    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}${act('outdent', 'tool.outdent', I('outdent'))}${act('indent', 'tool.indent', I('indent'))}</span>
+    <span class="tool-group">${tool('quote', 'tool.quote', I('quote'))}${tool('box', 'tool.box', I('note'))}${act('divider', 'tool.divider', I('divider'))}</span></div>
     <button class="tool tool-more" type="button" aria-label="${t('tool.more')}" title="${t('tool.more')}" hidden>${I('next')}</button>
     <div class="tool-palette" role="group" hidden></div></div>`;
+}
+
+/** Undo / redo buttons, shown next to the editor's label; pass their element to mountRichEditor. */
+function richHistory() {
+  const b = (cmd, label, icon) => `<button class="tool" type="button" data-history="${cmd}" aria-label="${t(label)}" title="${t(label)}" disabled>${I(icon)}</button>`;
+  return `<span class="tool-history" role="group" aria-label="${t('tool.history')}">${b('undo', 'tool.undo', 'undo')}${b('redo', 'tool.redo', 'redo')}</span>`;
 }
 
 /* The editor on screen; one selectionchange listener serves it (screens are rebuilt on every render). */
@@ -138,8 +169,9 @@ document.addEventListener('selectionchange', () => {
   if (richActive && richActive.el.isConnected && richActive.el.contains(getSelection().anchorNode)) richActive.sync();
 });
 
-/** Wires up the toolbar and a contenteditable element. `onInput` runs on every change. */
-function mountRichEditor(el, toolbar, onInput = () => {}) {
+/** Wires up the toolbar and a contenteditable element. `onInput` runs on every change.
+    `historyBar`: optional element from richHistory() (undo / redo). */
+function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
   const exec = (cmd, value) => document.execCommand(cmd, false, value);
   const nodeAtCaret = () => {
     const sel = getSelection();
@@ -180,51 +212,125 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
     return list.find((_, i) => richStandIn(kind, i) === value) || '';
   };
+  /* Sizes come back as keywords (RICH_SIZE_READ) and fonts as stand-in family names "rich-<font>". */
   const normalizeStyles = () => el.querySelectorAll('[style]').forEach(n => {
-    const a = n.style.textAlign, hl = fromStandIn('hl', n.style.backgroundColor), color = fromStandIn('color', n.style.color);
+    const st = n.style;
+    const a = st.textAlign, hl = fromStandIn('hl', st.backgroundColor), color = fromStandIn('color', st.color);
+    const fs = RICH_SIZE_READ[st.fontSize] || '', font = (st.fontFamily.replace(/["']/g, '').match(/^rich-([a-z]+)$/) || [])[1] || '';
     n.removeAttribute('style');
     if (RICH_ALIGN.has(a)) n.dataset.align = a; else delete n.dataset.align;
-    if (n.tagName !== 'SPAN') return;
-    if (hl) n.dataset.hl = hl; else delete n.dataset.hl;
-    if (color) n.dataset.color = color; else delete n.dataset.color;
+    if (n.tagName !== 'SPAN') {                       // a style put on <b>, <div>…: moved to a span inside it
+      if (!hl && !color && !fs && !font) return;
+      const span = document.createElement('span');
+      span.append(...n.childNodes);
+      n.appendChild(span);
+      n = span;
+    }
+    if (hl) n.dataset.hl = hl;
+    if (color) n.dataset.color = color;
+    if (fs) n.dataset.fs = fs;
+    if (RICH_FONTS.includes(font)) n.dataset.font = font;
     if (!n.attributes.length) n.replaceWith(...n.childNodes);
   });
-  /** The other way round, just before a color command, so the browser can replace or remove existing colors. */
-  const toStyles = () => el.querySelectorAll('span[data-hl], span[data-color]').forEach(n => {
+  /** The other way round, just before a style command, so the browser can replace or remove existing styles. */
+  const toStyles = () => el.querySelectorAll('span[data-hl], span[data-color], span[data-fs], span[data-font]').forEach(n => {
     const h = RICH_HIGHLIGHTS.indexOf(n.dataset.hl), c = RICH_COLORS.indexOf(n.dataset.color);
     if (h >= 0) n.style.backgroundColor = richStandIn('hl', h);
     if (c >= 0) n.style.color = richStandIn('color', c);
-    delete n.dataset.hl;
-    delete n.dataset.color;
+    if (RICH_SIZES.includes(n.dataset.fs)) n.style.fontSize = Object.keys(RICH_SIZE_READ).find(k => RICH_SIZE_READ[k] === n.dataset.fs);
+    if (RICH_FONTS.includes(n.dataset.font)) n.style.fontFamily = 'rich-' + n.dataset.font;
+    ['hl', 'color', 'fs', 'font'].forEach(k => delete n.dataset[k]);
   });
+  /** Runs a browser style command in CSS mode, between toStyles and normalizeStyles. */
+  const styled = (cmd, value) => {
+    toStyles();
+    exec('styleWithCSS', true);
+    exec(cmd, value);
+    exec('styleWithCSS', false);
+    changed(true);
+  };
   /** Highlighter (kind 'hl') or text color (kind 'color') on the selection; name '' removes it. */
   const paint = (kind, name) => {
     const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
     const i = list.indexOf(name);
-    toStyles();
-    exec('styleWithCSS', true);
-    if (kind === 'hl') exec('hiliteColor', i >= 0 ? richStandIn('hl', i) : 'transparent');
-    else exec('foreColor', i >= 0 ? richStandIn('color', i) : 'rgb(1, 3, 0)');   // a stand-in no name uses = default color
-    exec('styleWithCSS', false);
-    changed();
+    if (kind === 'hl') styled('hiliteColor', i >= 0 ? richStandIn('hl', i) : 'transparent');
+    else styled('foreColor', i >= 0 ? richStandIn('color', i) : 'rgb(1, 3, 0)');   // a stand-in no name uses = default color
   };
-  /* The color row under the toolbar: opened by the highlighter or the text color button. */
+  /** Clear formatting: bold, italic…, colors, size and font of the selection (or of the paragraph at the cursor). */
+  const clearFormat = () => {
+    const sel = getSelection();
+    if (sel.rangeCount && sel.getRangeAt(0).collapsed) {
+      const block = paraOf(sel.getRangeAt(0).startContainer) || nodeAtCaret()?.closest('li');
+      const range = document.createRange();
+      range.selectNodeContents(block && el.contains(block) ? block : el);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    styled('removeFormat');
+  };
+
+  /* Paragraphs: indent outside lists and highlight boxes (data-indent / data-box on div, p, blockquote). */
+  const PARA_SELECTOR = 'div, p, blockquote';
+  const paraOf = node => {
+    const b = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest(PARA_SELECTOR + ', li');
+    return b && b !== el && el.contains(b) && b.tagName !== 'LI' ? b : null;
+  };
+  /** The paragraphs the selection touches (text typed straight into the editor is wrapped in a div first). */
+  const parasAtSelection = () => {
+    const sel = getSelection();
+    if (!sel.rangeCount || !el.contains(sel.getRangeAt(0).startContainer)) return [];
+    let r = sel.getRangeAt(0);
+    const bare = node => !paraOf(node) && !(node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('li');
+    if (bare(r.startContainer) || bare(r.endContainer)) { exec('formatBlock', 'div'); r = sel.getRangeAt(0); }
+    return [...el.querySelectorAll(PARA_SELECTOR)].filter(b => r.intersectsNode(b) && !b.closest('li') && !b.querySelector(PARA_SELECTOR + ', ul, ol'));
+  };
+  const indentParas = step => parasAtSelection().forEach(b => {
+    const n = Math.max(0, Math.min(RICH_INDENT_MAX, (+b.dataset.indent || 0) + step));
+    if (n) b.dataset.indent = n; else delete b.dataset.indent;
+  });
+  const setBox = name => {
+    parasAtSelection().forEach(b => { if (name) b.dataset.box = name; else delete b.dataset.box; });
+    changed(true);
+  };
+
+  /* The row under the toolbar: colors (highlighter, text color), size and font, or highlight boxes. */
   const palette = toolbar.querySelector('.tool-palette');
+  const PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box' };
+  const swatch = (value, attr, label, content, cls = '') => `<button class="swatch${cls}" type="button" data-paint="${value}" ${attr} aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
+  const paletteHtml = kind => {
+    if (kind === 'hl' || kind === 'color') {
+      const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
+      return swatch('', '', kind === 'hl' ? 'color.none' : 'color.default', I('close'))
+        + list.map(n => swatch(n, `data-${kind}="${n}"`, 'color.' + n, kind === 'color' ? 'A' : '')).join('');
+    }
+    if (kind === 'text') {
+      return ['tiny', 'small', '', 'large', 'xl'].map(n => swatch('fs:' + n, n ? `data-fs="${n}"` : '', 'fs.' + (n || 'normal'), 'A')).join('')
+        + '<span class="palette-gap" aria-hidden="true"></span>'
+        + ['', ...RICH_FONTS].map(n => swatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
+    }
+    return swatch('', '', 'box.none', I('close'))
+      + RICH_BOXES.map(n => swatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('');
+  };
   const openPalette = kind => {
     if (!palette) return;
     if (!palette.hidden && palette.dataset.kind === kind) { palette.hidden = true; return; }
-    const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
-    const swatch = name => `<button class="swatch" type="button" data-paint="${name}" ${name ? `data-${kind}="${name}"` : ''} aria-label="${t('color.' + (name || (kind === 'hl' ? 'none' : 'default')))}" title="${t('color.' + (name || (kind === 'hl' ? 'none' : 'default')))}">${name ? (kind === 'color' ? 'A' : '') : I('close')}</button>`;
     palette.dataset.kind = kind;
-    palette.setAttribute('aria-label', t(kind === 'hl' ? 'tool.highlight' : 'tool.color'));
-    palette.innerHTML = swatch('') + list.map(swatch).join('');
+    palette.setAttribute('aria-label', t(PALETTE_LABEL[kind]));
+    palette.innerHTML = paletteHtml(kind);
     palette.hidden = false;
   };
   palette?.addEventListener('click', ev => {
     const b = ev.target.closest('[data-paint]');
     if (!b) return;
     if (document.activeElement !== el) el.focus();
-    paint(palette.dataset.kind, b.dataset.paint);
+    if (history.pending) record();                    // the typing before is its own step
+    const kind = palette.dataset.kind, v = b.dataset.paint;
+    if (kind === 'text') {
+      const [what, name] = v.split(':');
+      if (what === 'fs') styled('fontSize', RICH_SIZE_CMD[name] || '3');
+      else styled('fontName', 'rich-' + (name || 'none'));
+    } else if (kind === 'box') setBox(v);
+    else paint(kind, v);
     palette.hidden = true;
   });
   palette?.addEventListener('mousedown', ev => ev.preventDefault());   // keep the selection
@@ -253,12 +359,106 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
   strip?.addEventListener('scroll', showMore, { passive: true });
   window.addEventListener('resize', showMore);
   requestAnimationFrame(showMore);
-  const changed = () => {
+  /** After every change; `step`: a toolbar action, kept as its own undo step (typing is grouped). */
+  const changed = (step = false) => {
     normalizeStyles();
-    if (!el.textContent.trim() && !el.querySelector('li')) el.innerHTML = '';   // lets the placeholder show again
+    if (!el.textContent.trim() && !el.querySelector('li, img, hr')) el.innerHTML = '';   // lets the placeholder show again
     syncState();
+    if (step) record(); else later();
     onInput();
   };
+
+  /* Undo / redo: snapshots of the text (photos without their loaded src), taken when typing pauses
+     and before each undo. Works the same for typing, toolbar changes and photos. */
+  const history = { list: [], at: -1, timer: 0, pending: false };
+  const caretOffset = () => {
+    const sel = getSelection();
+    if (!sel.rangeCount || !el.contains(sel.getRangeAt(0).endContainer)) return -1;
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    r.setEnd(sel.getRangeAt(0).endContainer, sel.getRangeAt(0).endOffset);
+    return r.toString().length;
+  };
+  const putCaret = offset => {
+    const sel = getSelection();
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    r.collapse(false);
+    if (offset >= 0) {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let left = offset;
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (left <= n.nodeValue.length) { r.setStart(n, left); r.collapse(true); break; }
+        left -= n.nodeValue.length;
+      }
+    }
+    sel.removeAllRanges();
+    sel.addRange(r);
+  };
+  const snapshot = () => ({ html: el.innerHTML.replace(/ src="[^"]*"/g, '').replace(/ class="rich-img-selected"/g, ''), caret: caretOffset() });
+  const showHistory = () => {
+    if (!historyBar) return;
+    historyBar.querySelector('[data-history="undo"]').disabled = !(history.pending || history.at > 0);
+    historyBar.querySelector('[data-history="redo"]').disabled = history.pending || history.at >= history.list.length - 1;
+  };
+  const record = () => {
+    clearTimeout(history.timer);
+    history.pending = false;
+    const s = snapshot();
+    const top = history.list[history.at];
+    if (top && top.html === s.html) top.caret = s.caret;
+    else {
+      history.list.splice(history.at + 1);
+      history.list.push(s);
+      if (history.list.length > 60) history.list.shift();
+      history.at = history.list.length - 1;
+    }
+    showHistory();
+  };
+  function later() {
+    clearTimeout(history.timer);
+    history.pending = true;
+    history.timer = setTimeout(record, 500);
+    showHistory();
+  }
+  const restore = s => {
+    unselect();
+    el.innerHTML = s.html;
+    if (typeof hydrateRichImages === 'function') hydrateRichImages(el, { zoom: false });
+    if (document.activeElement !== el) el.focus();
+    putCaret(s.caret);
+    syncState();
+    showHistory();
+    onInput();
+  };
+  const undo = () => {
+    if (history.pending) record();
+    if (history.at <= 0) return;
+    history.at--;
+    restore(history.list[history.at]);
+  };
+  const redo = () => {
+    if (history.pending) record();
+    if (history.at >= history.list.length - 1) return;
+    history.at++;
+    restore(history.list[history.at]);
+  };
+  historyBar?.addEventListener('mousedown', ev => ev.preventDefault());   // keep the cursor in the text
+  historyBar?.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-history]');
+    if (b) (b.dataset.history === 'undo' ? undo : redo)();
+  });
+  // Ctrl+Z / Ctrl+Y (and the keyboard's own undo) use the same history.
+  el.addEventListener('keydown', ev => {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if (k === 'z' && !ev.shiftKey) { ev.preventDefault(); undo(); }
+    else if (k === 'y' || (k === 'z' && ev.shiftKey)) { ev.preventDefault(); redo(); }
+  });
+  el.addEventListener('beforeinput', ev => {
+    if (ev.inputType === 'historyUndo') { ev.preventDefault(); undo(); }
+    else if (ev.inputType === 'historyRedo') { ev.preventDefault(); redo(); }
+  });
   /** Alignment of the paragraph at the caret ('left' when none). */
   const alignAtCaret = () => {
     const sel = getSelection();
@@ -279,7 +479,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     showAlign(alignAtCaret());
     const list = listAtCaret();
     const ul = list && list.tagName === 'UL' ? list : null;
-    toolbar.querySelectorAll('[data-cmd]').forEach(b => {
+    toolbar.querySelectorAll('[data-cmd][aria-pressed]').forEach(b => {
       const c = b.dataset.cmd;
       const on = c === 'list' ? !!ul && ul.dataset.type !== 'checklist'
         : c === 'checklist' ? !!ul && ul.dataset.type === 'checklist'
@@ -288,6 +488,9 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
         : c === 'link' ? !!linkAtCaret()
         : c === 'highlight' ? !!nodeAtCaret()?.closest('[data-hl]')
         : c === 'color' ? !!nodeAtCaret()?.closest('[data-color]')
+        : c === 'text' ? !!nodeAtCaret()?.closest('[data-fs], [data-font]')
+        : c === 'quote' ? !!nodeAtCaret()?.closest('blockquote')
+        : c === 'box' ? !!nodeAtCaret()?.closest('[data-box]')
         : document.queryCommandState(c);
       b.setAttribute('aria-pressed', on);
     });
@@ -301,11 +504,14 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     const b = ev.target.closest('[data-cmd]');
     if (!b) return;
     if (document.activeElement !== el) el.focus();
+    if (history.pending) record();
     const cmd = b.dataset.cmd;
     const list = listAtCaret();
     const kind = !list ? '' : list.tagName === 'OL' ? 'numbered' : list.dataset.type === 'checklist' ? 'checklist' : 'list';
     if (cmd === 'link') { toggleLink(); return; }
     if (cmd === 'highlight' || cmd === 'color') { openPalette(cmd === 'highlight' ? 'hl' : 'color'); return; }
+    if (cmd === 'text' || cmd === 'box') { openPalette(cmd); return; }
+    if (cmd === 'clear') { clearFormat(); return; }
     if (cmd === 'list' && kind === 'list') {                                                      // bullets: tap again for a sub-item
       if (listDepth(list) < 2) exec('indent');
       else { exec('outdent'); exec('insertUnorderedList'); }                                      // from a sub-item: back to plain text
@@ -317,17 +523,26 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
         const created = listAtCaret();
         if (created && cmd === 'checklist') created.dataset.type = 'checklist';
       }
+    } else if (cmd === 'indent' || cmd === 'outdent') {
+      if (list) exec(cmd);                                                                        // lists: sub-item / back
+      else indentParas(cmd === 'indent' ? 1 : -1);
+    } else if (cmd === 'quote') {
+      const q = nodeAtCaret()?.closest('blockquote');
+      exec('formatBlock', q && el.contains(q) ? 'div' : 'blockquote');
+    } else if (cmd === 'divider') {
+      exec('insertHorizontalRule');
     } else if (cmd === 'align') {
       const next = ALIGN_CYCLE[(ALIGN_CYCLE.indexOf(alignAtCaret()) + 1) % ALIGN_CYCLE.length];
       exec(ALIGN_INFO[next].cmd);
     } else exec(cmd);
-    changed();
+    changed(true);
   });
   // Checklist: tapping the box (left of the item) checks or unchecks it.
   el.addEventListener('click', ev => {
     const li = ev.target.closest && ev.target.closest('ul[data-type="checklist"] > li');
     if (!li || ev.clientX - li.getBoundingClientRect().left > parseFloat(getComputedStyle(li).paddingLeft)) return;
     if (li.dataset.checked === 'true') delete li.dataset.checked; else li.dataset.checked = 'true';
+    later();
     onInput();
   });
   // Tab / Shift+Tab in a list: sub-item / back.
@@ -335,7 +550,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     if (ev.key !== 'Tab' || !listAtCaret()) return;
     ev.preventDefault();
     exec(ev.shiftKey ? 'outdent' : 'indent');
-    changed();
+    changed(true);
   });
   // Paste as plain text: no foreign styles or markup; web addresses become links.
   el.addEventListener('paste', ev => {
@@ -351,7 +566,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
   async function toggleLink() {
     const sel = getSelection();
     const current = linkAtCaret();
-    if (current) { current.replaceWith(...current.childNodes); changed(); return; }
+    if (current) { current.replaceWith(...current.childNodes); changed(true); return; }
     if (!sel.rangeCount) return;
     let range = sel.getRangeAt(0).cloneRange();
     if (range.collapsed) {                            // the word at the cursor
@@ -379,7 +594,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     sel.addRange(range);
     exec('createLink', href);
     sel.collapseToEnd();
-    changed();
+    changed(true);
   }
 
   /* Photos in the text: tap one to choose its size (small, medium, large). */
@@ -420,12 +635,14 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     if (!b || !chosen) return;
     if (b.dataset.width === 'large') delete chosen.dataset.width; else chosen.dataset.width = b.dataset.width;
     place();
+    later();
     onInput();
   });
   el.addEventListener('input', () => { if (chosen && !chosen.isConnected) unselect(); else if (chosen) place(); });
   document.addEventListener('click', ev => { if (chosen && !el.contains(ev.target) && !bar.contains(ev.target)) unselect(); });
   window.addEventListener('resize', () => { if (chosen) place(); });
 
-  el.addEventListener('input', changed);
+  el.addEventListener('input', () => changed());
+  record();                                           // the starting point of undo
   richActive = { el, sync: syncState };
 }

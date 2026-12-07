@@ -484,3 +484,39 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 /* Page backgrounds are paper of a fixed shade: they use the matching highlighter/text color set in any theme */
 .nb{--hl-yellow:var(--hl-yellow-light);--hl-green:var(--hl-green-light);--hl-pink:var(--hl-pink-light);--hl-blue:var(--hl-blue-light);--hl-orange:var(--hl-orange-light);--hl-ink:var(--hl-ink-light);--tc-red:var(--tc-red-light);--tc-orange:var(--tc-orange-light);--tc-green:var(--tc-green-light);--tc-blue:var(--tc-blue-light);--tc-purple:var(--tc-purple-light);--tc-pink:var(--tc-pink-light)}
 .nb-night{--hl-yellow:var(--hl-yellow-dark);--hl-green:var(--hl-green-dark);--hl-pink:var(--hl-pink-dark);--hl-blue:var(--hl-blue-dark);--hl-orange:var(--hl-orange-dark);--hl-ink:var(--hl-ink-dark);--tc-red:var(--tc-red-dark);--tc-orange:var(--tc-orange-dark);--tc-green:var(--tc-green-dark);--tc-blue:var(--tc-blue-dark);--tc-purple:var(--tc-purple-dark);--tc-pink:var(--tc-pink-dark)}
+
+/* Snippet size and font (span[data-fs] / span[data-font]); swatches in the "Aa" row show them */
+.rich [data-fs=tiny],.swatch[data-fs=tiny]{font-size:var(--rich-size-tiny)}
+.rich [data-fs=small],.swatch[data-fs=small]{font-size:var(--rich-size-small)}
+.rich [data-fs=large],.swatch[data-fs=large]{font-size:var(--rich-size-large)}
+.rich [data-fs=xl],.swatch[data-fs=xl]{font-size:var(--rich-size-xl)}
+.rich [data-font=hand],.swatch[data-font=hand]{font-family:var(--font-hand)}
+.rich [data-font=serif],.swatch[data-font=serif]{font-family:var(--font-serif)}
+.rich [data-font=mono],.swatch[data-font=mono]{font-family:var(--font-mono)}
+.swatch[data-paint^="fs:"],.swatch[data-paint^="font:"]{font-size:var(--text-md)}
+.swatch[data-paint="fs:tiny"]{font-size:var(--text-xs)}
+.swatch[data-paint="fs:small"]{font-size:var(--text-sm)}
+.swatch[data-paint="fs:large"]{font-size:var(--text-lg)}
+.swatch[data-paint="fs:xl"]{font-size:var(--text-xl)}
+.palette-gap{width:var(--border-width);align-self:stretch;background:var(--line);margin:0 var(--space-1)}
+/* Quote, divider, indent and highlight boxes */
+.rich blockquote{margin:var(--space-3) 0;padding:var(--space-1) 0 var(--space-1) var(--space-4);border-left:var(--quote-bar) solid var(--accent);font-style:italic}
+.rich hr{border:0;border-top:var(--border-width-strong) dashed var(--line);margin:var(--space-4) 0}
+.rich [data-indent="1"]{margin-left:var(--rich-indent)}
+.rich [data-indent="2"]{margin-left:calc(var(--rich-indent) * 2)}
+.rich [data-indent="3"]{margin-left:calc(var(--rich-indent) * 3)}
+.rich [data-indent="4"]{margin-left:calc(var(--rich-indent) * 4)}
+.rich [data-box]{margin:var(--space-3) 0;padding:var(--space-2) var(--space-3);border-left:var(--quote-bar) solid var(--box-bar);border-radius:var(--radius-sm);background:var(--box-bg);color:var(--hl-ink)}
+.rich [data-box]::before{content:var(--box-label);display:block;font-family:var(--font-sans);font-size:var(--text-xs);font-weight:var(--weight-bold);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--box-bar-ink)}
+.rich [data-box=reminder],.swatch[data-box=reminder]{--box-bg:var(--hl-yellow);--box-bar:var(--tc-orange);--box-bar-ink:var(--hl-ink);--box-label:var(--box-label-reminder)}
+.rich [data-box=idea],.swatch[data-box=idea]{--box-bg:var(--hl-blue);--box-bar:var(--tc-blue);--box-bar-ink:var(--hl-ink);--box-label:var(--box-label-idea)}
+.rich [data-box=gratitude],.swatch[data-box=gratitude]{--box-bg:var(--hl-pink);--box-bar:var(--tc-pink);--box-bar-ink:var(--hl-ink);--box-label:var(--box-label-gratitude)}
+/* one box over several paragraphs: same kind in a row joins (title only on the first) */
+.rich [data-box=reminder]+[data-box=reminder],.rich [data-box=idea]+[data-box=idea],.rich [data-box=gratitude]+[data-box=gratitude]{margin-top:calc(var(--space-3) * -1);padding-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.rich [data-box=reminder]+[data-box=reminder]::before,.rich [data-box=idea]+[data-box=idea]::before,.rich [data-box=gratitude]+[data-box=gratitude]::before{content:none}
+.rich [data-box=reminder]:has(+[data-box=reminder]),.rich [data-box=idea]:has(+[data-box=idea]),.rich [data-box=gratitude]:has(+[data-box=gratitude]){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
+.swatch-wide{width:auto;padding:0 var(--space-3);border-left:var(--quote-bar) solid var(--box-bar);border-radius:var(--radius-sm);background:var(--box-bg);color:var(--hl-ink);font-size:var(--text-sm)}
+/* Undo / redo next to the editor's label */
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.tool-history{display:flex;gap:var(--space-1)}
+.tool:disabled{opacity:.4;cursor:default;background:transparent;color:var(--muted)}

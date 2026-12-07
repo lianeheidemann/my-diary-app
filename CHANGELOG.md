@@ -11,6 +11,13 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Links**: a new Link button in the editor turns the web address at the cursor (or a selection) into a clickable link, and tapping it inside a link removes it. Addresses you paste become links on their own. Links open in the browser.
 - **Highlighter and text color**: two new buttons in the editor open a row of colors under the toolbar. The highlighter marks the selected text like a marker pen (yellow, green, pink, blue, orange); text color paints the letters (red, orange, green, blue, purple, pink). Choosing another color replaces it; ✕ removes it. Both have lighter/darker versions so they stay readable in the light and dark themes.
 - **Sub-items in bulleted lists**: tapping the bullet button again on a bulleted item makes it a sub-item, more indented with a smaller bullet; a third tap goes back to plain text. Tab / Shift+Tab also work.
+- **Undo and redo**: two arrows next to "Your page" undo and redo the last changes (typing, formatting, photos), useful on phones where there is no Ctrl+Z. Ctrl+Z / Ctrl+Y also work.
+- **Size and font of a snippet** (Aa button): very small, small, normal, large or very large, and a handwritten, serif or typewriter font, only for the selected text.
+- **Clear formatting**: removes bold, italic, colors, highlight, size and font from the selection (or from the paragraph at the cursor) at once.
+- **Indent outside lists**: two buttons move a paragraph right or back (up to 4 steps); inside a list they make or undo a sub-item.
+- **Quote**: a block with a colored bar on the side, for sentences that matter.
+- **Highlight box**: a colored post-it-like block titled Reminder, Idea or Gratitude; paragraphs of the same box in a row join into one.
+- **Divider line**: separates subjects inside the same page.
 
 ### Changed
 - The editor's note now says changes are saved automatically.
