@@ -118,6 +118,7 @@ Use these classes before creating a new one:
 | `.rich` | Formatted page text (paragraphs, bulleted and numbered lists, sub-items, checklist, alignment via `data-align`, links); `richToolbar()` + `mountRichEditor()` build the editor |
 | `.rich a` | Link in a page (`--accent`, underlined); only `http(s)` addresses survive `sanitizeHtml()`, always `target="_blank" rel="noopener noreferrer"` (the Android app opens them in the browser). The Link tool links the address at the cursor or the selection, or removes the link; pasted addresses become links |
 | `.rich [data-hl]` / `[data-color]` + `.tool-palette` + `.swatch` | Highlighter and text color: the toolbar button opens a row of round swatches under the toolbar (the ✕ swatch removes); only the names in `RICH_HIGHLIGHTS` / `RICH_COLORS` are stored |
+| `assets/samples/*.svg` | Illustrations of the sample pages, placed like photos (`img[data-img="img-sample-…"]`); `store.getImage()` serves them from the app files when the store doesn't have that id, so they never go into the store or backups. Pastel palette matching the page backgrounds |
 | `.img-tools` + `.img-size` | Size bar over a photo tapped in the editor (Small / Medium / Large → `img[data-width]`); the photo gets `.rich-img-selected` while chosen |
 | `.rich ul ul` | Sub-item: tapping the bullet tool again inside a bulleted list (or Tab) indents the item, with a smaller hollow bullet; a third tap goes back to plain text |
 

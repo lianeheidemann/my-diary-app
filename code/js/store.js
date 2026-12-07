@@ -41,6 +41,9 @@ const store = (() => {
     { id: 'demo-5', date: '2026-11-19', titleKey: 'demo.e5', tags: ['tag-personal'], favorite: true },
   ].map(e => ({ ...e, ...SAMPLE_LOOK[e.id] }));
 
+  /* Illustrations of the samples: files shipped with the app (assets/samples/), never copied into the store or backups.
+     Their ids follow the photo id format, so the sanitizer and the editor treat them like any photo. */
+  const SAMPLE_IMAGES = { 'img-sample-coffee': 'assets/samples/coffee.svg', 'img-sample-pasta': 'assets/samples/pasta.svg' };
   const now = () => new Date().toISOString();
   const newId = prefix => prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
@@ -261,7 +264,7 @@ const store = (() => {
       for (const id of ids) if (!used.has(id)) await backend.deleteImage(id);
     },
     async saveImage(dataUrl) { await load(); const id = newId('img'); await backend.putImage(id, dataUrl); return id; },
-    async getImage(id) { await load(); return backend.getImage(id); },
+    async getImage(id) { await load(); return (await backend.getImage(id)) || SAMPLE_IMAGES[id] || null; },
 
     /* ---------- Backup ---------- */
     /** When the data last changed (ISO time; '' if never saved). */

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="A bowl of lemon pasta with lemons and basil">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".7">
+      <stop offset="0" stop-color="#eefbf1"/>
+      <stop offset="1" stop-color="#cdeed8"/>
+    </radialGradient>
+    <radialGradient id="bowl" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3e8ef"/>
+    </radialGradient>
+    <radialGradient id="lemon" cx=".4" cy=".4" r=".7">
+      <stop offset="0" stop-color="#fff59a"/>
+      <stop offset="1" stop-color="#f7d548"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="600" rx="40" fill="url(#bg)"/>
+
+  <!-- checked napkin -->
+  <g transform="rotate(-12 150 470)">
+    <rect x="40" y="400" width="230" height="150" rx="14" fill="#fbd3e3"/>
+    <path d="M40 437h230M40 475h230M40 513h230M78 400v150M116 400v150M154 400v150M192 400v150M230 400v150" stroke="#f4a8c7" stroke-width="10" opacity=".6"/>
+  </g>
+
+  <!-- bowl seen from above -->
+  <circle cx="310" cy="290" r="200" fill="#e3c9d7" opacity=".45" transform="translate(10 14)"/>
+  <circle cx="310" cy="290" r="200" fill="url(#bowl)"/>
+  <circle cx="310" cy="290" r="168" fill="none" stroke="#f6c4d9" stroke-width="8"/>
+  <circle cx="310" cy="290" r="150" fill="#fff6d6"/>
+
+  <!-- pasta swirls -->
+  <g fill="none" stroke="#f6d98b" stroke-width="13" stroke-linecap="round">
+    <path d="M220 250c40-50 140-50 170 10s-40 110-100 90-70-80-20-100 90 0 80 40"/>
+    <path d="M200 320c30 50 120 80 190 30"/>
+    <path d="M250 190c60-20 130 0 160 50"/>
+    <path d="M230 360c40 30 110 34 150 6"/>
+  </g>
+  <g fill="none" stroke="#e9c56b" stroke-width="5" stroke-linecap="round" opacity=".7">
+    <path d="M232 262c36-40 124-40 150 8"/>
+    <path d="M214 330c34 40 104 60 164 24"/>
+  </g>
+
+  <!-- lemon zest and pepper -->
+  <g fill="#f2c230">
+    <rect x="262" y="236" width="18" height="6" rx="3" transform="rotate(25 271 239)"/>
+    <rect x="340" y="276" width="18" height="6" rx="3" transform="rotate(-30 349 279)"/>
+    <rect x="300" y="330" width="18" height="6" rx="3" transform="rotate(60 309 333)"/>
+    <rect x="356" y="216" width="16" height="6" rx="3" transform="rotate(10 364 219)"/>
+  </g>
+  <g fill="#8c6f63">
+    <circle cx="288" cy="276" r="4"/><circle cx="330" cy="246" r="3.5"/><circle cx="268" cy="318" r="3.5"/><circle cx="352" cy="320" r="4"/><circle cx="318" cy="298" r="3"/>
+  </g>
+
+  <!-- basil leaves -->
+  <g fill="#5fae6e">
+    <path d="M330 196c26-26 62-20 70 6-26 24-58 18-70-6z"/>
+    <path d="M300 200c-20-30-56-30-68-8 22 28 56 28 68 8z"/>
+  </g>
+  <path d="M334 198c20-8 40-6 58 4M298 202c-16-10-36-12-56-6" stroke="#3f8b50" stroke-width="3" fill="none"/>
+
+  <!-- lemon halves -->
+  <g transform="translate(486 486)">
+    <circle r="62" fill="#f2c230"/>
+    <circle r="52" fill="url(#lemon)"/>
+    <g stroke="#fbe99a" stroke-width="5">
+      <path d="M0 -48v96M-48 0h96M-34 -34l68 68M34 -34l-68 68"/>
+    </g>
+    <circle r="8" fill="#fff8c8"/>
+  </g>
+  <g transform="translate(540 380) rotate(20)">
+    <ellipse rx="44" ry="32" fill="#f2c230"/>
+    <ellipse rx="40" ry="28" fill="url(#lemon)"/>
+    <path d="M40 -6c10 4 14 10 12 16" stroke="#7fb98a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- fork -->
+  <g transform="rotate(38 120 160)">
+    <rect x="112" y="60" width="14" height="190" rx="7" fill="#c7b7c9"/>
+    <path d="M100 60v-50M112 60v-50M126 60v-50M138 60v-50" stroke="#c7b7c9" stroke-width="8" stroke-linecap="round"/>
+    <rect x="96" y="50" width="46" height="22" rx="10" fill="#c7b7c9"/>
+  </g>
+</svg>

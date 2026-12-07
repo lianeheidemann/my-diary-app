@@ -15,7 +15,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ### Changed
 - The editor's note now says changes are saved automatically.
 - The editor toolbar has a new group (highlighter, text color, link) and stays in **one row**: when the tools don't fit (phones), the row slides sideways and a **›** arrow at its end shows the hidden ones; at the end it becomes **‹** to go back.
-- The 5 sample pages now show the new features: highlighter, text colors, sub-items and a link. Samples you never edited update by themselves; edited ones keep your text.
+- The 5 sample pages now show the new features: highlighter, text colors, sub-items, a link and two new illustrations (two cups of coffee, medium size, in "A conversation that inspired me"; a bowl of lemon pasta, small size, in "Small wins"). Samples you never edited update by themselves; edited ones keep your text.
 
 ### Fixed
 - Text colors and highlights stay readable on the light page backgrounds in the dark theme (and on "night" in the light theme).

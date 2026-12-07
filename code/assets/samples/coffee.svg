@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Two cups of coffee on a table">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe4ff"/>
+      <stop offset="1" stop-color="#fbe3ef"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9a7b8"/>
+      <stop offset="1" stop-color="#c48aa0"/>
+    </linearGradient>
+    <linearGradient id="mugPink" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f48fb8"/>
+      <stop offset="1" stop-color="#e36a9c"/>
+    </linearGradient>
+    <linearGradient id="mugCream" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff8ef"/>
+      <stop offset="1" stop-color="#f1e2d3"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="520" rx="36" fill="url(#sky)"/>
+
+  <!-- window with a soft sun -->
+  <rect x="510" y="50" width="220" height="180" rx="18" fill="#fff9fd" stroke="#d8c2e8" stroke-width="6"/>
+  <path d="M620 50v180M510 140h220" stroke="#d8c2e8" stroke-width="6"/>
+  <circle cx="676" cy="100" r="26" fill="#ffd98a"/>
+  <path d="M530 210c30-30 60-30 90 0M630 210c25-22 55-22 80 0" stroke="#c9e7c9" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+  <!-- hanging plant -->
+  <path d="M150 0v70" stroke="#b28ac8" stroke-width="4"/>
+  <path d="M118 70h64l-10 44h-44z" fill="#f2b4cc"/>
+  <path d="M150 72c-30-24-52-14-62 4M150 72c26-30 52-22 62-6M150 72c-6-30 6-46 18-52" stroke="#7fb98a" stroke-width="7" fill="none" stroke-linecap="round"/>
+
+  <!-- table -->
+  <rect x="0" y="388" width="800" height="132" fill="url(#table)"/>
+  <rect x="0" y="380" width="800" height="16" fill="#e7bccb"/>
+
+  <!-- left mug (pink) -->
+  <ellipse cx="270" cy="392" rx="110" ry="14" fill="#a86f86" opacity=".35"/>
+  <path d="M190 250h150v110a40 40 0 0 1-40 40h-70a40 40 0 0 1-40-40z" fill="url(#mugPink)"/>
+  <path d="M340 280h18a34 34 0 0 1 0 68h-18" fill="none" stroke="#e36a9c" stroke-width="16"/>
+  <ellipse cx="265" cy="250" rx="75" ry="14" fill="#c9478a"/>
+  <ellipse cx="265" cy="252" rx="62" ry="9" fill="#7a4a3a"/>
+  <path d="M238 312c0-14 22-18 27-4 5-14 27-10 27 4 0 16-27 30-27 30s-27-14-27-30z" fill="#fff4f8"/>
+
+  <!-- right mug (cream) -->
+  <ellipse cx="520" cy="392" rx="105" ry="14" fill="#a86f86" opacity=".35"/>
+  <path d="M445 262h140v100a38 38 0 0 1-38 38h-64a38 38 0 0 1-38-38z" fill="url(#mugCream)"/>
+  <path d="M445 292h-16a30 30 0 0 0 0 60h16" fill="none" stroke="#efdccb" stroke-width="15"/>
+  <ellipse cx="515" cy="262" rx="70" ry="13" fill="#e6d2bf"/>
+  <ellipse cx="515" cy="264" rx="58" ry="8" fill="#8a5a44"/>
+  <path d="M470 318h90M470 340h90" stroke="#b6d8f2" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- steam, meeting in a heart -->
+  <path d="M250 228c-20-30 20-44 0-78M282 228c-18-28 18-40 2-70" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M500 238c-18-28 18-42 0-74M532 238c-16-26 16-38 2-66" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M372 120c0-18 26-24 34-6 8-18 34-12 34 6 0 22-34 40-34 40s-34-18-34-40z" fill="#f48fb8"/>
+
+  <!-- croissant on a small plate -->
+  <ellipse cx="400" cy="420" rx="64" ry="14" fill="#fff4f8"/>
+  <path d="M352 412c10-30 86-30 96 0-14 8-82 8-96 0z" fill="#f0b45c"/>
+  <path d="M378 392c4 10 4 18 0 24M400 386v30M422 392c-4 10-4 18 0 24" stroke="#d28b2f" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

@@ -278,16 +278,17 @@ function a11yAudit() {
     await page.goto(INDEX);
     await page.evaluate(l => localStorage.setItem('lang', l), lang);
     const look = async id => { await page.goto(`${INDEX}#page/${id}`); await page.reload(); await page.waitForSelector('.page-view-body');
+      await page.waitForFunction(() => [...document.querySelectorAll('.page-view-body img[data-img]')].every(i => i.complete));
       return page.$eval('.page-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
         ol: b.querySelectorAll('ol').length, check: b.querySelectorAll('ul[data-type=checklist] li').length, done: b.querySelectorAll('li[data-checked=true]').length,
         s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length,
-        hl: b.querySelectorAll('[data-hl]').length, color: b.querySelectorAll('[data-color]').length, sub: b.querySelectorAll('li > ul, ul > ul').length, a: b.querySelectorAll('a[href^="https://"][target=_blank]').length })); };
+        img: [...b.querySelectorAll('img[data-img]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.dataset.width || 'large').join(','), hl: b.querySelectorAll('[data-hl]').length, color: b.querySelectorAll('[data-color]').length, sub: b.querySelectorAll('li > ul, ul > ul').length, a: b.querySelectorAll('a[href^="https://"][target=_blank]').length })); };
     const d1 = await look('demo-1'); expect(d1.b >= 2 && d1.ul >= 1 && d1.sub === 2 && d1.a === 1 && d1.hl === 1 && d1.color === 1 && d1.text > 100, `demo-1 bold, bullets with sub-items, link, highlighter, color ${JSON.stringify(d1)}`);
     const d2 = await look('demo-2'); expect(d2.check === 5 && d2.done === 2 && d2.u === 1 && d2.cls.includes('nb-lined'), `demo-2 checklist on lined paper ${JSON.stringify(d2)}`);
     const d3 = await look('demo-3'); expect(d3.ol === 1 && d3.s === 1 && d3.cls.includes('nb-lemon'), `demo-3 numbered list ${JSON.stringify(d3)}`);
-    const d4 = await look('demo-4'); expect(d4.center === 1 && d4.size === '16' && d4.cls.includes('nb-lavender'), `demo-4 centered quote, size 16 ${JSON.stringify(d4)}`);
+    const d4 = await look('demo-4'); expect(d4.img === 'medium' && d4.center === 2 && d4.size === '16' && d4.cls.includes('nb-lavender'), `demo-4 centered quote, size 16 ${JSON.stringify(d4)}`);
     for (const id of ['demo-2', 'demo-3', 'demo-4']) { const d = await look(id); expect(d.hl === 1 && d.color >= 1, `${id} uses the highlighter and a color ${JSON.stringify(d)}`); }
-    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint') && d5.sub === 1 && d5.hl === 1 && d5.color === 1, `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
+    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint') && d5.sub === 1 && d5.hl === 1 && d5.color === 1 && d5.img === 'small', `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
     await context.close();
   }
 

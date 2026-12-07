@@ -39,6 +39,14 @@ const tests = {
     await store.importAll(backup);
     assert.ok((await store.changedAt()) > t1);
   },
+  async 'sample illustrations come from the app files and stay out of backups'() {
+    const { store } = freshStore();
+    assert.equal(await store.getImage('img-sample-coffee'), 'assets/samples/coffee.svg');
+    assert.equal(await store.getImage('img-sample-pasta'), 'assets/samples/pasta.svg');
+    assert.equal(await store.getImage('img-other-x'), null);
+    const backup = await store.exportAll();
+    assert.deepEqual(Object.keys(backup.images), []);
+  },
   async 'sorting, tag filter and favorites'() {
     const { store } = freshStore();
     assert.equal((await store.listPages({ sort: 'oldest' }))[0].date, '2026-11-19');
