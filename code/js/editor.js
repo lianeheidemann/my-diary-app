@@ -9,6 +9,8 @@
      img[data-width="small" | "medium"]  — a smaller photo (large, the default, has no attribute)
      a[href="http(s)://…"]  — a link; always opens outside the app (target="_blank" rel="noopener noreferrer")
      lists inside lists      — sub-items (a smaller bullet, more indented)
+     span[data-hl="<name>"] / span[data-color="<name>"]  — highlighter / text color, only names from
+                               RICH_HIGHLIGHTS / RICH_COLORS (the colors themselves are tokens in tokens.css)
    No other attribute survives, so scripts, event handlers, javascript: links and outside images can never
    get in, whether the HTML comes from the editor, a paste or an imported backup. */
 
@@ -20,6 +22,12 @@ const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n
 /** Id of a photo saved by store.saveImage ("img-<time>-<random>"). */
 const RICH_IMG_ID = /^img-[a-z0-9]+-[a-z0-9]+$/;
 const RICH_IMG_WIDTHS = ['small', 'medium'];   // + large (no attribute)
+/* Highlighter and text colors: names only (CSS: .rich [data-hl=…] / [data-color=…], tokens --hl-… / --tc-…). */
+const RICH_HIGHLIGHTS = ['yellow', 'green', 'pink', 'blue', 'orange'];
+const RICH_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'pink'];
+/* While editing, execCommand works with inline colors; each name gets a unique stand-in color that is turned back
+   into data-hl / data-color right after (see normalizeStyles). Never shown: the swap happens in the same step. */
+const richStandIn = (kind, i) => `rgb(1, ${kind === 'hl' ? 2 : 3}, ${i + 1})`;
 /** Only plain web addresses become links. */
 const RICH_HREF = /^https?:\/\/[^\s<>"'`]+$/i;
 const RICH_DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'HEAD', 'TITLE', 'NOSCRIPT']);
@@ -53,6 +61,16 @@ function sanitizeHtml(html) {
         a.setAttribute('rel', 'noopener noreferrer');
         walk(n, a);
         dst.appendChild(a);
+        continue;
+      }
+      if (n.tagName === 'SPAN') {                      // highlighter / text color: known names only
+        const hl = n.getAttribute('data-hl'), color = n.getAttribute('data-color');
+        const span = document.createElement('span');
+        if (RICH_HIGHLIGHTS.includes(hl)) span.setAttribute('data-hl', hl);
+        if (RICH_COLORS.includes(color)) span.setAttribute('data-color', color);
+        if (!span.attributes.length) { walk(n, dst); continue; }
+        walk(n, span);
+        dst.appendChild(span);
         continue;
       }
       const name = RICH_TAGS[n.tagName];
@@ -107,8 +125,10 @@ const alignButton = a => `<button class="tool" type="button" data-cmd="align" da
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}">
-    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}${tool('link', 'tool.link', I('link'))}</span>
-    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span></div>`;
+    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
+    <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('link', 'tool.link', I('link'))}</span>
+    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span>
+    <div class="tool-palette" role="group" hidden></div></div>`;
 }
 
 /* The editor on screen; one selectionchange listener serves it (screens are rebuilt on every render). */
@@ -153,14 +173,62 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
       sel.addRange(range);
     }
   };
-  // execCommand aligns with style="text-align: …"; keep it as data-align (the only form the sanitizer allows)
-  const normalizeAlign = () => el.querySelectorAll('[style]').forEach(n => {
-    const a = n.style.textAlign;
+  /* execCommand writes alignment and colors as style="…"; keep them as data-align / data-hl / data-color
+     (the only forms the sanitizer allows). Spans left without any of them are unwrapped. */
+  const fromStandIn = (kind, value) => {
+    const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
+    return list.find((_, i) => richStandIn(kind, i) === value) || '';
+  };
+  const normalizeStyles = () => el.querySelectorAll('[style]').forEach(n => {
+    const a = n.style.textAlign, hl = fromStandIn('hl', n.style.backgroundColor), color = fromStandIn('color', n.style.color);
     n.removeAttribute('style');
     if (RICH_ALIGN.has(a)) n.dataset.align = a; else delete n.dataset.align;
+    if (n.tagName !== 'SPAN') return;
+    if (hl) n.dataset.hl = hl; else delete n.dataset.hl;
+    if (color) n.dataset.color = color; else delete n.dataset.color;
+    if (!n.attributes.length) n.replaceWith(...n.childNodes);
   });
+  /** The other way round, just before a color command, so the browser can replace or remove existing colors. */
+  const toStyles = () => el.querySelectorAll('span[data-hl], span[data-color]').forEach(n => {
+    const h = RICH_HIGHLIGHTS.indexOf(n.dataset.hl), c = RICH_COLORS.indexOf(n.dataset.color);
+    if (h >= 0) n.style.backgroundColor = richStandIn('hl', h);
+    if (c >= 0) n.style.color = richStandIn('color', c);
+    delete n.dataset.hl;
+    delete n.dataset.color;
+  });
+  /** Highlighter (kind 'hl') or text color (kind 'color') on the selection; name '' removes it. */
+  const paint = (kind, name) => {
+    const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
+    const i = list.indexOf(name);
+    toStyles();
+    exec('styleWithCSS', true);
+    if (kind === 'hl') exec('hiliteColor', i >= 0 ? richStandIn('hl', i) : 'transparent');
+    else exec('foreColor', i >= 0 ? richStandIn('color', i) : 'rgb(1, 3, 0)');   // a stand-in no name uses = default color
+    exec('styleWithCSS', false);
+    changed();
+  };
+  /* The color row under the toolbar: opened by the highlighter or the text color button. */
+  const palette = toolbar.querySelector('.tool-palette');
+  const openPalette = kind => {
+    if (!palette) return;
+    if (!palette.hidden && palette.dataset.kind === kind) { palette.hidden = true; return; }
+    const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
+    const swatch = name => `<button class="swatch" type="button" data-paint="${name}" ${name ? `data-${kind}="${name}"` : ''} aria-label="${t('color.' + (name || (kind === 'hl' ? 'none' : 'default')))}" title="${t('color.' + (name || (kind === 'hl' ? 'none' : 'default')))}">${name ? (kind === 'color' ? 'A' : '') : I('close')}</button>`;
+    palette.dataset.kind = kind;
+    palette.setAttribute('aria-label', t(kind === 'hl' ? 'tool.highlight' : 'tool.color'));
+    palette.innerHTML = swatch('') + list.map(swatch).join('');
+    palette.hidden = false;
+  };
+  palette?.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-paint]');
+    if (!b) return;
+    if (document.activeElement !== el) el.focus();
+    paint(palette.dataset.kind, b.dataset.paint);
+    palette.hidden = true;
+  });
+  palette?.addEventListener('mousedown', ev => ev.preventDefault());   // keep the selection
   const changed = () => {
-    normalizeAlign();
+    normalizeStyles();
     if (!el.textContent.trim() && !el.querySelector('li')) el.innerHTML = '';   // lets the placeholder show again
     syncState();
     onInput();
@@ -192,6 +260,8 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
         : c === 'numbered' ? !!list && list.tagName === 'OL'
         : c === 'align' ? b.dataset.align !== 'left'
         : c === 'link' ? !!linkAtCaret()
+        : c === 'highlight' ? !!nodeAtCaret()?.closest('[data-hl]')
+        : c === 'color' ? !!nodeAtCaret()?.closest('[data-color]')
         : document.queryCommandState(c);
       b.setAttribute('aria-pressed', on);
     });
@@ -209,6 +279,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     const list = listAtCaret();
     const kind = !list ? '' : list.tagName === 'OL' ? 'numbered' : list.dataset.type === 'checklist' ? 'checklist' : 'list';
     if (cmd === 'link') { toggleLink(); return; }
+    if (cmd === 'highlight' || cmd === 'color') { openPalette(cmd === 'highlight' ? 'hl' : 'color'); return; }
     if (cmd === 'list' && kind === 'list') {                                                      // bullets: tap again for a sub-item
       if (listDepth(list) < 2) exec('indent');
       else { exec('outdent'); exec('insertUnorderedList'); }                                      // from a sub-item: back to plain text

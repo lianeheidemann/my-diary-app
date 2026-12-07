@@ -121,6 +121,7 @@
   --radius-xl: 20px;     /* panels and windows */
   --radius-2xl: 28px;    /* book spine */
   --radius-pill: 999px;  /* chips, tags */
+  --radius-xs: 3px;      /* highlighter marks in a page's text */
   --radius-round: 50%;   /* avatars, round buttons */
 
   /* ---- Borders --------------------------------------------------------- */
@@ -139,7 +140,6 @@
   /* ---- Control and icon sizes ----------------------------------------- */
   --control-h: 44px;     /* buttons, fields, icon buttons */
   --control-h-sm: 36px;  /* tool buttons (editor) */
-  --tool-phone: 33px;    /* editor tool buttons on phones: 9 of them fit in one row at 390px */
   --icon-xs: 14px;
   --icon-sm: 18px;
   --icon-md: 20px;       /* default */
@@ -193,6 +193,20 @@
      tablet   : max-width: 980px  (sidebar hidden, bottom bar shown)
      desktop  : above 980px
      ---------------------------------------------------------------------- */
+
+  /* ---- Highlighter and text colors in pages (editor tools; DESIGN.md → Editor) ---- */
+  --hl-yellow: #fff176;
+  --hl-green: #b9f6ca;
+  --hl-pink: #ffc1dc;
+  --hl-blue: #b3e5fc;
+  --hl-orange: #ffd0a1;
+  --hl-ink: #30222a;        /* text on a highlight (dark on the light marks) */
+  --tc-red: #c62828;
+  --tc-orange: #a85400;
+  --tc-green: #2e7d32;
+  --tc-blue: #1565c0;
+  --tc-purple: #7b3fb5;
+  --tc-pink: #c42a70;
 }
 
 [data-theme=dark] {
@@ -219,4 +233,17 @@
   --paper-spine: #33252f;
   --leaf: #a8708d;
   --leaf-stem: #c06a95;
+
+  --hl-yellow: #6b5d12;
+  --hl-green: #1f5a3a;
+  --hl-pink: #6e2547;
+  --hl-blue: #1d4a66;
+  --hl-orange: #6e3f14;
+  --hl-ink: #fbeff5;        /* light text on the darker marks */
+  --tc-red: #ff8a80;
+  --tc-orange: #ffb74d;
+  --tc-green: #81c784;
+  --tc-blue: #82b1ff;
+  --tc-purple: #ce93d8;
+  --tc-pink: #f48fb1;
 }

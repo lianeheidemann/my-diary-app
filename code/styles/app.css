@@ -442,7 +442,7 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .page:not(.page-card) .date-box{width:var(--date-box-sm);height:var(--date-box-sm);font-size:var(--text-sm);border-radius:var(--radius-sm)}
 .page:not(.page-card) .date-box small{font-size:var(--text-2xs)}
 .page:not(.page-card) .star{font-size:var(--text-md)}
-@media(max-width:650px){.toolbar{column-gap:var(--space-2);justify-content:space-between}.tool-group{gap:0}.tool{width:var(--tool-phone);height:var(--tool-phone)}}
+@media(max-width:650px){.toolbar{column-gap:var(--space-2);justify-content:space-between}.tool-group{gap:0}}
 /* Editor extras: photo size bar, links, sub-items (DESIGN.md → Editor) */
 .editor{position:relative}
 .rich img[data-width=small]{width:var(--rich-img-small)}
@@ -458,4 +458,22 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .rich ul:not([data-type=checklist]) ul:not([data-type=checklist]) ul:not([data-type=checklist]){list-style-type:square}
 .rich ul ul>li::marker,.rich ol ol>li::marker{font-size:var(--sub-bullet-size)}
 .rich ul ul,.rich ol ol,.rich ul ol,.rich ol ul{margin:0}
+/* Highlighter and text color (span[data-hl] / span[data-color]); the palette row under the toolbar */
+.rich [data-hl]{color:var(--hl-ink);border-radius:var(--radius-xs);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rich [data-hl=yellow],.swatch[data-hl=yellow]{background:var(--hl-yellow)}
+.rich [data-hl=green],.swatch[data-hl=green]{background:var(--hl-green)}
+.rich [data-hl=pink],.swatch[data-hl=pink]{background:var(--hl-pink)}
+.rich [data-hl=blue],.swatch[data-hl=blue]{background:var(--hl-blue)}
+.rich [data-hl=orange],.swatch[data-hl=orange]{background:var(--hl-orange)}
+.rich [data-color=red],.swatch[data-color=red]{color:var(--tc-red)}
+.rich [data-color=orange],.swatch[data-color=orange]{color:var(--tc-orange)}
+.rich [data-color=green],.swatch[data-color=green]{color:var(--tc-green)}
+.rich [data-color=blue],.swatch[data-color=blue]{color:var(--tc-blue)}
+.rich [data-color=purple],.swatch[data-color=purple]{color:var(--tc-purple)}
+.rich [data-color=pink],.swatch[data-color=pink]{color:var(--tc-pink)}
+.tool-palette{flex-basis:100%;display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) var(--space-1) var(--space-1);border-top:var(--border);margin-top:var(--space-1)}
+.tool-palette[hidden]{display:none}
+.swatch{width:var(--control-h-sm);height:var(--control-h-sm);display:grid;place-items:center;border:var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--muted);font-weight:var(--weight-bold);font-size:var(--text-md);cursor:pointer}
+.swatch .ico{width:var(--icon-sm);height:var(--icon-sm)}
+.swatch:focus-visible{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1)}
 

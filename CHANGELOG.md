@@ -9,11 +9,12 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 ### Added
 - **Photo size in the text**: tap a photo in the editor to choose Small, Medium or Large. Small photos can sit side by side. The size is shown in the page and the book.
 - **Links**: a new Link button in the editor turns the web address at the cursor (or a selection) into a clickable link, and tapping it inside a link removes it. Addresses you paste become links on their own. Links open in the browser.
+- **Highlighter and text color**: two new buttons in the editor open a row of colors under the toolbar. The highlighter marks the selected text like a marker pen (yellow, green, pink, blue, orange); text color paints the letters (red, orange, green, blue, purple, pink). Choosing another color replaces it; ✕ removes it. Both have lighter/darker versions so they stay readable in the light and dark themes.
 - **Sub-items in bulleted lists**: tapping the bullet button again on a bulleted item makes it a sub-item, more indented with a smaller bullet; a third tap goes back to plain text. Tab / Shift+Tab also work.
 
 ### Changed
 - The editor's note now says changes are saved automatically.
-- On phones the editor's tool buttons are slightly smaller, so all of them (with Link) fit in one row.
+- The editor toolbar has a new group (highlighter, text color, link); on phones it takes two rows.
 
 ### Fixed
 - Adding a photo while text was selected replaced the selected text with the photo; the photo now goes after it.

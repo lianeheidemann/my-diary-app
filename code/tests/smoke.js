@@ -458,9 +458,9 @@ function a11yAudit() {
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 9 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, link, 3 lists and 1 alignment button; attach row only image and camera');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 11 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, highlighter, color, link, 3 lists and 1 alignment button; attach row only image and camera');
     const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
-    expect(rows === 1, `toolbar fits in one row on a phone (${rows} rows)`);
+    expect(rows <= 2, `toolbar fits in two rows on a phone (${rows} rows)`);
     await context.close();
   }
 
@@ -1017,6 +1017,57 @@ function a11yAudit() {
     await ctx2.close();
   }
 
+  // Highlighter and text color: palette under the toolbar, replace (no nesting), remove, saved by name only.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`colors: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('colors: ' + msg); };
+    const select = (a, z) => page.evaluate(([a, z]) => {
+      const w = document.createTreeWalker(document.getElementById('f-body'), NodeFilter.SHOW_TEXT);
+      const r = document.createRange(); let n, pos = 0, started = false;
+      while ((n = w.nextNode())) {
+        if (!started && a <= pos + n.length) { r.setStart(n, a - pos); started = true; }
+        if (z <= pos + n.length) { r.setEnd(n, z - pos); break; }
+        pos += n.length;
+      }
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }, [a, z]);
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-body');
+    await page.click('#f-body');
+    await page.keyboard.type('Buy perfume tomorrow without fail');
+    await select(4, 11);
+    await page.click('[data-cmd="highlight"]');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 6, 'the highlighter opens 5 colors + "none"');
+    await page.click('.swatch[data-paint="yellow"]');
+    expect(await page.$eval('.tool-palette', p => p.hidden), 'the palette closes after choosing');
+    expect((await page.$eval('#f-body [data-hl="yellow"]', s => s.textContent).catch(() => '')) === 'perfume', 'the selection gets the yellow highlighter');
+    const bg = await page.$eval('#f-body [data-hl="yellow"]', s => getComputedStyle(s).backgroundColor);
+    expect(bg !== 'rgba(0, 0, 0, 0)', `the highlight is visible (${bg})`);
+    await select(4, 11);
+    await page.click('[data-cmd="highlight"]');
+    await page.click('.swatch[data-paint="green"]');
+    expect((await page.$$('#f-body [data-hl]')).length === 1 && !!(await page.$('#f-body [data-hl="green"]')), 'a new color replaces the old one');
+    await select(21, 33);
+    await page.click('[data-cmd="color"]');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 7, 'text color opens 6 colors + "default"');
+    await page.click('.swatch[data-paint="red"]');
+    expect((await page.$eval('#f-body [data-color="red"]', s => s.textContent).catch(() => '')) === 'without fail', 'the selection gets the red color');
+    expect(!(await page.$('#f-body [style]')), 'no inline styles stay in the text');
+    await select(4, 11);
+    await page.click('[data-cmd="highlight"]');
+    await page.click('.swatch[data-paint=""]');
+    expect(!(await page.$('#f-body [data-hl]')), '"No highlight" removes it');
+    await page.click('#save');
+    await page.waitForSelector('#f-body', { state: 'detached' });
+    const body = await page.evaluate(async () => (await store.listPages())[0].body);
+    expect(body.includes('<span data-color="red">without fail</span>'), `the color is saved by name: ${body}`);
+    const clean = await page.evaluate(() => sanitizeHtml('<span data-hl="yellow" style="color:red">a</span><span data-color="evil" onclick="x()">b</span><span data-hl="gold">c</span>'));
+    expect(clean === '<span data-hl="yellow">a</span>bc', `the sanitizer keeps only known color names: ${clean}`);
+    await context.close();
+  }
+
   // Editor extras: links (button, paste), sub-items in bullet lists, photo sizes; the sanitizer keeps only safe links.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -1245,5 +1296,5 @@ function a11yAudit() {
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
 })().catch(e => { console.error(e); process.exit(1); });
