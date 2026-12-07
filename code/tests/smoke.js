@@ -53,7 +53,7 @@ function a11yAudit() {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });   // a fake microphone for the voice test
   const failures = [];
   let checked = 0;
   for (const viewport of VIEWPORTS) for (const lang of LANGS) for (const theme of THEMES) {
@@ -282,13 +282,19 @@ function a11yAudit() {
       return page.$eval('.page-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
         ol: b.querySelectorAll('ol').length, check: b.querySelectorAll('ul[data-type=checklist] li').length, done: b.querySelectorAll('li[data-checked=true]').length,
         s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length,
-        img: [...b.querySelectorAll('img[data-img]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.dataset.width || 'large').join(','), hl: b.querySelectorAll('[data-hl]').length, color: b.querySelectorAll('[data-color]').length, sub: b.querySelectorAll('li > ul, ul > ul').length, a: b.querySelectorAll('a[href^="https://"][target=_blank]').length })); };
+        img: [...b.querySelectorAll('img[data-img]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.dataset.width || 'large').join(','), hl: b.querySelectorAll('[data-hl]').length, color: b.querySelectorAll('[data-color]').length, sub: b.querySelectorAll('li > ul, ul > ul').length, a: b.querySelectorAll('a[href^="https://"][target=_blank]').length,
+        quote: b.querySelectorAll('blockquote').length, hr: b.querySelectorAll('hr').length, box: [...b.querySelectorAll('[data-box]')].map(x => x.dataset.box).join(','),
+        fs: b.querySelectorAll('[data-fs]').length, font: b.querySelectorAll('[data-font]').length, indent: b.querySelectorAll('[data-indent]').length })); };
     const d1 = await look('demo-1'); expect(d1.b >= 2 && d1.ul >= 1 && d1.sub === 2 && d1.a === 1 && d1.hl === 1 && d1.color === 1 && d1.text > 100, `demo-1 bold, bullets with sub-items, link, highlighter, color ${JSON.stringify(d1)}`);
     const d2 = await look('demo-2'); expect(d2.check === 5 && d2.done === 2 && d2.u === 1 && d2.cls.includes('nb-lined'), `demo-2 checklist on lined paper ${JSON.stringify(d2)}`);
     const d3 = await look('demo-3'); expect(d3.ol === 1 && d3.s === 1 && d3.cls.includes('nb-lemon'), `demo-3 numbered list ${JSON.stringify(d3)}`);
     const d4 = await look('demo-4'); expect(d4.img === 'medium' && d4.center === 2 && d4.size === '16' && d4.cls.includes('nb-lavender'), `demo-4 centered quote, size 16 ${JSON.stringify(d4)}`);
     for (const id of ['demo-2', 'demo-3', 'demo-4']) { const d = await look(id); expect(d.hl === 1 && d.color >= 1, `${id} uses the highlighter and a color ${JSON.stringify(d)}`); }
-    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint') && d5.sub === 1 && d5.hl === 1 && d5.color === 1 && d5.img === 'small', `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
+    { const d = await look('demo-1'); expect(d.quote === 1 && d.hr === 1 && d.box === 'idea', `demo-1 quote, divider, idea box ${JSON.stringify(d)}`); }
+    { const d = await look('demo-2'); expect(d.fs === 1 && d.box === 'reminder', `demo-2 large title, reminder box ${JSON.stringify(d)}`); }
+    { const d = await look('demo-3'); expect(d.indent === 1 && d.font === 1 && d.fs === 1, `demo-3 indented small typewriter note ${JSON.stringify(d)}`); }
+    { const d = await look('demo-4'); expect(d.quote === 1 && d.font === 1 && d.box === 'gratitude', `demo-4 handwritten quote, gratitude box ${JSON.stringify(d)}`); }
+    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint') && d5.sub === 1 && d5.hl === 1 && d5.color === 1 && d5.img === 'small' && d5.hr === 1 && d5.font === 1, `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
     await context.close();
   }
 
@@ -336,26 +342,14 @@ function a11yAudit() {
     await context.close();
   }
 
-  // Book: the plant is always drawn behind the text (where they overlap, the text is on top).
+  // Book: only the page background, no decoration drawn over the text.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    const expect = (ok, msg) => { checked++; if (!ok) failures.push('book plant: ' + msg); };
-    let overlaps = 0;
-    for (const id of ['demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-5']) {
-      await page.goto(`${INDEX}#diary/${id}`);
-      await page.waitForSelector('.book-branch');
-      const r = await page.evaluate(() => {
-        const b = document.querySelector('.book-branch').getBoundingClientRect();
-        const range = document.createRange(); range.selectNodeContents(document.querySelector('.book-copy'));
-        const hits = [...range.getClientRects()].filter(x => x.width && x.right > b.left && x.left < b.right && x.bottom > b.top && x.top < b.bottom);
-        return hits.map(x => { const px = Math.max(x.left, b.left) + 1, py = (Math.max(x.top, b.top) + Math.min(x.bottom, b.bottom)) / 2;
-          return !!document.elementFromPoint(px, py)?.closest('.book-copy'); });
-      });
-      overlaps += r.length;
-      expect(r.every(Boolean), `${id}: the text is on top of the plant`);
-    }
-    expect(overlaps > 0, 'at least one sample overlaps the plant, so the check really runs');
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('book: ' + msg); };
+    await page.goto(`${INDEX}#diary/demo-3`);
+    await page.waitForSelector('.book');
+    expect((await page.$$('.book-branch')).length === 0, 'the book has no plant drawing');
     await context.close();
   }
 
@@ -462,7 +456,7 @@ function a11yAudit() {
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 18 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row only image and camera');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 18 && (await page.$$('.attach')).length === 3, 'toolbar should have B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row: image, camera and microphone');
     const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
     expect(rows === 1, `all tools are in one row on a phone (${rows} rows)`);
     // the row scrolls sideways; the arrow at the end shows the hidden tools and then goes back
@@ -762,7 +756,9 @@ function a11yAudit() {
     page.on('pageerror', e => failures.push(`background: JS error: ${e.message}`));
     const expect = (ok, msg) => { checked++; if (!ok) failures.push('background: ' + msg); };
     await page.goto(`${INDEX}#new`);
-    await page.waitForSelector('#f-bg');
+    await page.waitForSelector('#f-bg', { state: 'attached' });
+    expect(!(await page.isVisible('#f-bg')) && (await page.textContent('#f-bg-name')) === 'No background', 'the background picker starts folded and shows the current choice');
+    await page.click('#f-bg-fold summary');
     expect((await page.$$('#f-bg [data-bg]')).length === 15, '14 presets + no background');
     await page.click('#f-bg [data-bg="mint"]');
     expect(await page.$eval('#f-editor', el => el.classList.contains('nb-mint')), 'the editor shows the chosen background');
@@ -779,7 +775,8 @@ function a11yAudit() {
     expect(true, 'preset shown in the page and the book');
     // an image from the gallery
     await page.goto(`${INDEX}#new/${id}`);
-    await page.waitForSelector('#pick-bg');
+    await page.waitForSelector('#pick-bg', { state: 'attached' });
+    await page.click('#f-bg-fold summary');
     const png = Buffer.from(await page.evaluate(() => {
       const c = Object.assign(document.createElement('canvas'), { width: 400, height: 300 });
       const g = c.getContext('2d'); g.fillStyle = '#3a7bd5'; g.fillRect(0, 0, 400, 300);
@@ -1237,6 +1234,64 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Voice recording (fake microphone), photo alignment with the alignment button, book controls in a fixed place.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`voice: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('voice: ' + msg); };
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-body');
+    await page.click('#f-body');
+    await page.keyboard.type('Listen:');
+    await page.click('#voice-rec');
+    await page.waitForSelector('#voice-bar:not([hidden])');
+    await page.waitForTimeout(1300);
+    expect(/Recording… 0:0[1-9]/.test(await page.textContent('#voice-time')), 'the bar shows the recording time');
+    await page.click('#voice-stop');
+    await page.waitForSelector('#f-body .rich-voice audio[src]');
+    const saved = await page.evaluate(() => sanitizeHtml(document.getElementById('f-body').innerHTML));
+    expect(/^Listen:<audio data-audio="img-[a-z0-9]+-[a-z0-9]+"><\/audio>$/.test(saved), `saved as audio[data-audio] only (${saved})`);
+    await page.click('#save');
+    await page.waitForFunction(() => location.hash === '#home');
+    const id = await page.evaluate(async () => (await store.listPages()).find(e => (e.body || '').includes('data-audio')).id);
+    await page.goto(`${INDEX}#page/${id}`);
+    await page.waitForSelector('.page-view-body audio[controls][src^="data:audio"]');
+    expect(true, 'the page shows a player with the recording');
+    const backup = await page.evaluate(async () => { const b = await store.exportAll(); return Object.values(b.images).some(v => v.startsWith('data:audio')); });
+    expect(backup, 'the recording goes into the backup');
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('#f-body');
+    await page.click('#voice-rec');
+    await page.waitForSelector('#voice-bar:not([hidden])');
+    await page.click('#voice-cancel');
+    await page.waitForSelector('#voice-bar', { state: 'hidden' });
+    expect(!(await page.$('#f-body audio')), 'cancel inserts nothing');
+
+    // alignment button on a selected photo
+    await page.goto(`${INDEX}#new/demo-5`);
+    await page.waitForSelector('#f-body img[src]');
+    await page.click('#f-body img');
+    await page.click('[data-cmd="align"]');
+    const aligned = await page.$eval('#f-body img', img => getComputedStyle(img.closest('div, p, li')).textAlign);
+    expect(aligned === 'center' && !(await page.isHidden('.img-tools')), `the alignment button centers the selected photo and keeps it selected (${aligned})`);
+    const inside = await page.evaluate(() => { const b = document.querySelector('.img-tools').getBoundingClientRect(), e = document.getElementById('f-editor').getBoundingClientRect(); return b.right <= e.right + 1; });
+    expect(inside, 'the photo bar stays inside the editor');
+
+    // Tab inside a checklist: the sub-item is still a checklist item (a box, not a bullet)
+    await page.goto(`${INDEX}#new/demo-2`);
+    await page.waitForSelector('#f-body ul[data-type="checklist"]');
+    await page.click('#f-body ul[data-type="checklist"] > li >> nth=2');
+    await page.keyboard.press('Tab');
+    const nested = await page.$$eval('#f-body ul[data-type="checklist"] ul', us => us.map(u => u.dataset.type || 'bullets'));
+    expect(nested.length === 1 && nested[0] === 'checklist', `Tab in a checklist makes an indented checklist item (${nested})`);
+    // book: the turn buttons stay in the same place from page to page
+    const where = async id => { await page.goto(`${INDEX}#diary/${id}`); await page.waitForSelector('.book-controls'); return page.$eval('.book-controls', c => Math.round(c.getBoundingClientRect().top)); };
+    const tops = [await where('demo-1'), await where('demo-3'), await where('demo-4')];
+    expect(new Set(tops).size === 1 && tops[0] < 844, `‹ › stay in the same place on screen (${tops})`);
+    await context.close();
+  }
+
   // Autosave in the editor: after a pause, when leaving the screen, and before the automatic backup.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -1410,5 +1465,5 @@ function a11yAudit() {
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + blocks/undo + captions + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + blocks/undo + captions + voice/photo align/book controls + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
 })().catch(e => { console.error(e); process.exit(1); });

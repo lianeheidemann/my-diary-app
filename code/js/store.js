@@ -63,7 +63,7 @@ const store = (() => {
     };
   }
   /** Photos placed in the text of a page (img data-img="…" in its HTML body). */
-  const bodyImages = e => [...String(e.body || '').matchAll(/data-img="(img-[a-z0-9-]+)"/g)].map(m => m[1]);
+  const bodyImages = e => [...String(e.body || '').matchAll(/data-(?:img|audio)="(img-[a-z0-9-]+)"/g)].map(m => m[1]);   // photos and voice recordings
   /** Photos a page owns: its attachments, the photos in its text and its background image, if any. */
   const ownedImages = e => (e.images || []).concat(bodyImages(e), e.background && e.background.startsWith('img:') ? [e.background.slice(4)] : []);
   const seed = () => ({ schemaVersion: SCHEMA_VERSION, pages: SEED_PAGES.map(normalizePage), tags: copy(SEED_TAGS), settings: {} });

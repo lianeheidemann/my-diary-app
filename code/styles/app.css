@@ -113,8 +113,7 @@ textarea{min-height:var(--editor-min-h);resize:vertical;line-height:var(--leadin
 .book-date{text-align:center;font:italic var(--text-xl) var(--font-serif);margin:var(--space-3) 0 var(--space-6)}
 .book-rule{height:var(--border-width);background:var(--paper-line);margin:0 12% var(--space-6)}
 .book-copy{font:italic var(--text-md)/var(--leading-relaxed) var(--font-serif)}
-.book-branch{position:absolute;right:var(--space-6);bottom:var(--space-5);width:var(--space-24);height:auto;aspect-ratio:110/130;z-index:0;opacity:.75;color:var(--leaf)}
-.book>:not(.book-branch):not(.book-ribbon){position:relative;z-index:1}   /* the plant always stays behind the text */
+.book>:not(.book-ribbon){position:relative;z-index:1}
 /* Bookmark ribbon: hangs from the top edge of the page; filled when this page is the bookmarked one */
 .book-ribbon{position:absolute;z-index:2;top:0;right:var(--space-8);width:var(--ribbon-w);height:var(--ribbon-h);padding:0;border:0;background:transparent;color:var(--leaf-stem);cursor:pointer;display:grid;place-items:start center}
 .book-ribbon .ico{width:var(--ribbon-w);height:var(--ribbon-h);stroke-width:var(--icon-stroke)}
@@ -501,11 +500,11 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .rich [data-font=hand],.swatch[data-font=hand]{font-family:var(--font-hand)}
 .rich [data-font=serif],.swatch[data-font=serif]{font-family:var(--font-serif)}
 .rich [data-font=mono],.swatch[data-font=mono]{font-family:var(--font-mono)}
-.swatch[data-paint^="fs:"],.swatch[data-paint^="font:"]{font-size:var(--text-md)}
-.swatch[data-paint="fs:tiny"]{font-size:var(--text-xs)}
+.swatch[data-paint^="fs:"],.swatch[data-paint^="font:"]{font-size:var(--text-base);line-height:1;padding:0}
+.swatch[data-paint="fs:tiny"]{font-size:var(--text-2xs)}
 .swatch[data-paint="fs:small"]{font-size:var(--text-sm)}
-.swatch[data-paint="fs:large"]{font-size:var(--text-lg)}
-.swatch[data-paint="fs:xl"]{font-size:var(--text-xl)}
+.swatch[data-paint="fs:large"]{font-size:var(--text-md)}
+.swatch[data-paint="fs:xl"]{font-size:var(--text-lg)}
 .palette-gap{width:var(--border-width);align-self:stretch;background:var(--line);margin:0 var(--space-1)}
 /* Quote, divider, indent and highlight boxes */
 .rich blockquote{margin:var(--space-3) 0;padding:var(--space-1) 0 var(--space-1) var(--space-4);border-left:var(--quote-bar) solid var(--accent);font-style:italic}
@@ -535,3 +534,37 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .rich .rich-fig:has(>img[data-width=medium]){width:var(--rich-img-medium)}
 .rich .rich-fig>img[data-width]{width:100%}
 .rich .rich-cap{width:0;min-width:100%;margin-top:var(--space-1);font-size:var(--text-sm);font-style:italic;line-height:var(--leading-normal);color:var(--muted);text-align:center;overflow-wrap:anywhere}
+
+/* Background picker, folded: the summary shows the current choice; the chevron turns when open */
+.bg-fold>summary{list-style:none}
+.bg-fold>summary::-webkit-details-marker{display:none}
+.bg-summary{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-h);padding:0 var(--space-3);border:var(--border);border-radius:var(--radius-md);cursor:pointer}
+.bg-summary .field-label{margin-right:auto}
+.bg-current{display:flex;align-items:center;gap:var(--space-2);min-width:0;color:var(--muted);font-size:var(--text-sm)}
+.bg-current>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-summary .bg-dot,.bg-summary>.ico{flex:none}
+.bg-swatch.bg-dot{width:var(--icon-lg);height:var(--icon-lg);border-radius:var(--radius-pill);pointer-events:none}
+.bg-dot.bg-none{background:var(--surface)}
+.bg-summary>.ico{width:var(--icon-sm);height:var(--icon-sm);color:var(--muted);transition:transform var(--duration-fast)}
+.bg-fold[open]>.bg-summary>.ico{transform:rotate(180deg)}
+.bg-fold[open]>.bg-picker{padding-top:var(--space-1)}
+
+/* Voice recording: the player in the text (span.rich-voice) and the recording bar above the attach row */
+.rich .rich-voice{display:block;margin:var(--space-2) 0}
+.rich audio{display:block;width:100%;max-width:var(--voice-player-w)}
+.voice-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:var(--border);border-radius:var(--radius-md);background:var(--surface)}
+.voice-bar[hidden]{display:none}
+.voice-dot{width:var(--space-3);height:var(--space-3);flex:none;border-radius:var(--radius-pill);background:var(--danger);animation:voice-pulse 1.2s ease-in-out infinite}
+.voice-time{margin-right:auto;font-variant-numeric:tabular-nums}
+.attach:disabled{opacity:.5;cursor:default}
+@keyframes voice-pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.voice-dot{animation:none}}
+/* The photo bar keeps its colors on any paper (light papers make --ink dark, "night" makes it light) */
+.nb .img-tools{background:var(--note-paper)}
+.nb-night .img-tools{background:var(--note-night-solid)}
+.img-tools{max-width:calc(100% - var(--space-2));overflow-x:auto}
+/* Book: ‹ 1/5 › stay in the same place on the screen while turning pages */
+.book-controls{position:sticky;bottom:var(--space-3);z-index:1;padding:var(--space-2);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(var(--space-2))}
+@media(max-width:980px){.book-controls{position:fixed;left:var(--space-4);right:var(--space-4);bottom:calc(var(--nav-pad-bottom) - var(--space-4));margin:0 auto}.book-foot{margin-bottom:calc(var(--control-h) + var(--space-6))}}
+/* a checklist inside a checklist (Tab / indent): same boxes, more to the right */
+.rich ul[data-type=checklist] ul[data-type=checklist]{margin:0;padding-left:calc(1.2em + var(--space-3))}

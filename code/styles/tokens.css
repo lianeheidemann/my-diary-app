@@ -178,7 +178,9 @@
   --rich-size-large: 1.3em;   /* "Large" */
   --rich-size-xl: 1.6em;      /* "Very large" */
   --rich-indent: 2em;         /* one indent step outside lists */
-  --quote-bar: 3px;           /* side bar of a quote and of a highlight box */
+  --quote-bar: 3px;
+  --voice-player-w: 420px;    /* widest audio player in the text */
+  --note-night-solid: #1f2340; /* solid color of "night" (bars drawn over that paper) */           /* side bar of a quote and of a highlight box */
   --book-min-h: 480px;
   --ribbon-w: 28px;          /* bookmark ribbon on the book page */
   --ribbon-h: 44px;

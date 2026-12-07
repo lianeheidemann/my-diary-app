@@ -19,14 +19,23 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Highlight box**: a colored post-it-like block titled Reminder, Idea or Gratitude; paragraphs of the same box in a row join into one.
 - **Divider line**: separates subjects inside the same page.
 - **4 illustrated page backgrounds**: Under the sea (little fish and bubbles at the bottom), Little flowers (pale watercolor flowers spread over pink paper), Roses (rose bouquets in two corners and golden sprigs in the others) and Watercolor garden (coral and blue flowers with leaves on the four corners). The center stays light so the text is easy to read.
+- **Voice recordings**: a microphone button next to the photo buttons records a short audio (up to 5 minutes) and places a player in the page; Stop and insert or Cancel. The recording is stored with the page and goes into the backups. On Android the app asks for the microphone the first time.
+- **Photo alignment**: with a photo selected, the alignment button moves it left, center, right or justified with its paragraph.
 - **Photo captions**: tap a photo in the editor and choose Caption to write a short text that appears under it (empty removes it). The two sample illustrations have captions.
 
 ### Changed
+- The 5 sample pages now also use quotes, highlight boxes (Idea, Reminder, Gratitude), divider lines, snippet sizes, the handwritten and typewriter fonts and an indent.
+- The background picker of the editor starts folded, showing the current background; tap it to see all the options.
+- Book: the ‹ › buttons and the page counter stay in the same place on the screen (above the bottom menu on phones), so turning pages does not move them.
+- Book: the plant drawing is gone; only the page background is shown.
 - The editor's note now says changes are saved automatically.
 - The editor toolbar has a new group (highlighter, text color, link) and stays in **one row**: when the tools don't fit (phones), the row slides sideways and a **›** arrow at its end shows the hidden ones; at the end it becomes **‹** to go back.
 - The 5 sample pages now show the new features: highlighter, text colors, sub-items, a link and two new illustrations (two cups of coffee, medium size, in "A conversation that inspired me"; a bowl of lemon pasta, small size, in "Small wins"). Samples you never edited update by themselves; edited ones keep your text.
 
 ### Fixed
+- Tab (or indent) in a checklist made a bulleted sub-item; it now makes an indented checklist item.
+- The photo bar (Small, Medium, Large, Caption) had dark text on a dark bar over page backgrounds and could go past the editor's right edge.
+- The largest size in the Aa row did not fit its circle.
 - Text colors and highlights stay readable on the light page backgrounds in the dark theme (and on "night" in the light theme).
 - Adding a photo while text was selected replaced the selected text with the photo; the photo now goes after it.
 - Checking a checklist box or changing the list type in the editor now also triggers the autosave.

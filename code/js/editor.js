@@ -7,6 +7,8 @@
      img[data-img="img-…"]  — a photo placed in the text; only the id of a photo saved in the store
                                (src is never kept: the page loads it from the store, see hydrateRichImages)
      img[data-width="small" | "medium"]  — a smaller photo (large, the default, has no attribute)
+     audio[data-audio="img-…"]  — a voice recording placed in the text; only its id in the store (no src, no controls:
+                               hydrateRichImages loads it and richVoice shows the player in a span[data-voice] never saved)
      img[data-caption="…"]   — caption under the photo (plain text, up to RICH_CAPTION_MAX characters; shown by
                                richCaption in a span[data-fig] wrapper that is never saved)
      a[href="http(s)://…"]  — a link; always opens outside the app (target="_blank" rel="noopener noreferrer")
@@ -58,6 +60,11 @@ function sanitizeHtml(html) {
     for (const n of src.childNodes) {
       if (n.nodeType === Node.TEXT_NODE) { dst.appendChild(document.createTextNode(n.nodeValue)); continue; }
       if (n.nodeType !== Node.ELEMENT_NODE || RICH_DROP.has(n.tagName)) continue;
+      if (n.tagName === 'AUDIO') {                     // only our own recordings, by id
+        const id = n.getAttribute('data-audio') || '';
+        if (RICH_IMG_ID.test(id)) { const a = document.createElement('audio'); a.setAttribute('data-audio', id); dst.appendChild(a); }
+        continue;
+      }
       if (n.tagName === 'IMG') {                       // only our own photos, by id
         const id = n.getAttribute('data-img') || '';
         if (RICH_IMG_ID.test(id)) {
@@ -83,7 +90,7 @@ function sanitizeHtml(html) {
         continue;
       }
       if (n.tagName === 'SPAN' && n.hasAttribute('data-cap')) continue;          // caption on screen: kept in img[data-caption]
-      if (n.tagName === 'SPAN' && n.hasAttribute('data-fig')) { walk(n, dst); continue; }
+      if (n.tagName === 'SPAN' && (n.hasAttribute('data-fig') || n.hasAttribute('data-voice'))) { walk(n, dst); continue; }
       if (n.tagName === 'SPAN') {                      // highlighter / text color: known names only
         const hl = n.getAttribute('data-hl'), color = n.getAttribute('data-color');
         const fs = n.getAttribute('data-fs'), font = n.getAttribute('data-font');
@@ -140,6 +147,29 @@ function richCaption(img) {
   cap.textContent = text;
 }
 
+/** Shows the player of a voice recording (audio[data-audio] with its src loaded), in a span[data-voice] that cannot
+    be edited as text and is never saved. */
+function richVoice(audio) {
+  audio.controls = true;
+  audio.preload = 'metadata';
+  audio.setAttribute('aria-label', t('voice.label'));
+  if (!audio.dataset.dur) {                         // recordings come without a length: seek to the end once to learn it
+    audio.dataset.dur = '1';
+    audio.addEventListener('loadedmetadata', () => {
+      if (audio.duration !== Infinity) return;
+      audio.addEventListener('timeupdate', () => { audio.currentTime = 0; }, { once: true });
+      audio.currentTime = 1e101;
+    });
+  }
+  if (audio.parentElement && audio.parentElement.hasAttribute('data-voice')) return;
+  const box = document.createElement('span');
+  box.setAttribute('data-voice', '');
+  box.className = 'rich-voice';
+  box.contentEditable = 'false';
+  audio.replaceWith(box);
+  box.appendChild(audio);
+}
+
 /** Plain text of a page HTML (one line per block), for search and short previews. */
 function htmlToText(html) {
   const tpl = document.createElement('template');
@@ -152,7 +182,7 @@ const pageHtml = e => sanitizeHtml(e.body || (e.bodyKey ? t(e.bodyKey) : ''));
 /** Plain text of a page. */
 const pageText = e => htmlToText(pageHtml(e));
 /** True when the editor has no text, no list item and no photo. */
-const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li, img[data-img]');
+const richIsEmpty = el => !el.textContent.trim() && !el.querySelector('li, img[data-img], audio[data-audio], hr');
 
 /** A web address typed as text → its link ('' when it is not one). "www.…" gets https://. */
 function linkHref(text) {
@@ -393,7 +423,8 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
   /** After every change; `step`: a toolbar action, kept as its own undo step (typing is grouped). */
   const changed = (step = false) => {
     normalizeStyles();
-    if (!el.textContent.trim() && !el.querySelector('li, img, hr')) el.innerHTML = '';   // lets the placeholder show again
+    el.querySelectorAll('ul[data-type="checklist"] ul:not([data-type])').forEach(u => { u.dataset.type = 'checklist'; });
+    if (!el.textContent.trim() && !el.querySelector('li, img, hr, audio')) el.innerHTML = '';   // lets the placeholder show again
     syncState();
     if (step) record(); else later();
     onInput();
@@ -537,6 +568,13 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
     if (document.activeElement !== el) el.focus();
     if (history.pending) record();
     const cmd = b.dataset.cmd;
+    const photoId = cmd === 'align' && chosen && chosen.isConnected ? chosen.dataset.img : '';
+    if (photoId) {                                                  // a photo is selected: align its paragraph
+      const r = document.createRange();
+      r.selectNode(chosen.closest('[data-fig]') || chosen);
+      getSelection().removeAllRanges();
+      getSelection().addRange(r);
+    }
     const list = listAtCaret();
     const kind = !list ? '' : list.tagName === 'OL' ? 'numbered' : list.dataset.type === 'checklist' ? 'checklist' : 'list';
     if (cmd === 'link') { toggleLink(); return; }
@@ -567,6 +605,10 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
       exec(ALIGN_INFO[next].cmd);
     } else exec(cmd);
     changed(true);
+    if (photoId) {                                                  // the browser may rebuild the paragraph: find the photo again
+      const img = el.querySelector(`img[data-img="${CSS.escape(photoId)}"]`);
+      if (img) { unselect(); chosen = img; img.classList.add('rich-img-selected'); bar.hidden = false; place(); }
+    }
   });
   // Checklist: tapping the box (left of the item) checks or unchecks it.
   el.addEventListener('click', ev => {
@@ -643,7 +685,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
     if (!chosen || !chosen.isConnected) { unselect(); return; }
     const a = box.getBoundingClientRect(), r = chosen.getBoundingClientRect();
     bar.style.top = `${r.top - a.top}px`;
-    bar.style.left = `${r.left - a.left}px`;
+    bar.style.left = `${Math.max(0, Math.min(r.left - a.left, a.width - bar.offsetWidth - 2 * parseFloat(getComputedStyle(bar).marginLeft || 0)))}px`;   // never past the right edge
     const w = chosen.dataset.width || 'large';
     bar.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', b.dataset.width === w));
     bar.querySelector('[data-caption-edit]').setAttribute('aria-pressed', !!chosen.dataset.caption);
@@ -682,7 +724,8 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
     onInput();
   });
   el.addEventListener('input', () => { if (chosen && !chosen.isConnected) unselect(); else if (chosen) place(); });
-  document.addEventListener('click', ev => { if (chosen && !el.contains(ev.target) && !bar.contains(ev.target)) unselect(); });
+  // a tap outside the text, the photo bar and the toolbar unselects (composedPath: the tapped icon may be replaced meanwhile)
+  document.addEventListener('click', ev => { if (chosen && ![el, bar, toolbar].some(x => ev.composedPath().includes(x))) unselect(); });
   window.addEventListener('resize', () => { if (chosen) place(); });
 
   el.addEventListener('input', () => changed());

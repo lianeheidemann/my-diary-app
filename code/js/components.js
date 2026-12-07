@@ -125,6 +125,8 @@ async function saveViewSettings(changes) { await store.setSetting('view', { ...(
 
 /* ---- Note backgrounds (page.background: '' | preset | 'img:<imageId>') ---- */
 const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night', 'ocean', 'petals', 'roses', 'garden'];
+/** Name of a background, as shown to the user. */
+const bgName = bg => t(!bg ? 'bg.none' : bg.startsWith('img:') ? 'bg.image' : NOTE_BACKGROUNDS.includes(bg) ? 'bg.' + bg : 'bg.none');
 /** CSS classes for a background ('' for none). */
 const noteBgClass = bg => (!bg ? '' : bg.startsWith('img:') ? 'nb nb-image' : NOTE_BACKGROUNDS.includes(bg) ? 'nb nb-' + bg : '');
 /** Extra attribute marking an image background, loaded afterwards by hydrateNoteBackgrounds. */
@@ -209,6 +211,13 @@ async function hydrateRichImages(root, { zoom = true } = {}) {
     }
     richCaption(img);
     if (zoom && !img.dataset.zoom) { img.dataset.zoom = '1'; img.addEventListener('click', () => openLightbox(img.src)); }
+  }
+  for (const audio of root.querySelectorAll('audio[data-audio]')) {      // voice recordings: same store as the photos
+    if (!audio.getAttribute('src')) {
+      const url = await store.getImage(audio.dataset.audio);
+      if (url) audio.src = url;
+    }
+    richVoice(audio);
   }
 }
 

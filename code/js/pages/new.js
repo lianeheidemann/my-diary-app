@@ -1,5 +1,7 @@
 /* Screen #new (create) and #new/<id> (edit). Saves by itself while you write (autosave) and on Save, then goes back. */
 const AUTOSAVE_MS = 1500;   // wait after the last change before saving
+const VOICE_MAX_MS = 5 * 60 * 1000;   // longest voice recording (5 minutes)
+const VOICE_BITRATE = 32000;           // speech quality, about 240 KB a minute
 pages.new = {
   title: id => (id ? 'edit.title' : 'new.title'),
   sub: '',
@@ -39,13 +41,16 @@ pages.new = {
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
       <div class="field"><label for="f-size">${t('new.size')}</label>
         <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="field"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
+      <details class="field bg-fold" id="f-bg-fold"><summary class="bg-summary"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
+          <span class="bg-current"><span class="bg-swatch bg-dot ${noteBgClass(bg) || 'bg-none'}"${noteBgAttr(bg)} aria-hidden="true"></span><span id="f-bg-name">${esc(bgName(bg))}</span></span>${I('chev')}</summary>
         <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
-          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></div>
+          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></details>
       <div class="field"><span class="field-label" id="f-tags-label">${t('new.tags')}</span>
         <div class="tag-picker" id="f-tags" role="group" aria-labelledby="f-tags-label">${tags.map(tagChip).join('')}<button class="chip chip-add" id="tag-add" type="button">${t('tags.new')}</button></div></div>
       <div class="photo-grid" id="f-photos"></div>
-      <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}</div>
+      <div class="voice-bar" id="voice-bar" hidden><span class="voice-dot" aria-hidden="true"></span><span class="voice-time" id="voice-time" role="status"></span>
+        <button class="btn" type="button" id="voice-cancel">${t('action.cancel')}</button><button class="btn-primary" type="button" id="voice-stop">${t('voice.stop')}</button></div>
+      <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}<button class="attach" type="button" id="voice-rec" aria-label="${t('voice.record')}" title="${t('voice.record')}">${I('mic')}</button></div>
     </form></div>`;
   },
 
@@ -64,19 +69,22 @@ pages.new = {
       if (sel && sel.rangeCount && text.contains(sel.getRangeAt(0).startContainer)) caret = sel.getRangeAt(0).cloneRange();
     };
     ['keyup', 'mouseup', 'touchend', 'input', 'focusout'].forEach(ev => text.addEventListener(ev, keepCaret));
-    const insertPhoto = (id, url) => {
+    /** Puts `node` at the last cursor position (or at the end), never replacing selected text. */
+    const insertAtCaret = node => {
       text.focus();
       const sel = document.getSelection();
       sel.removeAllRanges();
-      if (caret && text.contains(caret.startContainer)) { caret.collapse(false); sel.addRange(caret); }   // never replaces selected text
+      if (caret && text.contains(caret.startContainer)) { caret.collapse(false); sel.addRange(caret); }
       else { const r = document.createRange(); r.selectNodeContents(text); r.collapse(false); sel.addRange(r); }
-      const html = `<img data-img="${esc(id)}" src="${url}" alt="">`;
-      if (!document.execCommand('insertHTML', false, html)) {
+      if (!document.execCommand('insertHTML', false, node.outerHTML)) {
         const r = sel.getRangeAt(0); r.deleteContents();
-        const img = document.createElement('img'); img.dataset.img = id; img.src = url; img.alt = '';
-        r.insertNode(img); r.setStartAfter(img); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+        r.insertNode(node); r.setStartAfter(node); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
       }
       keepCaret();
+    };
+    const insertPhoto = (id, url) => {
+      const img = document.createElement('img'); img.dataset.img = id; img.src = url; img.alt = '';
+      insertAtCaret(img);
     };
 
     // Older pages may have photos attached below the text (ids in the store); they stay, can be removed.
@@ -115,6 +123,58 @@ pages.new = {
     });
     showPhotos();
 
+    // Voice recording: the microphone records up to VOICE_MAX_MS; "Stop and insert" puts the player at the cursor.
+    // The audio is stored like a photo (store.saveImage) and referenced by audio[data-audio] in the text.
+    const voiceBtn = document.getElementById('voice-rec');
+    const voiceBar = document.getElementById('voice-bar');
+    const voiceTime = document.getElementById('voice-time');
+    let rec = null;
+    const showTime = () => {
+      const s = Math.floor((Date.now() - rec.start) / 1000);
+      voiceTime.textContent = tf('voice.recording', { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` });
+    };
+    const stopVoice = keep => { if (rec && rec.recorder.state !== 'inactive') { rec.keep = keep; rec.recorder.stop(); } };
+    const toDataUrl = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
+    voiceBtn.addEventListener('click', async () => {
+      if (rec) return;
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast(t('voice.unsupported')); return; }
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (err) { toast(t('voice.denied')); return; }
+      const chunks = [];
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: VOICE_BITRATE });
+      rec = { recorder, start: Date.now(), keep: false };
+      rec.tick = setInterval(showTime, 500);
+      rec.limit = setTimeout(() => stopVoice(true), VOICE_MAX_MS);
+      recorder.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        clearInterval(rec.tick);
+        clearTimeout(rec.limit);
+        const keep = rec.keep;
+        rec = null;
+        voiceBar.hidden = true;
+        voiceBtn.disabled = false;
+        if (!keep || !chunks.length || !document.contains(text)) return;
+        try {
+          const id = await store.saveImage(await toDataUrl(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })));
+          inserted.push(id);
+          const audio = document.createElement('audio'); audio.dataset.audio = id;
+          insertAtCaret(audio);
+          await hydrateRichImages(text, { zoom: false });
+          error.hidden = true;
+          schedule();
+        } catch (err) {
+          toast(t('voice.failed'));
+        }
+      };
+      recorder.start(1000);
+      showTime();
+      voiceBar.hidden = false;
+      voiceBtn.disabled = true;
+    });
+    document.getElementById('voice-stop').addEventListener('click', () => stopVoice(true));
+    document.getElementById('voice-cancel').addEventListener('click', () => stopVoice(false));
+
     // Text size: live preview in the editor.
     const sizeSelect = document.getElementById('f-size');
     sizeSelect.addEventListener('change', () => {
@@ -131,6 +191,12 @@ pages.new = {
       if (value.startsWith('img:')) { editorBox.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(editorBox.parentElement); }
       else delete editorBox.dataset.bgImg;
       bgPicker.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-checked', b.dataset.bg === value));
+      // the folded picker shows the current choice
+      const dot = document.querySelector('#f-bg-fold .bg-dot');
+      dot.className = 'bg-swatch bg-dot ' + (noteBgClass(value) || 'bg-none');
+      dot.style.removeProperty('--nb-img');
+      if (value.startsWith('img:')) { dot.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(dot.parentElement); } else delete dot.dataset.bgImg;
+      document.getElementById('f-bg-name').textContent = bgName(value);
       schedule();
     };
     bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });
@@ -211,6 +277,7 @@ pages.new = {
     window.flushEditor = flush;                         // js/backup.js saves the page before copying the data
     window.leaveEditor = async () => {                  // called by render() before showing another screen
       window.flushEditor = window.leaveEditor = null;
+      stopVoice(false);                                 // leaving while recording: the microphone is released, nothing kept
       document.removeEventListener('visibilitychange', onHide);
       await flush();
       await store.discardImages(inserted);              // photos removed from the text

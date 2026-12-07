@@ -22,6 +22,7 @@ import android.view.WindowManager;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CAMERA = 3;
     private static final int REQ_NOTIFICATIONS = 4;
     private static final int REQ_AUTO_BACKUP = 5;
+    private static final int REQ_AUDIO = 6;
     private static final String PREFS = "app";
     private static final String PREF_SECURE = "secure";
     /** File chosen for the automatic backup (content:// URI with a persisted permission). */
@@ -53,6 +55,8 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     /** File/photo the page asked for (<input type="file">); it must get an answer, even an empty one. */
     private ValueCallback<Uri[]> fileCallback;
+    /** The page's request for the microphone, waiting for the Android permission. */
+    private PermissionRequest audioRequest;
     /** Camera photo in progress (temporary file served by CameraPhotoProvider). */
     private Uri cameraUri;
     /** Backup content waiting for "Save as". */
@@ -105,6 +109,26 @@ public class MainActivity extends Activity {
                     finishFileChooser(null);
                 }
                 return true;
+            }
+
+            // Microphone for voice recordings (getUserMedia): only for the app's own page, after the Android permission.
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                boolean audio = false;
+                for (String r : request.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) audio = true;
+                if (!audio || !request.getOrigin().toString().startsWith("file:")) { request.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    return;
+                }
+                if (audioRequest != null) audioRequest.deny();
+                audioRequest = request;
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (request == audioRequest) audioRequest = null;
             }
         });
 
@@ -292,6 +316,15 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        boolean allowed = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (requestCode == REQ_AUDIO) {
+            if (audioRequest != null) {
+                if (allowed) audioRequest.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                else audioRequest.deny();
+                audioRequest = null;
+            }
+            return;
+        }
         if (requestCode != REQ_NOTIFICATIONS) return;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (!granted) ReminderReceiver.disable(this);   // no notifications allowed: the reminder stays off
