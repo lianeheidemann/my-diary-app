@@ -1,4 +1,5 @@
-/* Screen #new (create) and #new/<id> (edit). Saves to the store and goes back. */
+/* Screen #new (create) and #new/<id> (edit). Saves by itself while you write (autosave) and on Save, then goes back. */
+const AUTOSAVE_MS = 1500;   // wait after the last change before saving
 pages.new = {
   title: id => (id ? 'edit.title' : 'new.title'),
   sub: '',
@@ -27,6 +28,7 @@ pages.new = {
     const tagChip = tag => `<button class="chip${chosen.has(tag.id) ? ' selected' : ''}" type="button" data-tag="${esc(tag.id)}" aria-pressed="${chosen.has(tag.id)}">${esc(tagName(tag))}</button>`;
     return `<div class="panel card-pad"><form class="form-stack" id="page-form" data-id="${editing ? esc(e.id) : ''}" data-images="${esc(JSON.stringify(images))}" novalidate>
       ${editing ? `<p class="muted form-note">${t('edit.note')}</p>` : ''}
+      <p class="muted form-note" id="f-autosave" role="status" hidden></p>
       <div class="field"><label for="f-date">${t('new.date')}</label>
         <div class="field-ico">${I('calendar')}<input id="f-date" class="input" type="date" value="${date}" required></div></div>
       <div class="field"><label for="f-title">${t('new.titleLabel')} <span class="muted">${t('new.optional')}</span></label>
@@ -86,6 +88,7 @@ pages.new = {
       grid.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
         images = images.filter(x => x !== b.dataset.remove);
         showPhotos();
+        schedule();
       }));
     };
     const addFiles = async input => {
@@ -104,6 +107,7 @@ pages.new = {
         }
       }
       showPhotos();
+      schedule();
     };
     ['pick-image', 'pick-camera'].forEach(id => {
       const input = document.getElementById(id);
@@ -127,6 +131,7 @@ pages.new = {
       if (value.startsWith('img:')) { editorBox.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(editorBox.parentElement); }
       else delete editorBox.dataset.bgImg;
       bgPicker.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-checked', b.dataset.bg === value));
+      schedule();
     };
     bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });
     const bgInput = document.getElementById('pick-bg');
@@ -149,19 +154,20 @@ pages.new = {
     // Tags: chips toggle; "+ New tag" creates one and selects it.
     const picker = document.getElementById('f-tags');
     const toggle = b => { const on = !b.classList.contains('selected'); b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); };
-    picker.addEventListener('click', ev => { const b = ev.target.closest('[data-tag]'); if (b) toggle(b); });
+    picker.addEventListener('click', ev => { const b = ev.target.closest('[data-tag]'); if (b) { toggle(b); schedule(); } });
     document.getElementById('tag-add').addEventListener('click', async () => {
       const tag = await createTagFlow();
       if (!tag) return;
       document.getElementById('tag-add').insertAdjacentHTML('beforebegin',
         `<button class="chip selected" type="button" data-tag="${esc(tag.id)}" aria-pressed="true">${esc(tagName(tag))}</button>`);
+      schedule();
     });
 
-    const save = async () => {
+    /** The page as the form shows it, or null when there is nothing to keep (no text, no photos). */
+    const collect = () => {
       const body = richIsEmpty(text) ? '' : sanitizeHtml(text.innerHTML);
-      if (!body && !images.length) { error.hidden = false; text.focus(); return; }
-      const saved = await store.savePage({
-        ...(form.dataset.id ? { id: form.dataset.id } : {}),
+      if (!body && !images.length) return null;
+      return {
         date: document.getElementById('f-date').value || isoDate(today()),
         title: document.getElementById('f-title').value.trim(),
         body,
@@ -171,7 +177,50 @@ pages.new = {
         tags: [...picker.querySelectorAll('[data-tag].selected')].map(b => b.dataset.tag),
         titleKey: undefined,
         bodyKey: undefined,
-      });
+      };
+    };
+
+    // Autosave: AUTOSAVE_MS after the last change, when leaving the screen and when the app goes to the background.
+    // A new page is created by the first autosave; later saves update that same page (savedId).
+    let savedId = form.dataset.id || '';
+    let timer = 0;
+    let pending = false;
+    let writing = Promise.resolve(null);                // saves run one after the other
+    const status = document.getElementById('f-autosave');
+    const persist = () => (writing = writing.then(async () => {
+      const page = collect();
+      if (!page) return null;                           // never creates an empty page nor empties an existing one
+      const saved = await store.savePage({ ...(savedId ? { id: savedId } : {}), ...page });
+      savedId = saved.id;
+      return saved;
+    }));
+    const flush = async () => {
+      clearTimeout(timer);
+      if (!pending) return writing;
+      pending = false;
+      if (collect()) { status.hidden = false; status.textContent = t('new.autosaving'); }
+      const saved = await persist();
+      if (saved && document.contains(status)) status.textContent = tf('new.autosaved', { time: fmt(new Date(), { hour: 'numeric', minute: '2-digit' }) });
+      return saved;
+    };
+    function schedule() { pending = true; clearTimeout(timer); timer = setTimeout(flush, AUTOSAVE_MS); }
+    form.addEventListener('input', schedule);           // text (also formatting and photos in the text), title, date
+    form.addEventListener('change', schedule);          // date and text size
+    const onHide = () => { if (document.hidden) flush(); };
+    document.addEventListener('visibilitychange', onHide);
+    window.flushEditor = flush;                         // js/backup.js saves the page before copying the data
+    window.leaveEditor = async () => {                  // called by render() before showing another screen
+      window.flushEditor = window.leaveEditor = null;
+      document.removeEventListener('visibilitychange', onHide);
+      await flush();
+      await store.discardImages(inserted);              // photos removed from the text
+    };
+
+    const save = async () => {
+      clearTimeout(timer);
+      pending = false;
+      const saved = await persist();
+      if (!saved) { error.hidden = false; text.focus(); return; }
       await store.discardImages(inserted);              // photos removed from the text before saving
       toast(t('new.saved'));
       location.hash = form.dataset.id ? '#page/' + encodeURIComponent(saved.id) : '#home';

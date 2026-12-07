@@ -4,6 +4,12 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-07
+
+### Added
+- **Autosave in the editor**: a page saves itself 1.5 seconds after you stop typing (text, title, date, tags, size, background, photos), when you leave the screen and when the app goes to the background — no need to tap Save. A new page is created on the first autosave and updated after that; an empty editor creates nothing, and emptying an existing page does not erase it. "Saved automatically at 10:32" appears at the top of the form. Save still saves and closes the editor.
+- The automatic backup saves the page being written before copying, so the copy includes it.
+
 ## [2.6.0] - 2026-12-06
 
 ### Added

@@ -49,6 +49,7 @@ const headerButtons = {
 let renderId = 0;
 async function render() {
   const id = ++renderId;                       // ignores results from earlier navigations
+  if (window.leaveEditor) await window.leaveEditor();   // the editor saves what was written before the next screen reads it
   const { key, param } = currentRoute();
   const p = pages[key];
   const body = await p.body(param);

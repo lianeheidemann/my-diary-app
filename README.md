@@ -70,7 +70,7 @@ The `code/android/` folder contains a minimal native app (WebView) that packages
 ## Screens
 
 - Home and recent pages
-- New and edit page: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags, and photos in the middle of the text
+- New and edit page: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags, and photos in the middle of the text; saves by itself while you write
 - View page
 - Book to page through (arrows, swipe or keys)
 - Pages as a list, grid or timeline, with sorting and a tag filter

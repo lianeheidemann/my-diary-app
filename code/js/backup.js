@@ -63,6 +63,10 @@ const autoBackup = (() => {
   };
 
   // MainActivity calls this in onPause (the PIN lock uses onAndroidPause, in js/lock.js).
-  window.onAndroidBackground = () => { if (!choosing) api.run(); };
+  window.onAndroidBackground = async () => {
+    if (choosing) return;
+    if (window.flushEditor) await window.flushEditor();   // the page being written goes into this copy
+    api.run();
+  };
   return api;
 })();
