@@ -194,19 +194,45 @@
      desktop  : above 980px
      ---------------------------------------------------------------------- */
 
-  /* ---- Highlighter and text colors in pages (editor tools; DESIGN.md → Editor) ---- */
-  --hl-yellow: #fff176;
-  --hl-green: #b9f6ca;
-  --hl-pink: #ffc1dc;
-  --hl-blue: #b3e5fc;
-  --hl-orange: #ffd0a1;
-  --hl-ink: #30222a;        /* text on a highlight (dark on the light marks) */
-  --tc-red: #c62828;
-  --tc-orange: #a85400;
-  --tc-green: #2e7d32;
-  --tc-blue: #1565c0;
-  --tc-purple: #7b3fb5;
-  --tc-pink: #c42a70;
+  /* ---- Highlighter and text colors in pages (editor tools; DESIGN.md → Editor) ----
+     Two sets: -light for light paper, -dark for dark paper. The theme picks one below; page backgrounds
+     pick their own (.nb = light paper, .nb-night = dark paper) so the colors stay readable on them. */
+  --hl-yellow-light: #fff176;
+  --hl-green-light: #b9f6ca;
+  --hl-pink-light: #ffc1dc;
+  --hl-blue-light: #b3e5fc;
+  --hl-orange-light: #ffd0a1;
+  --hl-ink-light: #30222a;
+  --tc-red-light: #c62828;
+  --tc-orange-light: #a85400;
+  --tc-green-light: #2e7d32;
+  --tc-blue-light: #1565c0;
+  --tc-purple-light: #7b3fb5;
+  --tc-pink-light: #c42a70;
+  --hl-yellow-dark: #6b5d12;
+  --hl-green-dark: #1f5a3a;
+  --hl-pink-dark: #6e2547;
+  --hl-blue-dark: #1d4a66;
+  --hl-orange-dark: #6e3f14;
+  --hl-ink-dark: #fbeff5;
+  --tc-red-dark: #ff8a80;
+  --tc-orange-dark: #ffb74d;
+  --tc-green-dark: #81c784;
+  --tc-blue-dark: #82b1ff;
+  --tc-purple-dark: #ce93d8;
+  --tc-pink-dark: #f48fb1;
+  --hl-yellow: var(--hl-yellow-light);
+  --hl-green: var(--hl-green-light);
+  --hl-pink: var(--hl-pink-light);
+  --hl-blue: var(--hl-blue-light);
+  --hl-orange: var(--hl-orange-light);
+  --hl-ink: var(--hl-ink-light);
+  --tc-red: var(--tc-red-light);
+  --tc-orange: var(--tc-orange-light);
+  --tc-green: var(--tc-green-light);
+  --tc-blue: var(--tc-blue-light);
+  --tc-purple: var(--tc-purple-light);
+  --tc-pink: var(--tc-pink-light);
 }
 
 [data-theme=dark] {
@@ -234,16 +260,16 @@
   --leaf: #a8708d;
   --leaf-stem: #c06a95;
 
-  --hl-yellow: #6b5d12;
-  --hl-green: #1f5a3a;
-  --hl-pink: #6e2547;
-  --hl-blue: #1d4a66;
-  --hl-orange: #6e3f14;
-  --hl-ink: #fbeff5;        /* light text on the darker marks */
-  --tc-red: #ff8a80;
-  --tc-orange: #ffb74d;
-  --tc-green: #81c784;
-  --tc-blue: #82b1ff;
-  --tc-purple: #ce93d8;
-  --tc-pink: #f48fb1;
+  --hl-yellow: var(--hl-yellow-dark);
+  --hl-green: var(--hl-green-dark);
+  --hl-pink: var(--hl-pink-dark);
+  --hl-blue: var(--hl-blue-dark);
+  --hl-orange: var(--hl-orange-dark);
+  --hl-ink: var(--hl-ink-dark);
+  --tc-red: var(--tc-red-dark);
+  --tc-orange: var(--tc-orange-dark);
+  --tc-green: var(--tc-green-dark);
+  --tc-blue: var(--tc-blue-dark);
+  --tc-purple: var(--tc-purple-dark);
+  --tc-pink: var(--tc-pink-dark);
 }

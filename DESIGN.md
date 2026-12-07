@@ -72,12 +72,12 @@ Quick reference:
 | `--focus-ring` / `--selected-ring` | Field focus / selected item |
 
 ### Sizes
-- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools; on phones the toolbar takes two rows: text styles + colors/link, then lists/alignment).
+- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools). The toolbar is one row: `.tool-strip` scrolls sideways when the tools don't fit, and `.tool-more` at its end shows › (scroll on) or ‹ (back to the start), hidden when everything fits.
 - Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
 - Zoom: `--zoom` (1 = 100%) is set on `<html>` together with CSS `zoom` (Settings → Appearance, 50–150%). Screen heights such as `100vh` must be written as `calc(100vh / var(--zoom))`, or they grow with the zoom.
 - Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).
 - Layout: `--content-max`, `--sidebar-w`, `--reading-max`, `--card-min-h`, `--banner-min-h`, `--banner-feather`, `--option-min-h`, `--editor-min-h`, `--book-min-h`, `--nav-pad-bottom`.
-- Editor: highlighter `--hl-yellow|green|pink|blue|orange` with `--hl-ink` (text on a mark) and text colors `--tc-red|orange|green|blue|purple|pink`, each with a dark-theme value; `--radius-xs` rounds the marks. `--rich-img-small` 33% and `--rich-img-medium` 60% (photo sizes in the text; Large has no attribute and fills the width), `--sub-bullet-size` 0.8em (bullet of a sub-item).
+- Editor: highlighter `--hl-yellow|green|pink|blue|orange` with `--hl-ink` (text on a mark) and text colors `--tc-red|orange|green|blue|purple|pink`, in two sets, `-light` (light paper) and `-dark` (dark paper): the theme picks one, and page backgrounds pick their own (`.nb` light, `.nb-night` dark) so the colors stay readable; `--radius-xs` rounds the marks. `--rich-img-small` 33% and `--rich-img-medium` 60% (photo sizes in the text; Large has no attribute and fills the width), `--sub-bullet-size` 0.8em (bullet of a sub-item).
 
 ### Breakpoints
 CSS does not accept variables in `@media`, so these are fixed:

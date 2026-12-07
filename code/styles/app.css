@@ -395,8 +395,13 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .name-control{flex-wrap:nowrap;align-items:center}
 @media(max-width:650px){.name-control{width:100%}.name-control .settings-name{flex:1;min-width:0}.name-control .btn{margin-left:auto}}   /* OK at the right edge */
 .avatar .ico{width:var(--icon-sm);height:var(--icon-sm)}
-.toolbar{flex-wrap:wrap;column-gap:var(--space-4);row-gap:0}
-.tool-group{display:flex;gap:var(--space-1)}
+.toolbar{flex-wrap:wrap;column-gap:var(--space-1);row-gap:0}
+/* All tools in one row; it scrolls sideways when they don't fit and .tool-more (› / ‹) shows the rest */
+.tool-strip{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:var(--space-4);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.tool-strip::-webkit-scrollbar{display:none}
+.tool-more{flex:none;color:var(--accent);border-left:var(--border);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.tool-more[hidden]{display:none}
+.tool-group{display:flex;gap:var(--space-1);flex:none}
 .rich [data-align=center]{text-align:center}
 .rich [data-align=right]{text-align:right}
 .rich [data-align=justify]{text-align:justify}
@@ -442,7 +447,7 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .page:not(.page-card) .date-box{width:var(--date-box-sm);height:var(--date-box-sm);font-size:var(--text-sm);border-radius:var(--radius-sm)}
 .page:not(.page-card) .date-box small{font-size:var(--text-2xs)}
 .page:not(.page-card) .star{font-size:var(--text-md)}
-@media(max-width:650px){.toolbar{column-gap:var(--space-2);justify-content:space-between}.tool-group{gap:0}}
+@media(max-width:650px){.tool-strip{gap:var(--space-2)}.tool-group{gap:0}}
 /* Editor extras: photo size bar, links, sub-items (DESIGN.md → Editor) */
 .editor{position:relative}
 .rich img[data-width=small]{width:var(--rich-img-small)}
@@ -476,4 +481,6 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .swatch{width:var(--control-h-sm);height:var(--control-h-sm);display:grid;place-items:center;border:var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--muted);font-weight:var(--weight-bold);font-size:var(--text-md);cursor:pointer}
 .swatch .ico{width:var(--icon-sm);height:var(--icon-sm)}
 .swatch:focus-visible{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1)}
-
+/* Page backgrounds are paper of a fixed shade: they use the matching highlighter/text color set in any theme */
+.nb{--hl-yellow:var(--hl-yellow-light);--hl-green:var(--hl-green-light);--hl-pink:var(--hl-pink-light);--hl-blue:var(--hl-blue-light);--hl-orange:var(--hl-orange-light);--hl-ink:var(--hl-ink-light);--tc-red:var(--tc-red-light);--tc-orange:var(--tc-orange-light);--tc-green:var(--tc-green-light);--tc-blue:var(--tc-blue-light);--tc-purple:var(--tc-purple-light);--tc-pink:var(--tc-pink-light)}
+.nb-night{--hl-yellow:var(--hl-yellow-dark);--hl-green:var(--hl-green-dark);--hl-pink:var(--hl-pink-dark);--hl-blue:var(--hl-blue-dark);--hl-orange:var(--hl-orange-dark);--hl-ink:var(--hl-ink-dark);--tc-red:var(--tc-red-dark);--tc-orange:var(--tc-orange-dark);--tc-green:var(--tc-green-dark);--tc-blue:var(--tc-blue-dark);--tc-purple:var(--tc-purple-dark);--tc-pink:var(--tc-pink-dark)}

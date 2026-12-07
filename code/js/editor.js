@@ -124,10 +124,11 @@ const alignButton = a => `<button class="tool" type="button" data-cmd="align" da
 
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
-  return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}">
+  return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">
     <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
     <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('link', 'tool.link', I('link'))}</span>
-    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span>
+    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}</span></div>
+    <button class="tool tool-more" type="button" aria-label="${t('tool.more')}" title="${t('tool.more')}" hidden>${I('next')}</button>
     <div class="tool-palette" role="group" hidden></div></div>`;
 }
 
@@ -227,6 +228,31 @@ function mountRichEditor(el, toolbar, onInput = () => {}) {
     palette.hidden = true;
   });
   palette?.addEventListener('mousedown', ev => ev.preventDefault());   // keep the selection
+
+  /* One row of tools; when they don't fit, the strip scrolls sideways and the arrow at the end shows the rest
+     (› goes forward; at the end it becomes ‹ and goes back to the start). */
+  const strip = toolbar.querySelector('.tool-strip');
+  const more = toolbar.querySelector('.tool-more');
+  const showMore = () => {
+    if (!strip || !more || !strip.isConnected) return;
+    const hidden = strip.scrollWidth - strip.clientWidth;
+    more.hidden = hidden <= 1;
+    const atEnd = strip.scrollLeft >= hidden - 1;
+    if (more.dataset.end !== String(atEnd)) {
+      more.dataset.end = atEnd;
+      more.innerHTML = I(atEnd ? 'backarrow' : 'next');
+      more.setAttribute('aria-label', t(atEnd ? 'tool.start' : 'tool.more'));
+      more.title = t(atEnd ? 'tool.start' : 'tool.more');
+    }
+  };
+  more?.addEventListener('mousedown', ev => ev.preventDefault());       // keep the selection
+  more?.addEventListener('click', () => {
+    const atEnd = more.dataset.end === 'true';
+    strip.scrollBy({ left: atEnd ? -strip.scrollWidth : strip.clientWidth * 0.8, behavior: 'smooth' });
+  });
+  strip?.addEventListener('scroll', showMore, { passive: true });
+  window.addEventListener('resize', showMore);
+  requestAnimationFrame(showMore);
   const changed = () => {
     normalizeStyles();
     if (!el.textContent.trim() && !el.querySelector('li')) el.innerHTML = '';   // lets the placeholder show again

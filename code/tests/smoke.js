@@ -268,7 +268,8 @@ function a11yAudit() {
     await context.close();
   }
 
-  // The 5 samples show the formatting (both languages): checklist, numbered list, alignment, backgrounds, text size.
+  // The 5 samples show the formatting (both languages): checklist, numbered list, alignment, backgrounds, text size,
+  // highlighter, text color, sub-items and a link.
   for (const lang of ['en', 'pt']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -279,12 +280,14 @@ function a11yAudit() {
     const look = async id => { await page.goto(`${INDEX}#page/${id}`); await page.reload(); await page.waitForSelector('.page-view-body');
       return page.$eval('.page-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
         ol: b.querySelectorAll('ol').length, check: b.querySelectorAll('ul[data-type=checklist] li').length, done: b.querySelectorAll('li[data-checked=true]').length,
-        s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length })); };
-    const d1 = await look('demo-1'); expect(d1.b >= 2 && d1.ul === 1 && d1.text > 100, `demo-1 bold + bullets ${JSON.stringify(d1)}`);
+        s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length,
+        hl: b.querySelectorAll('[data-hl]').length, color: b.querySelectorAll('[data-color]').length, sub: b.querySelectorAll('li > ul, ul > ul').length, a: b.querySelectorAll('a[href^="https://"][target=_blank]').length })); };
+    const d1 = await look('demo-1'); expect(d1.b >= 2 && d1.ul >= 1 && d1.sub === 2 && d1.a === 1 && d1.hl === 1 && d1.color === 1 && d1.text > 100, `demo-1 bold, bullets with sub-items, link, highlighter, color ${JSON.stringify(d1)}`);
     const d2 = await look('demo-2'); expect(d2.check === 5 && d2.done === 2 && d2.u === 1 && d2.cls.includes('nb-lined'), `demo-2 checklist on lined paper ${JSON.stringify(d2)}`);
     const d3 = await look('demo-3'); expect(d3.ol === 1 && d3.s === 1 && d3.cls.includes('nb-lemon'), `demo-3 numbered list ${JSON.stringify(d3)}`);
     const d4 = await look('demo-4'); expect(d4.center === 1 && d4.size === '16' && d4.cls.includes('nb-lavender'), `demo-4 centered quote, size 16 ${JSON.stringify(d4)}`);
-    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint'), `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
+    for (const id of ['demo-2', 'demo-3', 'demo-4']) { const d = await look(id); expect(d.hl === 1 && d.color >= 1, `${id} uses the highlighter and a color ${JSON.stringify(d)}`); }
+    const d5 = await look('demo-5'); expect(d5.check === 3 && d5.done === 3 && d5.right === 1 && d5.cls.includes('nb-mint') && d5.sub === 1 && d5.hl === 1 && d5.color === 1, `demo-5 checklist done, right-aligned ${JSON.stringify(d5)}`);
     await context.close();
   }
 
@@ -460,7 +463,19 @@ function a11yAudit() {
     await page.waitForSelector('.toolbar');
     expect((await page.$$('.toolbar [data-cmd]')).length === 11 && (await page.$$('.attach')).length === 2, 'toolbar should have B/I/U/S, highlighter, color, link, 3 lists and 1 alignment button; attach row only image and camera');
     const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
-    expect(rows <= 2, `toolbar fits in two rows on a phone (${rows} rows)`);
+    expect(rows === 1, `all tools are in one row on a phone (${rows} rows)`);
+    // the row scrolls sideways; the arrow at the end shows the hidden tools and then goes back
+    await page.waitForSelector('.tool-more:not([hidden])');
+    const align = await page.$('.toolbar [data-cmd="align"]');
+    const inView = async () => page.evaluate(el => { const r = el.getBoundingClientRect(), s = document.querySelector('.tool-strip').getBoundingClientRect(); return r.right <= s.right + 1 && r.left >= s.left - 1; }, align);
+    expect(!(await inView()), 'on a phone some tools start hidden to the right');
+    await page.click('.tool-more');
+    await page.waitForFunction(() => document.querySelector('.tool-more').dataset.end === 'true');
+    expect(await inView(), '› shows the hidden tools');
+    expect((await page.getAttribute('.tool-more', 'aria-label')) === 'Back to the first tools', 'at the end the arrow goes back');
+    await page.click('.tool-more');
+    await page.waitForFunction(() => document.querySelector('.tool-strip').scrollLeft === 0);
+    expect(true, '‹ goes back to the first tools');
     await context.close();
   }
 
