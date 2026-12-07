@@ -52,6 +52,16 @@
   --note-lined: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.75em - var(--border-width)), #e4ced8 calc(1.75em - var(--border-width)), #e4ced8 1.75em), #fffafc;
   --note-dots: radial-gradient(circle, #d9c2ce 1.2px, transparent 1.6px) 0 0 / 16px 16px, #fffafc;
   --note-sunset: linear-gradient(160deg, #ffdbe9, #ffe8d4 55%, #fff4cc);
+  /* Illustrated papers (SVG in assets/backgrounds/, made by the generator kept in docs): decoration on the edges, light center */
+  --note-ocean: url("../assets/backgrounds/ocean.svg") center bottom / 100% auto no-repeat, linear-gradient(180deg, #e3f4f1, #c9e8e2);
+  --note-petals: url("../assets/backgrounds/petals.svg") 0 0 / 240px auto repeat, #f8ecea;
+  --note-roses: url("../assets/backgrounds/roses-tr.svg") right top / min(36%, 200px) auto no-repeat, url("../assets/backgrounds/roses-bl.svg") left bottom / min(36%, 200px) auto no-repeat, url("../assets/backgrounds/gold-tl.svg") left top / min(22%, 110px) auto no-repeat, url("../assets/backgrounds/gold-br.svg") right bottom / min(22%, 110px) auto no-repeat, #fffdf7;
+  --note-garden: url("../assets/backgrounds/garden-tl.svg") left top / min(30%, 170px) auto no-repeat, url("../assets/backgrounds/garden-tr.svg") right top / min(30%, 170px) auto no-repeat, url("../assets/backgrounds/garden-bl.svg") left bottom / min(30%, 170px) auto no-repeat, url("../assets/backgrounds/garden-br.svg") right bottom / min(30%, 170px) auto no-repeat, #fffefc;
+  /* their thumbnails in the background picker: a close-up of the drawing */
+  --note-ocean-thumb: url("../assets/backgrounds/ocean.svg") 50% 100% / 260% auto no-repeat, #d6eeea;
+  --note-petals-thumb: url("../assets/backgrounds/petals.svg") 48% 60% / 220% auto no-repeat, #f8ecea;
+  --note-roses-thumb: url("../assets/backgrounds/roses-tr.svg") 70% 30% / 170% auto no-repeat, #fffdf7;
+  --note-garden-thumb: url("../assets/backgrounds/garden-tl.svg") 20% 20% / 170% auto no-repeat, #fffefc;
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
 

@@ -763,7 +763,7 @@ function a11yAudit() {
     const expect = (ok, msg) => { checked++; if (!ok) failures.push('background: ' + msg); };
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#f-bg');
-    expect((await page.$$('#f-bg [data-bg]')).length === 11, '10 presets + no background');
+    expect((await page.$$('#f-bg [data-bg]')).length === 15, '14 presets + no background');
     await page.click('#f-bg [data-bg="mint"]');
     expect(await page.$eval('#f-editor', el => el.classList.contains('nb-mint')), 'the editor shows the chosen background');
     await page.fill('#f-title', 'Mint note');

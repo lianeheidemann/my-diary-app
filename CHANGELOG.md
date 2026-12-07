@@ -18,6 +18,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Quote**: a block with a colored bar on the side, for sentences that matter.
 - **Highlight box**: a colored post-it-like block titled Reminder, Idea or Gratitude; paragraphs of the same box in a row join into one.
 - **Divider line**: separates subjects inside the same page.
+- **4 illustrated page backgrounds**: Under the sea (little fish and bubbles at the bottom), Little flowers (pale watercolor flowers spread over pink paper), Roses (rose bouquets in two corners and golden sprigs in the others) and Watercolor garden (coral and blue flowers with leaves on the four corners). The center stays light so the text is easy to read.
 - **Photo captions**: tap a photo in the editor and choose Caption to write a short text that appears under it (empty removes it). The two sample illustrations have captions.
 
 ### Changed

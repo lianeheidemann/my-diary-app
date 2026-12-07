@@ -345,6 +345,14 @@ button.view-option{font:inherit;color:inherit;cursor:pointer}
 .nb-lined{background:var(--note-lined);background-origin:content-box;background-attachment:local}
 .nb-dots{background:var(--note-dots)}
 .nb-sunset{background:var(--note-sunset)}
+.nb-ocean{background:var(--note-ocean)}
+.nb-petals{background:var(--note-petals)}
+.nb-roses{background:var(--note-roses)}
+.nb-garden{background:var(--note-garden)}
+.bg-swatch.nb-ocean{background:var(--note-ocean-thumb)}
+.bg-swatch.nb-petals{background:var(--note-petals-thumb)}
+.bg-swatch.nb-roses{background:var(--note-roses-thumb)}
+.bg-swatch.nb-garden{background:var(--note-garden-thumb)}
 .nb-night{background:var(--note-night);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
 .nb-image{background:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
 .note-surface{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg)}

@@ -124,7 +124,7 @@ async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSet
 async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
 
 /* ---- Note backgrounds (page.background: '' | preset | 'img:<imageId>') ---- */
-const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night'];
+const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night', 'ocean', 'petals', 'roses', 'garden'];
 /** CSS classes for a background ('' for none). */
 const noteBgClass = bg => (!bg ? '' : bg.startsWith('img:') ? 'nb nb-image' : NOTE_BACKGROUNDS.includes(bg) ? 'nb nb-' + bg : '');
 /** Extra attribute marking an image background, loaded afterwards by hydrateNoteBackgrounds. */
