@@ -520,3 +520,10 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .field-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .tool-history{display:flex;gap:var(--space-1)}
 .tool:disabled{opacity:.4;cursor:default;background:transparent;color:var(--muted)}
+/* Photo caption: img[data-caption] shown in span.rich-fig (photo + span.rich-cap); the wrapper takes the photo's size */
+.rich .rich-fig{display:inline-flex;flex-direction:column;vertical-align:top;max-width:100%;margin:var(--space-2) 0}
+.rich .rich-fig>img{margin:0}
+.rich .rich-fig:has(>img[data-width=small]){width:var(--rich-img-small)}
+.rich .rich-fig:has(>img[data-width=medium]){width:var(--rich-img-medium)}
+.rich .rich-fig>img[data-width]{width:100%}
+.rich .rich-cap{width:0;min-width:100%;margin-top:var(--space-1);font-size:var(--text-sm);font-style:italic;line-height:var(--leading-normal);color:var(--muted);text-align:center;overflow-wrap:anywhere}

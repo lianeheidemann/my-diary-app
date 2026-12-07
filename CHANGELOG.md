@@ -18,6 +18,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Quote**: a block with a colored bar on the side, for sentences that matter.
 - **Highlight box**: a colored post-it-like block titled Reminder, Idea or Gratitude; paragraphs of the same box in a row join into one.
 - **Divider line**: separates subjects inside the same page.
+- **Photo captions**: tap a photo in the editor and choose Caption to write a short text that appears under it (empty removes it). The two sample illustrations have captions.
 
 ### Changed
 - The editor's note now says changes are saved automatically.

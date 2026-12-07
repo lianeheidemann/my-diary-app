@@ -1210,6 +1210,33 @@ function a11yAudit() {
     await context.close();
   }
 
+  // Photo captions: shown under the photo in the page and the editor, edited from the photo bar, saved as img[data-caption].
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => failures.push(`captions: JS error: ${e.message}`));
+    const expect = (ok, msg) => { checked++; if (!ok) failures.push('captions: ' + msg); };
+    await page.goto(`${INDEX}#page/demo-5`);
+    await page.waitForSelector('.rich .rich-fig .rich-cap');
+    expect((await page.$eval('.rich .rich-cap', e => e.textContent)) === "Grandma's lemon pasta", 'the sample photo shows its caption');
+    await page.goto(`${INDEX}#new/demo-5`);
+    await page.waitForSelector('#f-body .rich-fig img[src]');
+    await page.click('#f-body .rich-fig img');
+    expect((await page.getAttribute('[data-caption-edit]', 'aria-pressed')) === 'true', 'the photo bar shows the photo has a caption');
+    await page.click('[data-caption-edit]');
+    await page.fill('#dialog-input', 'A new <b>caption</b>');
+    await page.click('[data-answer="yes"]');
+    expect((await page.$eval('#f-body .rich-cap', e => e.textContent)) === 'A new <b>caption</b>', 'the caption is plain text');
+    const saved = await page.evaluate(() => sanitizeHtml(document.getElementById('f-body').innerHTML));
+    expect(saved.includes('data-caption="A new &lt;b&gt;caption&lt;/b&gt;"') && !saved.includes('data-fig') && !saved.includes('data-cap='), `saved only as img[data-caption] (${saved.slice(0, 120)})`);
+    await page.click('#f-body .rich-fig img');
+    await page.click('[data-caption-edit]');
+    await page.fill('#dialog-input', '');
+    await page.click('[data-answer="yes"]');
+    expect((await page.$$('#f-body .rich-fig')).length === 0 && !(await page.evaluate(() => document.getElementById('f-body').innerHTML)).includes('data-caption'), 'an empty caption removes it');
+    await context.close();
+  }
+
   // Autosave in the editor: after a pause, when leaving the screen, and before the automatic backup.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -1383,5 +1410,5 @@ function a11yAudit() {
     console.error(`\n${failures.length} problem(s) in ${checked} checks.`);
     process.exit(1);
   }
-  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + blocks/undo + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
+  console.log(`OK: ${checked} checks without errors (${ROUTES.length} routes × 2 sizes × 2 languages × 2 themes + page flow + editor + links/sub-items/photo sizes + highlighter/colors + blocks/undo + captions + text size + tags + book + calendar + search + view + backgrounds + lock + biometric + reminder + auto backup + autosave + name + zoom + backup + migration + photos + old routes + calendar on 3 dates + accessibility on every route).`);
 })().catch(e => { console.error(e); process.exit(1); });

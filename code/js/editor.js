@@ -7,6 +7,8 @@
      img[data-img="img-…"]  — a photo placed in the text; only the id of a photo saved in the store
                                (src is never kept: the page loads it from the store, see hydrateRichImages)
      img[data-width="small" | "medium"]  — a smaller photo (large, the default, has no attribute)
+     img[data-caption="…"]   — caption under the photo (plain text, up to RICH_CAPTION_MAX characters; shown by
+                               richCaption in a span[data-fig] wrapper that is never saved)
      a[href="http(s)://…"]  — a link; always opens outside the app (target="_blank" rel="noopener noreferrer")
      lists inside lists      — sub-items (a smaller bullet, more indented)
      span[data-hl="<name>"] / span[data-color="<name>"]  — highlighter / text color, only names from
@@ -36,6 +38,7 @@ const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n
 /** Id of a photo saved by store.saveImage ("img-<time>-<random>"). */
 const RICH_IMG_ID = /^img-[a-z0-9]+-[a-z0-9]+$/;
 const RICH_IMG_WIDTHS = ['small', 'medium'];   // + large (no attribute)
+const RICH_CAPTION_MAX = 200;
 /* Highlighter and text colors: names only (CSS: .rich [data-hl=…] / [data-color=…], tokens --hl-… / --tc-…). */
 const RICH_HIGHLIGHTS = ['yellow', 'green', 'pink', 'blue', 'orange'];
 const RICH_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'pink'];
@@ -61,6 +64,8 @@ function sanitizeHtml(html) {
           const img = document.createElement('img');
           img.setAttribute('data-img', id);
           if (RICH_IMG_WIDTHS.includes(n.getAttribute('data-width'))) img.setAttribute('data-width', n.getAttribute('data-width'));
+          const caption = (n.getAttribute('data-caption') || '').replace(/\s+/g, ' ').trim().slice(0, RICH_CAPTION_MAX);
+          if (caption) img.setAttribute('data-caption', caption);
           img.setAttribute('alt', '');
           dst.appendChild(img);
         }
@@ -77,6 +82,8 @@ function sanitizeHtml(html) {
         dst.appendChild(a);
         continue;
       }
+      if (n.tagName === 'SPAN' && n.hasAttribute('data-cap')) continue;          // caption on screen: kept in img[data-caption]
+      if (n.tagName === 'SPAN' && n.hasAttribute('data-fig')) { walk(n, dst); continue; }
       if (n.tagName === 'SPAN') {                      // highlighter / text color: known names only
         const hl = n.getAttribute('data-hl'), color = n.getAttribute('data-color');
         const fs = n.getAttribute('data-fs'), font = n.getAttribute('data-font');
@@ -107,6 +114,30 @@ function sanitizeHtml(html) {
   };
   walk(tpl.content, out);
   return out.innerHTML;
+}
+
+/** Shows (or removes) the caption of a photo: the photo and a span[data-cap] go inside a span[data-fig]
+    that cannot be edited as text. Both are display only: the sanitizer keeps just img[data-caption]. */
+function richCaption(img) {
+  const text = img.getAttribute('data-caption') || '';
+  let fig = img.parentElement && img.parentElement.hasAttribute('data-fig') ? img.parentElement : null;
+  if (!text) { if (fig) fig.replaceWith(img); return; }
+  if (!fig) {
+    fig = document.createElement('span');
+    fig.setAttribute('data-fig', '');
+    fig.className = 'rich-fig';
+    fig.contentEditable = 'false';
+    img.replaceWith(fig);
+    fig.appendChild(img);
+  }
+  let cap = fig.querySelector('[data-cap]');
+  if (!cap) {
+    cap = document.createElement('span');
+    cap.setAttribute('data-cap', '');
+    cap.className = 'rich-cap';
+    fig.appendChild(cap);
+  }
+  cap.textContent = text;
 }
 
 /** Plain text of a page HTML (one line per block), for search and short previews. */
@@ -605,7 +636,8 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
   bar.setAttribute('role', 'group');
   bar.setAttribute('aria-label', t('img.size'));
   bar.hidden = true;
-  bar.innerHTML = ['small', 'medium', 'large'].map(w => `<button class="img-size" type="button" data-width="${w}" aria-pressed="false">${t('img.' + w)}</button>`).join('');
+  bar.innerHTML = ['small', 'medium', 'large'].map(w => `<button class="img-size" type="button" data-width="${w}" aria-pressed="false">${t('img.' + w)}</button>`).join('')
+    + `<button class="img-size" type="button" data-caption-edit aria-pressed="false">${t('img.caption')}</button>`;
   box.appendChild(bar);
   const place = () => {
     if (!chosen || !chosen.isConnected) { unselect(); return; }
@@ -614,6 +646,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
     bar.style.left = `${r.left - a.left}px`;
     const w = chosen.dataset.width || 'large';
     bar.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', b.dataset.width === w));
+    bar.querySelector('[data-caption-edit]').setAttribute('aria-pressed', !!chosen.dataset.caption);
   };
   function unselect() {
     if (chosen) chosen.classList.remove('rich-img-selected');
@@ -630,7 +663,17 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
     place();
   });
   bar.addEventListener('mousedown', ev => ev.preventDefault());   // keep the editor's focus
-  bar.addEventListener('click', ev => {
+  bar.addEventListener('click', async ev => {
+    if (ev.target.closest('[data-caption-edit]') && chosen) {
+      const img = chosen;
+      if (history.pending) record();
+      const text = await promptDialog({ label: t('img.captionAsk'), value: img.dataset.caption || '', confirmLabel: t('action.save'), maxLength: RICH_CAPTION_MAX, allowEmpty: true });
+      if (text === null || !img.isConnected) return;
+      if (text) img.dataset.caption = text; else delete img.dataset.caption;
+      richCaption(img);
+      changed(true);
+      return;
+    }
     const b = ev.target.closest('[data-width]');
     if (!b || !chosen) return;
     if (b.dataset.width === 'large') delete chosen.dataset.width; else chosen.dataset.width = b.dataset.width;

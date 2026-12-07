@@ -69,7 +69,7 @@ function infoDialog(message) {
 
 /** Custom text input dialog (the native prompt() does not show in the Android WebView).
     Returns a Promise<string|null> (null = cancelled; the text is trimmed). */
-function promptDialog({ label, value = '', confirmLabel, maxLength = 40 }) {
+function promptDialog({ label, value = '', confirmLabel, maxLength = 40, allowEmpty = false }) {
   return new Promise(resolve => {
     const wrap = document.createElement('div');
     wrap.className = 'dialog-backdrop';
@@ -83,7 +83,7 @@ function promptDialog({ label, value = '', confirmLabel, maxLength = 40 }) {
     const input = wrap.querySelector('input');
     const close = answer => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(answer); };
     const onKey = e => { if (e.key === 'Escape') close(null); };
-    wrap.querySelector('form').addEventListener('submit', e => { e.preventDefault(); close(input.value.trim() || null); });
+    wrap.querySelector('form').addEventListener('submit', e => { e.preventDefault(); close(input.value.trim() || (allowEmpty ? '' : null)); });
     wrap.addEventListener('click', e => {
       if (e.target === wrap || e.target.closest('[data-answer="no"]')) close(null);
     });
@@ -207,6 +207,7 @@ async function hydrateRichImages(root, { zoom = true } = {}) {
       const url = await store.getImage(img.dataset.img);
       if (url) img.src = url; else img.classList.add('rich-img-missing');
     }
+    richCaption(img);
     if (zoom && !img.dataset.zoom) { img.dataset.zoom = '1'; img.addEventListener('click', () => openLightbox(img.src)); }
   }
 }
