@@ -16,7 +16,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 - **Clear formatting**: removes bold, italic, colors, highlight, size and font from the selection (or from the paragraph at the cursor) at once.
 - **Indent outside lists**: two buttons move a paragraph right or back (up to 4 steps); inside a list they make or undo a sub-item.
 - **Quote**: a block with a colored bar on the side, for sentences that matter.
-- **Highlight box**: a colored post-it-like block titled Reminder, Idea or Gratitude; paragraphs of the same box in a row join into one.
+- **Highlight box**: a colored post-it-like block titled Reminder, Idea or Gratitude, or a green Simple box with no title (write your own if you want); paragraphs of the same box in a row join into one.
 - **Divider line**: separates subjects inside the same page.
 - **4 illustrated page backgrounds**: Under the sea (little fish and bubbles at the bottom), Little flowers (pale watercolor flowers spread over pink paper), Roses (rose bouquets in two corners and golden sprigs in the others) and Watercolor garden (coral and blue flowers with leaves on the four corners). The center stays light so the text is easy to read.
 - **Voice recordings**: a microphone button next to the photo buttons records a short audio (up to 5 minutes) and places a player in the page; Stop and insert or Cancel. The recording is stored with the page and goes into the backups. On Android the app asks for the microphone the first time.

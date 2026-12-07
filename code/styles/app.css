@@ -519,9 +519,11 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .rich [data-box=idea],.swatch[data-box=idea]{--box-bg:var(--hl-blue);--box-bar:var(--tc-blue);--box-bar-ink:var(--hl-ink);--box-label:var(--box-label-idea)}
 .rich [data-box=gratitude],.swatch[data-box=gratitude]{--box-bg:var(--hl-pink);--box-bar:var(--tc-pink);--box-bar-ink:var(--hl-ink);--box-label:var(--box-label-gratitude)}
 /* one box over several paragraphs: same kind in a row joins (title only on the first) */
-.rich [data-box=reminder]+[data-box=reminder],.rich [data-box=idea]+[data-box=idea],.rich [data-box=gratitude]+[data-box=gratitude]{margin-top:calc(var(--space-3) * -1);padding-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.rich [data-box=plain],.swatch[data-box=plain]{--box-bg:var(--hl-green);--box-bar:var(--tc-green);--box-bar-ink:var(--hl-ink)}
+.rich [data-box=plain]::before{content:none}
+.rich [data-box=reminder]+[data-box=reminder],.rich [data-box=idea]+[data-box=idea],.rich [data-box=gratitude]+[data-box=gratitude],.rich [data-box=plain]+[data-box=plain]{margin-top:calc(var(--space-3) * -1);padding-top:0;border-top-left-radius:0;border-top-right-radius:0}
 .rich [data-box=reminder]+[data-box=reminder]::before,.rich [data-box=idea]+[data-box=idea]::before,.rich [data-box=gratitude]+[data-box=gratitude]::before{content:none}
-.rich [data-box=reminder]:has(+[data-box=reminder]),.rich [data-box=idea]:has(+[data-box=idea]),.rich [data-box=gratitude]:has(+[data-box=gratitude]){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
+.rich [data-box=reminder]:has(+[data-box=reminder]),.rich [data-box=idea]:has(+[data-box=idea]),.rich [data-box=gratitude]:has(+[data-box=gratitude]),.rich [data-box=plain]:has(+[data-box=plain]){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
 .swatch-wide{width:auto;padding:0 var(--space-3);border-left:var(--quote-bar) solid var(--box-bar);border-radius:var(--radius-sm);background:var(--box-bg);color:var(--hl-ink);font-size:var(--text-sm)}
 /* Undo / redo next to the editor's label */
 .field-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}

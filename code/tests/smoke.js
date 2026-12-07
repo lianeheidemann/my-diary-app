@@ -1140,7 +1140,7 @@ function a11yAudit() {
     await page.click('[data-cmd="quote"]');
     expect(!(await body()).includes('blockquote'), 'quote again removes it');
     await page.click('[data-cmd="box"]');
-    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 4, 'the box row has reminder, idea, gratitude and none');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 5, 'the box row has reminder, idea, gratitude, a simple box and none');
     await page.click('.swatch[data-paint="idea"]');
     expect((await body()).includes('data-box="idea"'), 'highlight box');
     const label = await page.$eval('#f-body [data-box="idea"]', e => getComputedStyle(e, '::before').content);

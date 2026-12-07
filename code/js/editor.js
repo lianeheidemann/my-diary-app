@@ -18,7 +18,7 @@
      span[data-fs="<size>"] / span[data-font="<font>"]  — size / font of a snippet (RICH_SIZES / RICH_FONTS)
      blockquote, hr          — quote and divider line
      data-indent="1"…"4" on div, p, blockquote  — indent outside lists
-     data-box="<name>" on div, p, blockquote  — highlight box (RICH_BOXES: reminder, idea, gratitude)
+     data-box="<name>" on div, p, blockquote  — highlight box (RICH_BOXES: reminder, idea, gratitude, plain)
    No other attribute survives, so scripts, event handlers, javascript: links and outside images can never
    get in, whether the HTML comes from the editor, a paste or an imported backup. */
 
@@ -28,7 +28,7 @@ const RICH_BLOCKS = new Set(['div', 'p', 'li', 'ul', 'ol', 'blockquote']);
 /* Paragraphs that take an indent or a highlight box (list items use the list's own indent). */
 const RICH_PARAS = new Set(['div', 'p', 'blockquote']);
 const RICH_INDENT_MAX = 4;
-const RICH_BOXES = ['reminder', 'idea', 'gratitude'];
+const RICH_BOXES = ['reminder', 'idea', 'gratitude', 'plain'];   // plain: no title (write one yourself if you want)
 /* Size and font of a snippet: names only (CSS: .rich [data-fs=…] / [data-font=…]). */
 const RICH_SIZES = ['tiny', 'small', 'large', 'xl'];
 const RICH_FONTS = ['hand', 'serif', 'mono'];
