@@ -1,0 +1,78 @@
+/* Toolbar HTML of the editor (text style, colors, lists, alignment, indent and blocks), the undo/redo buttons,
+   the palette rows and the sideways-scrolling tool strip. */
+
+/* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
+const ALIGN_CYCLE = ['left', 'center', 'right', 'justify'];
+const ALIGN_INFO = {
+  left: { cmd: 'justifyLeft', icon: 'alignLeft', name: 'tool.alignLeft' },
+  center: { cmd: 'justifyCenter', icon: 'alignCenter', name: 'tool.alignCenter' },
+  right: { cmd: 'justifyRight', icon: 'alignRight', name: 'tool.alignRight' },
+  justify: { cmd: 'justifyFull', icon: 'alignJustify', name: 'tool.justify' },
+};
+const alignLabel = a => tf('tool.align', { name: t(ALIGN_INFO[a].name) });
+const alignButton = a => `<button class="tool" type="button" data-cmd="align" data-align="${a}" aria-label="${alignLabel(a)}" title="${alignLabel(a)}" aria-pressed="${a !== 'left'}">${I(ALIGN_INFO[a].icon)}</button>`;
+
+function richToolbar() {
+  const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
+  /* actions (no on/off state) */
+  const act = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
+  return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">
+    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
+    <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('text', 'tool.text', I('fontSize'))}${tool('link', 'tool.link', I('link'))}${act('clear', 'tool.clear', I('clearFormat'))}</span>
+    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}${act('outdent', 'tool.outdent', I('outdent'))}${act('indent', 'tool.indent', I('indent'))}</span>
+    <span class="tool-group">${tool('quote', 'tool.quote', I('quote'))}${tool('box', 'tool.box', I('note'))}${act('divider', 'tool.divider', I('divider'))}</span></div>
+    <button class="tool tool-more" type="button" aria-label="${t('tool.more')}" title="${t('tool.more')}" hidden>${I('next')}</button>
+    <div class="tool-palette" role="group" hidden></div></div>`;
+}
+
+/** Undo / redo buttons, shown next to the editor's label; pass their element to mountRichEditor. */
+function richHistory() {
+  const b = (cmd, label, icon) => `<button class="tool" type="button" data-history="${cmd}" aria-label="${t(label)}" title="${t(label)}" disabled>${I(icon)}</button>`;
+  return `<span class="tool-history" role="group" aria-label="${t('tool.history')}">${b('undo', 'tool.undo', 'undo')}${b('redo', 'tool.redo', 'redo')}</span>`;
+}
+
+/* The row under the toolbar: colors (highlighter, text color), size and font, or highlight boxes. */
+const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box' };
+const richSwatch = (value, attr, label, content, cls = '') => `<button class="swatch${cls}" type="button" data-paint="${value}" ${attr} aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
+/** Swatches of one palette: 'hl', 'color', 'text' (size and font) or 'box'. */
+function richPaletteHtml(kind) {
+  if (kind === 'hl' || kind === 'color') {
+    const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
+    return richSwatch('', '', kind === 'hl' ? 'color.none' : 'color.default', I('close'))
+      + list.map(n => richSwatch(n, `data-${kind}="${n}"`, 'color.' + n, kind === 'color' ? 'A' : '')).join('');
+  }
+  if (kind === 'text') {
+    return ['tiny', 'small', '', 'large', 'xl'].map(n => richSwatch('fs:' + n, n ? `data-fs="${n}"` : '', 'fs.' + (n || 'normal'), 'A')).join('')
+      + '<span class="palette-gap" aria-hidden="true"></span>'
+      + ['', ...RICH_FONTS].map(n => richSwatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
+  }
+  return richSwatch('', '', 'box.none', I('close'))
+    + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('');
+}
+
+/* One row of tools; when they don't fit, the strip scrolls sideways and the arrow at the end shows the rest
+   (› goes forward; at the end it becomes ‹ and goes back to the start). */
+function richInstallStrip(ed) {
+  const strip = ed.toolbar.querySelector('.tool-strip');
+  const more = ed.toolbar.querySelector('.tool-more');
+  const showMore = () => {
+    if (!strip || !more || !strip.isConnected) return;
+    const hidden = strip.scrollWidth - strip.clientWidth;
+    more.hidden = hidden <= 1;
+    const atEnd = strip.scrollLeft >= hidden - 1;
+    if (more.dataset.end !== String(atEnd)) {
+      more.dataset.end = atEnd;
+      more.innerHTML = I(atEnd ? 'backarrow' : 'next');
+      more.setAttribute('aria-label', t(atEnd ? 'tool.start' : 'tool.more'));
+      more.title = t(atEnd ? 'tool.start' : 'tool.more');
+    }
+  };
+  more?.addEventListener('mousedown', ev => ev.preventDefault());       // keep the selection
+  more?.addEventListener('click', () => {
+    const atEnd = more.dataset.end === 'true';
+    strip.scrollBy({ left: atEnd ? -strip.scrollWidth : strip.clientWidth * 0.8, behavior: 'smooth' });
+  });
+  strip?.addEventListener('scroll', showMore, { passive: true });
+  window.addEventListener('resize', showMore);
+  requestAnimationFrame(showMore);
+}

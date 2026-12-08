@@ -20,7 +20,7 @@ function walk(dir) {
 const files = [
   { file: 'index.html', css: false },
   { file: 'styles/app.css', css: true },
-  ...walk(path.join(codeDir, 'js')).filter(f => f.endsWith('.js') && !f.endsWith('i18n.js'))
+  ...walk(path.join(codeDir, 'js')).filter(f => f.endsWith('.js') && !f.endsWith('i18n.js') && !f.includes(path.sep + 'i18n' + path.sep))
     .map(f => ({ file: path.relative(codeDir, f).split(path.sep).join('/'), css: false })),
 ];
 
@@ -49,8 +49,10 @@ for (const { file, css } of files) {
 
 // Text: English (default) and Portuguese keys must be the same.
 const vm = require('vm');
-const sandbox = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(codeDir, 'js', 'i18n.js'), 'utf8'), sandbox);
+const sandbox = {};
+sandbox.window = sandbox;   // like a browser: window.I18N and I18N are the same
+vm.createContext(sandbox);
+for (const f of ['i18n.js', 'i18n/en.js', 'i18n/pt.js']) vm.runInContext(fs.readFileSync(path.join(codeDir, 'js', f), 'utf8'), sandbox);
 const dict = sandbox.window.I18N || {};
 const langs = Object.keys(dict);
 if (!dict.en) errors.push('js/i18n.js is missing the "en" language');
