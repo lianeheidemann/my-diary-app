@@ -14,7 +14,7 @@ pages.settings = {
     const row = (label, hint, control) =>
       `<div class="settings-row"><div><strong>${t(label)}</strong>${hint ? `<p class="muted">${t(hint)}</p>` : ''}</div><div class="settings-control">${control}</div></div>`;
     return `<div class="settings">
-      ${section('user', 'settings.profile', `<div class="settings-row"><div><label for="set-name"><strong>${t('settings.name')}</strong></label><p class="muted">${t('settings.nameHint')}</p></div>
+      ${section('user', 'settings.profile', `<div class="settings-row"><div><label for="set-name"><strong>${t('settings.name')}</strong></label></div>
         <div class="settings-control name-control"><input class="input settings-name" id="set-name" maxlength="40" autocomplete="given-name" placeholder="${t('settings.name')}" value="${esc(name)}"><button class="btn" id="set-name-ok" type="button">${t('action.ok')}</button></div></div>`)}
       ${section('moon', 'settings.appearance',
         pages.settings.zoomRow() + pages.settings.textRows(choice))}
@@ -29,7 +29,7 @@ pages.settings = {
   /** Zoom of the whole app: a slider from 80% to 150%. */
   zoomRow() {
     const z = currentZoom();
-    return `<div class="settings-row zoom-row"><div><label for="set-zoom"><strong>${t('settings.zoom')}</strong></label><p class="muted">${t('settings.zoomHint')}</p></div>
+    return `<div class="settings-row zoom-row"><div><label for="set-zoom"><strong>${t('settings.zoom')}</strong></label></div>
       <div class="settings-control zoom-control">
         <input class="zoom-range" id="set-zoom" type="range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="${ZOOM_STEP}" value="${z}" aria-valuetext="${pages.settings.zoomText(z)}">
         <output class="zoom-value" id="zoom-value" for="set-zoom">${pages.settings.zoomText(z)}</output>
@@ -42,9 +42,9 @@ pages.settings = {
   textRows(choice) {
     const f = currentTextFont(), n = currentTextSize();
     const names = { default: 'settings.fontDefault', sans: 'settings.fontSans', serif: 'settings.fontSerif', mono: 'settings.fontMono' };
-    return `<div class="settings-row"><div><label for="set-font"><strong>${t('settings.textFont')}</strong></label><p class="muted">${t('settings.textFontHint')}</p></div>
+    return `<div class="settings-row"><div><label for="set-font"><strong>${t('settings.textFont')}</strong></label></div>
       <div class="settings-control"><select class="input size-select" id="set-font">${TEXT_FONTS.map(v => `<option value="${v}"${v === f ? ' selected' : ''}>${t(names[v])}</option>`).join('')}</select></div></div>
-      <div class="settings-row"><div><label for="set-text-size"><strong>${t('settings.textSize')}</strong></label><p class="muted">${t('settings.textSizeHint')}</p></div>
+      <div class="settings-row"><div><label for="set-text-size"><strong>${t('settings.textSize')}</strong></label></div>
       <div class="settings-control"><select class="input size-select" id="set-text-size">${FONT_SIZES.map(v => `<option value="${v}"${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></div></div>`;
   },
 
