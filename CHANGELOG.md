@@ -2,7 +2,7 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.8.3] - 2026-12-08
 
 ### Changed
 - Settings: shorter, without the explanation lines under Your name, Zoom, Font of the pages and Default text size.
