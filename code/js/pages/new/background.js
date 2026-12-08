@@ -1,0 +1,53 @@
+/* #new: the page background picker (a preset, none, or an image from the gallery, resized and stored like a photo).
+   Folded in a <details> whose summary shows the current choice. */
+Object.assign(pages.new, {
+  /** HTML of the folded picker for the background `bg`. */
+  bgFieldHtml(bg) {
+    const swatch = (value, cls, label, content = '') => `<button class="bg-swatch ${cls}" type="button" role="radio" data-bg="${esc(value)}" aria-checked="${value === bg}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
+    const swatches = swatch('', 'bg-none', 'bg.none', I('close'))
+      + NOTE_BACKGROUNDS.map(n => swatch(n, noteBgClass(n), 'bg.' + n)).join('')
+      + (bg.startsWith('img:') ? swatch(bg, 'nb nb-image', 'bg.image').replace('<button ', `<button${noteBgAttr(bg)} `) : '');
+    return `<details class="field bg-fold" id="f-bg-fold"><summary class="bg-summary"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
+          <span class="bg-current"><span class="bg-swatch bg-dot ${noteBgClass(bg) || 'bg-none'}"${noteBgAttr(bg)} aria-hidden="true"></span><span id="f-bg-name">${esc(bgName(bg))}</span></span>${I('chev')}</summary>
+        <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
+          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></details>`;
+  },
+
+  /** Wires the picker: the choice is shown on the editor (#f-editor, data-bg) and in the summary; `onChange` runs after. */
+  mountBg(onChange) {
+    const editorBox = document.getElementById('f-editor');
+    const bgPicker = document.getElementById('f-bg');
+    const setBg = value => {
+      editorBox.dataset.bg = value;
+      editorBox.className = ('editor ' + noteBgClass(value)).trim();
+      editorBox.style.removeProperty('--nb-img');
+      if (value.startsWith('img:')) { editorBox.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(editorBox.parentElement); }
+      else delete editorBox.dataset.bgImg;
+      bgPicker.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-checked', b.dataset.bg === value));
+      // the folded picker shows the current choice
+      const dot = document.querySelector('#f-bg-fold .bg-dot');
+      dot.className = 'bg-swatch bg-dot ' + (noteBgClass(value) || 'bg-none');
+      dot.style.removeProperty('--nb-img');
+      if (value.startsWith('img:')) { dot.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(dot.parentElement); } else delete dot.dataset.bgImg;
+      document.getElementById('f-bg-name').textContent = bgName(value);
+      onChange();
+    };
+    bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });
+    const bgInput = document.getElementById('pick-bg');
+    bgInput.addEventListener('change', async () => {
+      const file = bgInput.files && bgInput.files[0];
+      bgInput.value = '';
+      if (!file) return;
+      try {
+        const value = 'img:' + await store.saveImage(await resizeImage(file));
+        bgPicker.querySelector('.nb-image')?.remove();
+        bgPicker.querySelector('.bg-upload').insertAdjacentHTML('beforebegin',
+          `<button class="bg-swatch nb nb-image" type="button" role="radio" data-bg="${esc(value)}"${noteBgAttr(value)} aria-checked="false" aria-label="${t('bg.image')}" title="${t('bg.image')}"></button>`);
+        hydrateNoteBackgrounds(bgPicker);
+        setBg(value);
+      } catch (err) {
+        toast(t('photo.failed'));
+      }
+    });
+  },
+});

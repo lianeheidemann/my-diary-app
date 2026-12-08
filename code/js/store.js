@@ -8,7 +8,7 @@
    The localStorage key names keep their original (Portuguese) spelling so existing data is found.
 
    Data format: { schemaVersion, pages: [Page], tags: [Tag], settings: {}, changedAt }
-   Page: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor.js), bodyKey?, tags:[tagId], images:[imageId],
+   Page: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor/sanitize.js), bodyKey?, tags:[tagId], images:[imageId],
             background ('' | preset name | 'img:<imageId>'), fontSize (7–16 px, or null = default),
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
@@ -25,7 +25,7 @@ const store = (() => {
 
   const SEED_TAGS = ['ideas', 'events', 'personal', 'projects', 'inspiration']
     .map(k => ({ id: 'tag-' + k, name: '', nameKey: 'tag.' + k }));
-  /* Samples: each one shows different formatting (the HTML lives in i18n.js, demo.b1…b5, in both languages). */
+  /* Samples: each one shows different formatting (the HTML lives in js/i18n/en.js and pt.js, demo.b1…b5, in both languages). */
   const SAMPLE_LOOK = {
     'demo-1': { bodyKey: 'demo.b1' },                                        // bold, bullets, italic quote
     'demo-2': { bodyKey: 'demo.b2', background: 'lined' },                   // checklist, underline

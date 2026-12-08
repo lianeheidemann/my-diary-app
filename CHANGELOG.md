@@ -4,6 +4,15 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- Settings: shorter, without the explanation lines under Your name, Zoom, Font of the pages and Default text size.
+- Documentation updated for an APK-only app (how to install, current screens and settings, Android bridges, assets).
+- README: new interface screenshots (dark and light): home, editing a page, the book and the calendar; the wide-screen (browser) image and the "prototype" badge are gone.
+- Code split into smaller files (editor features, translations, styles per area, tests per area, Android classes per feature); the app is unchanged.
+
+### Removed
+- The web version on GitHub Pages: the app is now only the Android APK (Releases). The Pages workflow, the browser install manifest, the favicon and the browser bar color are gone; nothing changes inside the app.
+
 ## [2.8.2] - 2026-12-08
 
 ### Changed
