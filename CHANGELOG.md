@@ -4,6 +4,8 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-08
+
 ### Changed
 - README: new interface screenshots (2.5): home, new page, the book with its bookmark, and the Pages list.
 
