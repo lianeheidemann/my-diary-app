@@ -1,0 +1,21 @@
+/* Home: welcome card and the "new page" banner. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+/* ---- Home ---- */
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:var(--space-6);padding:var(--space-8);margin-bottom:var(--space-6);background:linear-gradient(110deg,var(--surface),var(--accent-soft))}
+.welcome h2{font-size:var(--text-lg);margin:0 0 var(--space-1);letter-spacing:var(--tracking-snug)}
+.welcome p{margin:0;color:var(--muted)}
+.new-banner{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--banner-min-h);margin-bottom:var(--space-10);padding:var(--space-5);border-radius:var(--radius-xl);background:var(--gradient-accent);color:var(--on-accent);box-shadow:var(--shadow-accent);text-align:center}
+.new-banner:before,.new-banner:after{content:"";position:absolute;z-index:-1;height:60%;border-radius:var(--radius-round);background:color-mix(in srgb,var(--on-overlay) 10%,transparent)}
+.new-banner:before{bottom:-35%;left:-30%;right:10%}
+.new-banner:after{bottom:-45%;left:20%;right:-35%}
+.new-banner:hover{transform:translateY(calc(var(--space-1) / -2))}
+.new-banner .ico{width:var(--icon-xl);height:var(--icon-xl)}
+.new-banner strong{font-size:var(--text-md)}
+.new-banner-feather{position:absolute;z-index:-1;right:var(--space-6);top:50%;transform:translateY(-50%) rotate(-8deg);color:var(--on-overlay);opacity:.22}
+.new-banner-feather .ico{width:var(--banner-feather);height:var(--banner-feather);stroke-width:1.5}
+
+@media(max-width:650px){
+.eyebrow,.welcome,.desktop-title{display:none}
+.new-banner{margin-bottom:var(--space-6)}
+.new-banner-feather{right:var(--space-4)}
+}

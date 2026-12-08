@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks the project's standards:
-//  1. No loose visual values (px, #color) in index.html, styles/app.css and js/:
+//  1. No loose visual values (px, #color) in index.html, styles/ (except tokens.css) and js/:
 //     everything must come from styles/tokens.css (see DESIGN.md).
 //  2. English and Portuguese have the same keys in js/i18n.js.
 //  3. The version in <meta name="app-version"> matches the VERSION file.
@@ -12,14 +12,15 @@ const root = path.join(__dirname, '..', '..');     // repository root
 const html = fs.readFileSync(path.join(codeDir, 'index.html'), 'utf8');
 const errors = [];
 
-// Checked files: index.html, styles/app.css and every js/**/*.js (except i18n.js).
+// Checked files: index.html, styles/*.css (except tokens.css) and every js/**/*.js (except the i18n texts).
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
     e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 }
 const files = [
   { file: 'index.html', css: false },
-  { file: 'styles/app.css', css: true },
+  ...walk(path.join(codeDir, 'styles')).filter(f => f.endsWith('.css') && !f.endsWith('tokens.css'))
+    .map(f => ({ file: path.relative(codeDir, f).split(path.sep).join('/'), css: true })),
   ...walk(path.join(codeDir, 'js')).filter(f => f.endsWith('.js') && !f.endsWith('i18n.js') && !f.includes(path.sep + 'i18n' + path.sep))
     .map(f => ({ file: path.relative(codeDir, f).split(path.sep).join('/'), css: false })),
 ];

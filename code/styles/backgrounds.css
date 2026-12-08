@@ -1,0 +1,46 @@
+/* Page backgrounds (.nb + .nb-<name>; tokens --note-*) and the background swatches. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+/* ---- Note backgrounds (.nb + .nb-<name>; tokens --note-*) ---- */
+.nb{color:var(--note-ink);--ink:var(--note-ink);--muted:var(--note-muted);--accent:var(--note-accent);--accent-soft:color-mix(in srgb,var(--note-accent) 14%,transparent);--line:color-mix(in srgb,var(--note-ink) 18%,transparent)}
+.nb-rose{background:var(--note-rose)}
+.nb-peach{background:var(--note-peach)}
+.nb-lemon{background:var(--note-lemon)}
+.nb-mint{background:var(--note-mint)}
+.nb-sky{background:var(--note-sky)}
+.nb-lavender{background:var(--note-lavender)}
+.nb-lined{background:var(--note-lined);background-origin:content-box;background-attachment:local}
+.nb-dots{background:var(--note-dots)}
+.nb-sunset{background:var(--note-sunset)}
+.nb-ocean{background:var(--note-ocean)}
+.nb-petals{background:var(--note-petals)}
+.nb-roses{background:var(--note-roses)}
+.nb-garden{background:var(--note-garden)}
+.bg-swatch.nb-ocean{background:var(--note-ocean-thumb)}
+.bg-swatch.nb-petals{background:var(--note-petals-thumb)}
+.bg-swatch.nb-roses{background:var(--note-roses-thumb)}
+.bg-swatch.nb-garden{background:var(--note-garden-thumb)}
+.nb-night{background:var(--note-night);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
+.nb-image{background:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
+.note-surface{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg)}
+.book.nb{color:var(--note-ink)}
+.book.nb-night{color:var(--note-ink-night)}
+.page.page-card.nb{border-color:var(--line)}
+.page.page-card.nb .page-card-text{color:var(--muted)}
+
+/* Background picker (editor) */
+.bg-picker{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.bg-swatch{position:relative;width:var(--control-h);height:var(--control-h);flex:none;display:grid;place-items:center;padding:0;border:var(--border);border-radius:var(--radius-md);color:var(--muted);cursor:pointer;overflow:hidden}
+.bg-swatch[aria-checked=true]{border:var(--border-strong);box-shadow:var(--focus-ring)}
+.bg-swatch[aria-checked=true]:after{content:"✓";position:absolute;right:var(--space-1);bottom:0;font-size:var(--text-xs);font-weight:var(--weight-bold);color:var(--accent)}
+.bg-swatch.nb[aria-checked=true]:after{color:var(--note-accent)}
+.bg-swatch.nb-night[aria-checked=true]:after{color:var(--note-accent-night)}
+.bg-swatch .ico{width:var(--icon-sm);height:var(--icon-sm)}
+.bg-swatch:not(.nb){background:var(--surface)}
+.bg-none .ico{opacity:.6}
+.bg-upload{border-style:dashed;color:var(--accent)}
+.bg-swatch.nb-image{background:var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
+.nb-image .rich,.nb-image.rich{text-shadow:0 0 var(--space-2) var(--note-paper)}
+
+/* Page backgrounds are paper of a fixed shade: they use the matching highlighter/text color set in any theme */
+.nb{--hl-yellow:var(--hl-yellow-light);--hl-green:var(--hl-green-light);--hl-pink:var(--hl-pink-light);--hl-blue:var(--hl-blue-light);--hl-orange:var(--hl-orange-light);--hl-ink:var(--hl-ink-light);--tc-red:var(--tc-red-light);--tc-orange:var(--tc-orange-light);--tc-green:var(--tc-green-light);--tc-blue:var(--tc-blue-light);--tc-purple:var(--tc-purple-light);--tc-pink:var(--tc-pink-light)}
+.nb-night{--hl-yellow:var(--hl-yellow-dark);--hl-green:var(--hl-green-dark);--hl-pink:var(--hl-pink-dark);--hl-blue:var(--hl-blue-dark);--hl-orange:var(--hl-orange-dark);--hl-ink:var(--hl-ink-dark);--tc-red:var(--tc-red-dark);--tc-orange:var(--tc-orange-dark);--tc-green:var(--tc-green-dark);--tc-blue:var(--tc-blue-dark);--tc-purple:var(--tc-purple-dark);--tc-pink:var(--tc-pink-dark)}

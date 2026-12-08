@@ -1,0 +1,89 @@
+/* Editor of #new: toolbar, palettes, photo bar, undo/redo, background picker, attach row and voice bar. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+/* ---- Editor ---- */
+.toolbar{display:flex;gap:var(--space-1);align-items:center;border:var(--border);border-bottom:0;border-radius:var(--radius-md) var(--radius-md) 0 0;background:var(--surface-2);padding:var(--space-1)}
+.tool{width:var(--control-h-sm);height:var(--control-h-sm);display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:var(--radius-sm);font-weight:var(--weight-bold)}
+.tool:hover{background:var(--accent-soft);color:var(--accent)}
+.tool .ico{width:var(--icon-sm);height:var(--icon-sm)}
+.editor{border:var(--border);border-radius:0 0 var(--radius-md) var(--radius-md);overflow:hidden}
+.editor:focus-within{border-color:var(--accent);box-shadow:var(--focus-ring)}
+.attach-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.attach{padding:0;width:var(--control-h);height:var(--control-h);display:grid;place-items:center;border:var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--ink)}
+.attach:hover{border-color:var(--accent-2);color:var(--accent)}
+
+.rich-editor{min-height:var(--editor-min-h);padding:var(--space-3) var(--space-4);line-height:var(--leading-relaxed);outline:none;overflow-wrap:anywhere;cursor:text}
+.rich-editor:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+.tool[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+
+.toolbar{flex-wrap:wrap;column-gap:var(--space-1);row-gap:0}
+/* All tools in one row; it scrolls sideways when they don't fit and .tool-more (› / ‹) shows the rest */
+.tool-strip{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:var(--space-4);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.tool-strip::-webkit-scrollbar{display:none}
+.tool-more{flex:none;color:var(--accent);border-left:var(--border);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.tool-more[hidden]{display:none}
+.tool-group{display:flex;gap:var(--space-1);flex:none}
+
+.size-select{width:auto;min-width:calc(var(--control-h) * 4)}
+
+@media(max-width:650px){.tool-strip{gap:var(--space-2)}.tool-group{gap:0}}
+/* Editor extras: photo size bar, links, sub-items (DESIGN.md → Editor) */
+.editor{position:relative}
+
+.rich-editor img.rich-img-selected{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1)}
+.img-tools{position:absolute;z-index:2;display:flex;gap:var(--space-1);margin:var(--space-3) 0 0 var(--space-1);padding:var(--space-1);background:var(--surface);border:var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+.img-tools[hidden]{display:none}
+.img-size{border:0;background:none;color:var(--ink);font:inherit;font-size:var(--text-sm);font-weight:var(--weight-bold);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);cursor:pointer}
+.img-size[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.img-size:focus-visible{outline:var(--border-width-strong) solid var(--accent)}
+
+.tool-palette{flex-basis:100%;display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) var(--space-1) var(--space-1);border-top:var(--border);margin-top:var(--space-1)}
+.tool-palette[hidden]{display:none}
+.swatch{width:var(--control-h-sm);height:var(--control-h-sm);display:grid;place-items:center;border:var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--muted);font-weight:var(--weight-bold);font-size:var(--text-md);cursor:pointer}
+.swatch .ico{width:var(--icon-sm);height:var(--icon-sm)}
+.swatch:focus-visible{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1)}
+
+.swatch[data-paint^="fs:"],.swatch[data-paint^="font:"]{font-size:var(--text-base);line-height:1;padding:0}
+.swatch[data-paint="fs:tiny"]{font-size:var(--text-2xs)}
+.swatch[data-paint="fs:small"]{font-size:var(--text-sm)}
+.swatch[data-paint="fs:large"]{font-size:var(--text-md)}
+.swatch[data-paint="fs:xl"]{font-size:var(--text-lg)}
+.palette-gap{width:var(--border-width);align-self:stretch;background:var(--line);margin:0 var(--space-1)}
+
+.swatch-wide{width:auto;padding:0 var(--space-3);border-left:var(--quote-bar) solid var(--box-bar);border-radius:var(--radius-sm);background:var(--box-bg);color:var(--hl-ink);font-size:var(--text-sm)}
+/* Undo / redo next to the editor's label */
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.tool-history{display:flex;gap:var(--space-1)}
+.tool:disabled{opacity:.4;cursor:default;background:transparent;color:var(--muted)}
+
+/* Background picker, folded: the summary shows the current choice; the chevron turns when open */
+.bg-fold>summary{list-style:none}
+.bg-fold>summary::-webkit-details-marker{display:none}
+.bg-summary{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-h);padding:0 var(--space-3);border:var(--border);border-radius:var(--radius-md);cursor:pointer}
+.bg-summary .field-label{margin-right:auto}
+.bg-current{display:flex;align-items:center;gap:var(--space-2);min-width:0;color:var(--muted);font-size:var(--text-sm)}
+.bg-current>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-summary .bg-dot,.bg-summary>.ico{flex:none}
+.bg-swatch.bg-dot{width:var(--icon-lg);height:var(--icon-lg);border-radius:var(--radius-pill);pointer-events:none}
+.bg-dot.bg-none{background:var(--surface)}
+.bg-summary>.ico{width:var(--icon-sm);height:var(--icon-sm);color:var(--muted);transition:transform var(--duration-fast)}
+.bg-fold[open]>.bg-summary>.ico{transform:rotate(180deg)}
+.bg-fold[open]>.bg-picker{padding-top:var(--space-1)}
+
+/* Voice recording: the player in the text (span.rich-voice) and the recording bar above the attach row */
+
+.voice-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:var(--border);border-radius:var(--radius-md);background:var(--surface)}
+.voice-bar[hidden]{display:none}
+.voice-dot{width:var(--space-3);height:var(--space-3);flex:none;border-radius:var(--radius-pill);background:var(--danger);animation:voice-pulse 1.2s ease-in-out infinite}
+.voice-time{margin-right:auto;font-variant-numeric:tabular-nums}
+.attach:disabled{opacity:.5;cursor:default}
+@keyframes voice-pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.voice-dot{animation:none}}
+/* The photo bar keeps its colors on any paper (light papers make --ink dark, "night" makes it light) */
+.nb .img-tools{background:var(--note-paper)}
+.nb-night .img-tools{background:var(--note-night-solid)}
+.img-tools{max-width:calc(100% - var(--space-2));overflow-x:auto}
+
+@media(max-width:650px){
+.attach-row{flex-wrap:nowrap;gap:var(--space-1)}
+.attach{flex:1 1 0;min-width:0;width:auto}
+}

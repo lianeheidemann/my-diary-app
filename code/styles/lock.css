@@ -1,0 +1,25 @@
+/* Lock screen (PIN pad). Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+/* ---- Lock screen (PIN pad) ---- */
+.is-locked .app,.is-locked .mobile-nav,.is-locked .toast{visibility:hidden}
+.lock-screen{position:fixed;inset:0;z-index:var(--z-lock);display:grid;place-items:center;padding:var(--space-6) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));overflow:auto;background:var(--bg)}
+.lock-box{position:relative;width:min(100%,calc(var(--lock-key) * 3 + var(--space-4) * 2 + var(--space-8)));display:grid;justify-items:center;gap:var(--space-3);text-align:center}
+.lock-box.shake{animation:lock-shake var(--duration-base) var(--ease) 2}
+@keyframes lock-shake{25%{transform:translateX(calc(var(--space-2) * -1))}75%{transform:translateX(var(--space-2))}}
+.lock-cancel{position:absolute;top:0;right:0}
+.lock-logo{width:var(--date-box);height:var(--date-box);object-fit:contain}
+.lock-title{font-size:var(--text-lg);letter-spacing:var(--tracking-snug)}
+.lock-hint{margin:0;min-height:calc(1em * var(--leading-normal));font-size:var(--text-sm);color:var(--muted)}
+.lock-dots{display:flex;gap:var(--space-3);min-height:var(--space-4);align-items:center}
+.lock-dots span{width:var(--space-3);height:var(--space-3);border-radius:var(--radius-round);border:var(--border-width-strong) solid var(--accent)}
+.lock-dots span.on{background:var(--accent)}
+.lock-error{margin:0;min-height:calc(1em * var(--leading-normal));font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--danger)}
+.lock-keys{display:grid;grid-template-columns:repeat(3,var(--lock-key));gap:var(--space-4);justify-content:center}
+.lock-key{width:var(--lock-key);height:var(--lock-key);display:grid;place-items:center;padding:0;border:var(--border);border-radius:var(--radius-round);background:var(--surface);color:var(--ink);font-size:var(--text-lg);font-weight:var(--weight-semibold)}
+.lock-key:hover{border-color:var(--accent-2);color:var(--accent)}
+.lock-key:active{background:var(--accent-soft)}
+.lock-key .ico{width:var(--icon-lg);height:var(--icon-lg)}
+.lock-ok{width:100%;margin-top:var(--space-2)}
+.lock-ok:disabled{opacity:.5;box-shadow:none;cursor:default}
+.lock-forgot{border:0;background:none;padding:var(--space-2);cursor:pointer}
+@media(prefers-reduced-motion:reduce){.lock-box.shake{animation:none}}

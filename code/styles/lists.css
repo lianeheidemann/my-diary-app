@@ -1,0 +1,83 @@
+/* Page lists (list, grid, timeline, compact cards), view options, search and tags. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+/* ---- Page list ---- */
+.pages{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
+.page{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4);border:var(--border);border-radius:var(--radius-lg);background:var(--surface);transition:border var(--duration-fast)}
+.page:hover{border-color:var(--accent-2)}
+.date-box{width:var(--date-box);height:var(--date-box);flex:none;display:grid;align-content:center;text-align:center;line-height:var(--leading-tight);border-radius:var(--radius-md);background:var(--surface-2);font-weight:var(--weight-bold)}
+.date-box small{font-size:var(--text-xs);color:var(--muted);font-weight:var(--weight-medium)}
+.page-info{min-width:0;flex:1}
+.page-info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--text-sm)}
+.page-info span{font-size:var(--text-xs);color:var(--muted)}
+.star{flex:none;border:0;background:transparent;color:var(--muted);font-size:var(--text-lg);padding:var(--space-1) var(--space-2)}
+.star.on{color:var(--accent)}
+
+/* ---- View ---- */
+.view-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.view-option{position:relative;min-height:var(--option-min-h);padding:var(--space-5);border-radius:var(--radius-lg);background:var(--surface);border:var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);text-align:center}
+.view-option .ico{width:var(--icon-lg);height:var(--icon-lg);color:var(--accent)}
+.view-option.selected{border:var(--border-strong);background:var(--accent-soft);box-shadow:var(--selected-ring)}
+.view-option strong{font-size:var(--text-sm)}
+.view-option small{color:var(--muted);font-size:var(--text-xs)}
+.view-option .check{display:none;position:absolute;top:var(--space-3);right:var(--space-3);width:var(--icon-lg);height:var(--icon-lg);border-radius:var(--radius-round);background:var(--accent);place-items:center}
+.view-option .check .ico{width:var(--icon-xs);height:var(--icon-xs);color:var(--on-accent);stroke-width:3}
+.view-option.selected .check{display:grid}
+
+/* ---- Tags ---- */
+.tag-row{display:flex;gap:var(--space-3);flex-wrap:wrap}
+
+/* ---- Tags (list, picker, chips) ---- */
+.tag-list{display:grid;gap:var(--space-2)}
+.tag-item{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2);border:var(--border);border-radius:var(--radius-lg);background:var(--surface)}
+.tag-item:hover{border-color:var(--accent-2)}
+.tag-link{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);font-weight:var(--weight-semibold)}
+.tag-link .ico{color:var(--accent)}
+.tag-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-count{margin-left:auto;flex:none;font-size:var(--text-xs);font-weight:var(--weight-medium);color:var(--muted)}
+.tag-head h2{display:flex;align-items:center;gap:var(--space-2);min-width:0;overflow-wrap:anywhere}
+.tag-head h2 .ico{color:var(--accent)}
+.tag-picker{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.chip.chip-add{color:var(--accent);border-style:dashed}
+.chip .ico{width:var(--icon-xs);height:var(--icon-xs)}
+.page-tags{margin:0 0 var(--space-4);gap:var(--space-2)}
+.page-tags .chip{color:var(--accent)}
+
+/* ---- Search ---- */
+.search-box{margin-bottom:var(--space-5)}
+.search-box .input{padding-right:var(--space-4)}
+.search-count{margin:0 0 var(--space-3);font-size:var(--text-sm);color:var(--muted)}
+.page-info .search-snippet{display:block;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);opacity:.8}
+.search-snippet mark{background:var(--accent-soft);color:var(--accent);border-radius:var(--radius-sm);padding:0 calc(var(--space-1) / 2)}
+.search-box input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+
+/* ---- View modes (Pages: grid and timeline) ---- */
+button.view-option{font:inherit;color:inherit;cursor:pointer}
+.pages-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4)}
+.chip-clear{border:0;background:none;padding:0 0 0 var(--space-1);color:inherit;font-size:var(--text-xs);cursor:pointer}
+.pages-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--card-min-h) * 1.5)),1fr))}
+.page.page-card{flex-direction:column;align-items:stretch;gap:var(--space-2)}
+.page-card-top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
+.page-card-date{font-size:var(--text-xs);color:var(--muted)}
+.page-card .star{padding:0}
+.page-card strong{font-size:var(--text-sm);overflow-wrap:anywhere}
+.page-card-text{margin:0;font-size:var(--text-xs);line-height:var(--leading-normal);color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.page-card .page-photos{margin-left:0;font-size:var(--text-xs);color:var(--muted)}
+.timeline{display:grid;gap:var(--space-6)}
+.timeline-month h2{font-size:var(--text-md);letter-spacing:var(--tracking-snug);margin:0 0 var(--space-3)}
+.timeline-month h2 .muted{font-size:var(--text-sm);font-weight:var(--weight-medium)}
+.timeline-items{display:grid;gap:var(--space-3);margin-left:var(--space-2);padding-left:var(--space-6);border-left:var(--border-width-strong) solid var(--line)}
+.timeline-item{position:relative}
+.timeline-item:before{content:"";position:absolute;top:50%;left:calc(-1 * (var(--space-6) + var(--border-width-strong) / 2 + var(--space-3) / 2));width:var(--space-3);height:var(--space-3);transform:translateY(-50%);border-radius:var(--radius-round);background:var(--accent);box-shadow:0 0 0 var(--space-1) var(--bg)}
+
+/* ---- Page lists: compact cards (lower than the shortcuts above, for a clearer hierarchy) ---- */
+.pages{gap:var(--space-2)}
+.pages-grid{gap:var(--space-3)}
+.page:not(.page-card){padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);gap:var(--space-3);border-radius:var(--radius-md)}
+.page:not(.page-card) .date-box{width:var(--date-box-sm);height:var(--date-box-sm);font-size:var(--text-sm);border-radius:var(--radius-sm)}
+.page:not(.page-card) .date-box small{font-size:var(--text-2xs)}
+.page:not(.page-card) .star{font-size:var(--text-md)}
+
+@media(max-width:650px){
+.view-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.view-option{min-height:calc(var(--option-min-h) - var(--space-3));padding:var(--space-4)}
+}
