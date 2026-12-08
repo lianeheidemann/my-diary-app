@@ -1,6 +1,6 @@
 # Instructions for coding assistants
 
-Project: **My Diary**, a diary interface prototype, packaged as an Android app in `code/android/`.
+Project: **My Diary**, a diary app for Android: an HTML/JS interface packaged as an APK in `code/android/`.
 
 Interface structure (`code/`): `index.html` (skeleton, stylesheet and script order) · `styles/tokens.css` (values) · `styles/<area>.css` (styles per area: base, layout, home, lists, calendar, photos, book, page, rich, backgrounds, editor, settings, lock) · `js/i18n.js` + `js/i18n/en.js`, `pt.js` (text) · `js/icons.js` · `js/dates.js` · `js/store.js` (data) · `js/editor/` (sanitizer, toolbar, and one file per editor feature) · `js/components.js` (`pages` registry and components) · `js/lock.js` (PIN lock) · `js/backup.js` · `js/voice.js` · `js/pages/<screen>.js` or `js/pages/<screen>/` (one screen per file or folder) · `js/app.js` (router, header, language, theme; loaded last). Tests: `tests/smoke.js` runs `tests/smoke/<area>.js`. Android: `MainActivity` plus one class per feature (`WebBridge`, `AutoBackup`, `Biometric`, `Reminders`, `PageChromeClient`, `TextFiles`, `PageEvents`). Plain scripts, no ES modules (they don't work via `file://` or in the WebView). All code lives in `code/`; documentation, `VERSION` and `CHANGELOG.md` live at the root.
 

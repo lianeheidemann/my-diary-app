@@ -22,19 +22,16 @@
   <a href="https://github.com/lianeheidemann/my-diary-app/releases/latest"><img alt="Latest APK release" src="https://img.shields.io/github/v/release/lianeheidemann/my-diary-app?style=for-the-badge&label=APK&color=D63384&logo=android&logoColor=white"></a>
   <img alt="Android with WebView" src="https://img.shields.io/badge/Android-WebView-3DDC84?style=for-the-badge&logo=android&logoColor=white">
   <img alt="English and Portuguese" src="https://img.shields.io/badge/EN-English%20%7C%20PT--BR-7C3AED?style=for-the-badge">
-  <img alt="Interface prototype" src="https://img.shields.io/badge/status-prototype-64748B?style=for-the-badge">
 </p>
 
 Interface in English and dark mode by default, with buttons on the home screen to switch to Portuguese (EN/PT) and to the light theme.
 
-![Phone screens, dark mode: home, new page, book and pages](docs/images/screens-dark.png)
+![Phone screens, dark mode: home, editing a page, book and calendar](docs/images/screens-dark.png)
 
 <details>
-<summary>Light mode and wide screen (tablet)</summary>
+<summary>Light mode</summary>
 
-![Phone screens, light mode: home, new page, book and pages](docs/images/screens-light.png)
-
-![Home screen on a wide screen, dark mode](docs/images/desktop-dark.png)
+![Phone screens, light mode: home, editing a page, book and calendar](docs/images/screens-light.png)
 
 </details>
 
