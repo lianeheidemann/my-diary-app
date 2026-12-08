@@ -4,6 +4,9 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Removed
+- The web version on GitHub Pages: the app is now only the Android APK (Releases). The Pages workflow, the browser install manifest and the favicon are gone; nothing changes inside the app.
+
 ## [2.8.2] - 2026-12-08
 
 ### Changed

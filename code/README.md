@@ -28,7 +28,7 @@ This folder holds **all the code** of the app. It is **a single app**: the inter
 
 | What | How |
 |---|---|
-| View in the browser | Open `code/index.html` (nothing to install). |
+| Preview while developing | Open `code/index.html` in a browser (only for testing; the app runs from the APK). |
 | Check the standard | `node code/scripts/check.js` |
 | Run the tests | `cd code && npm install && npm test` |
 | Build the APK | `cd code/android && ./gradlew assembleRelease` → `android/app/build/outputs/apk/release/app-release.apk` |
@@ -38,7 +38,6 @@ This folder holds **all the code** of the app. It is **a single app**: the inter
 ```
 code/
 ├── index.html            Page skeleton and script LOAD ORDER
-├── manifest.webmanifest  Name and icon when installed from the browser
 ├── styles/
 │   ├── tokens.css        Visual values: colors, fonts, spacing, borders (DESIGN.md)
 │   └── app.css           Screen styles (uses only tokens.css variables)
@@ -113,7 +112,3 @@ Up to 1.6.0 routes, files and keys had Portuguese names. So nothing breaks for e
 - Rules for coding assistants: [`../AGENTS.md`](../AGENTS.md)
 - Roadmap of what's left to do: [`../docs/code/step-by-step.md`](../docs/code/step-by-step.md)
 - Version history: [`../CHANGELOG.md`](../CHANGELOG.md)
-
-## Web version (GitHub Pages)
-
-`.github/workflows/pages.yml` publishes these same files on every push to `main`. In the published copy every local link of `index.html` gets `?v=<VERSION>`, so browsers load the new files after each release instead of cached ones. The source `index.html` (used by the APK from `file://`) stays without it.

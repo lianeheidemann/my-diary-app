@@ -67,10 +67,9 @@ def copyWebAssets = tasks.register("copyWebAssets", Copy) {
     from(rootProject.file("../js")) { into "js"; include "**/*.js" }
     from(rootProject.file("../assets")) {
         into "assets"
-        // Only used as favicon/manifest in the browser; the app uses the adaptive icon (res/).
+        // Source of the app icon only; the app uses the adaptive icon (res/).
         exclude "icon/diary-icon-pink-v3-1.png"
     }
-    from(rootProject.file("../manifest.webmanifest"))
     into("$buildDir/generated/webAssets")
 }
 tasks.named("preBuild") { dependsOn copyWebAssets }

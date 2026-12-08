@@ -44,7 +44,7 @@ Responsive interface prototype for a diary app, inspired by the light and dark m
 
 How the code is organized: [`code/README.md`](code/README.md).
 
-Open `code/index.html` in a browser. The prototype needs no installation or dependencies.
+The app runs on the phone: install the APK from the repository's **Releases** tab. There is no web version. While developing, `code/index.html` can be opened in a browser to preview the screens.
 
 Tests (inside `code/`, needs Node and `npm ci` once): `node scripts/check.js` checks tokens, texts and version; `npm test` runs the data layer test and the screen test (every route at 390px and 1280px, both languages and themes, plus accessibility: names, alt text and WCAG AA contrast).
 

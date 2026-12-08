@@ -28,4 +28,4 @@ Interface structure (`code/`): `index.html` (skeleton and script order) · `styl
 - `node code/scripts/check.js` (tokens + version) with no errors.
 - `cd code && npm test` (screen test) with no errors.
 - For the APK: `cd code/android && ./gradlew assembleRelease lint` (lint with 0 warnings).
-- `code/index.html`, `code/styles/`, `code/js/`, `code/assets/` and `code/manifest.webmanifest` are copied into the APK by Gradle; new files loaded by the page must be added to the `copyWebAssets` task in `code/android/app/build.gradle`.
+- `code/index.html`, `code/styles/`, `code/js/` and `code/assets/` are copied into the APK by Gradle; new files loaded by the page must be added to the `copyWebAssets` task in `code/android/app/build.gradle`.
