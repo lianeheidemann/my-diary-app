@@ -91,7 +91,6 @@ async function render() {
 
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   try { window.AndroidApp && AndroidApp.setTheme(t); } catch (e) {}
 }
 function toggleTheme() {

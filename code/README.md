@@ -20,8 +20,8 @@ This folder holds **all the code** of the app. It is **a single app**: the inter
                  │    Interface (HTML + CSS + JS)    │  ← index.html, styles/, js/
                  └──────────────┬───────────────┘
            ┌───────────────────┴───────────────────┐
-   in the browser (open index.html)        on the phone (APK)
-   to test and generate images             android/ packages the same interface
+   preview in a browser (development)     on the phone (APK) — the only way the app is used
+   tests and screenshots                  android/ packages the same interface
 ```
 
 ## How to run
@@ -52,11 +52,14 @@ code/
 │   ├── components.js     Screen registry (pages) and shared pieces: page card and list, notice, dialog, esc()
 │   ├── pages/            One screen per file: home, new (create/edit), page (view), pages, favorites, settings…
 │   └── app.js            Navigation, header, language and theme — loaded last, ties it all together
-├── assets/icon/          Logo (light and dark) and icon used as favicon
+├── assets/
+│   ├── icon/             Logo (light and dark) shown in the interface; source of the app icon
+│   ├── backgrounds/      Illustrated page backgrounds (SVG)
+│   └── samples/          Illustrations of the sample pages (SVG)
 ├── scripts/check.js      Standard check (loose values, text in both languages, version)
 ├── tests/
 │   ├── store.test.js     Data layer tests
-│   └── smoke.js          Opens every screen (phone/desktop, EN/PT, dark/light)
+│   └── smoke.js          Opens every screen (390px/1280px, EN/PT, dark/light) and tests each feature
 ├── package.json          npm commands (check, test) and the test tool (Playwright)
 └── android/              Android project that packages the interface into the APK
 ```
@@ -92,10 +95,10 @@ code/
 
 ## Android-only parts (`android/`)
 
-- `MainActivity.java`: opens the interface full screen, handles the back button and respects the system bars. Bridges called by the page (`window.AndroidApp`): `setTheme(theme)` and `saveFile(name, type, content)` (system "Save as"; replies via `window.onAndroidFileSaved(ok)`). It also opens the file picker and the camera for `<input type="file">`.
+- `MainActivity.java`: opens the interface full screen, handles the back button and respects the system bars. Bridges called by the page (`window.AndroidApp`): `setTheme(theme)` (bar colors), `saveFile(name, type, content)` (system "Save as"; replies via `window.onAndroidFileSaved(ok)`), automatic backup (`chooseAutoBackup`, `writeAutoBackup`, `getAutoBackup`, `stopAutoBackup`), daily reminder (`setReminder`, `cancelReminder`, `getReminder`), lock (`setSecure`, `canUseBiometric`, `biometric`). It also opens the file picker and the camera for `<input type="file">`, and grants the microphone to the page for voice recordings.
 - `CameraPhotoProvider.java`: hands the camera app a temporary file for the photo.
 - `res/`: app icon (quill and book over a pink gradient), bar colors and the name "My Diary".
-- Gradle copies `index.html`, `styles/`, `js/`, `assets/` and the manifest into the APK on every build.
+- Gradle copies `index.html`, `styles/`, `js/` and `assets/` into the APK on every build.
 - The APK version comes from the `VERSION` file at the repository root.
 - The Java package is `com.mydiary.app`; the `applicationId` stays `com.meudiario.app` so updates install over existing installs.
 

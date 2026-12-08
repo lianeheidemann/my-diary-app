@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Adevelop"><img alt="Android build — develop" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20develop"></a>
   <a href="https://github.com/lianeheidemann/my-diary-app/actions/workflows/android.yml?query=branch%3Amain"><img alt="Android build — main" src="https://img.shields.io/github/actions/workflow/status/lianeheidemann/my-diary-app/android.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20main"><br></a>
-  <a href="https://github.com/lianeheidemann/my-diary-app/blob/develop/VERSION"><img alt="Current app version" src="https://img.shields.io/badge/version-2.5.0-D63384?style=for-the-badge&logo=semver&logoColor=white"></a>
+  <a href="https://github.com/lianeheidemann/my-diary-app/releases/latest"><img alt="Latest APK release" src="https://img.shields.io/github/v/release/lianeheidemann/my-diary-app?style=for-the-badge&label=APK&color=D63384&logo=android&logoColor=white"></a>
   <img alt="Android with WebView" src="https://img.shields.io/badge/Android-WebView-3DDC84?style=for-the-badge&logo=android&logoColor=white">
   <img alt="English and Portuguese" src="https://img.shields.io/badge/EN-English%20%7C%20PT--BR-7C3AED?style=for-the-badge">
   <img alt="Interface prototype" src="https://img.shields.io/badge/status-prototype-64748B?style=for-the-badge">
@@ -30,21 +30,23 @@ Interface in English and dark mode by default, with buttons on the home screen t
 ![Phone screens, dark mode: home, new page, book and pages](docs/images/screens-dark.png)
 
 <details>
-<summary>Light mode and desktop version</summary>
+<summary>Light mode and wide screen (tablet)</summary>
 
 ![Phone screens, light mode: home, new page, book and pages](docs/images/screens-light.png)
 
-![Home screen on desktop, dark mode](docs/images/desktop-dark.png)
+![Home screen on a wide screen, dark mode](docs/images/desktop-dark.png)
 
 </details>
 
-Responsive interface prototype for a diary app, inspired by the light and dark mode visual references.
+Diary app for Android (APK), inspired by the light and dark mode visual references. It works offline, with no account: everything stays on the phone.
 
-## How to view
+## How to install
 
 How the code is organized: [`code/README.md`](code/README.md).
 
-The app runs on the phone: install the APK from the repository's **Releases** tab. There is no web version. While developing, `code/index.html` can be opened in a browser to preview the screens.
+Download `MyDiary-vX.Y.Z.apk` from the repository's **Releases** tab on the phone and open it to install (allow installing from this source when Android asks). New versions install over the old one and keep your pages. There is no web version.
+
+While developing, `code/index.html` can be opened in a browser to preview the screens; features that need the phone (automatic backup, reminder, fingerprint) show "Available in the Android app" there.
 
 Tests (inside `code/`, needs Node and `npm ci` once): `node scripts/check.js` checks tokens, texts and version; `npm test` runs the data layer test and the screen test (every route at 390px and 1280px, both languages and themes, plus accessibility: names, alt text and WCAG AA contrast).
 
@@ -69,8 +71,8 @@ The `code/android/` folder contains a minimal native app (WebView) that packages
 
 ## Screens
 
-- Home and recent pages
-- New and edit page: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (10 presets or a photo), tags, photos in the middle of the text (small, medium or large), highlighter, text colors, links, sub-items, size and font of a snippet, clear formatting, indent, quotes, highlight boxes (Reminder, Idea, Note), divider lines, photo captions, voice recordings and undo/redo; saves by itself while you write
+- Home and recent pages, with the buttons for theme (dark/light) and language (EN/PT)
+- New and edit page: formatted text (bold, italic, underline, strikethrough, bullet and numbered lists, checklist, alignment), text size, background (14 presets, 4 of them illustrated, or a photo), tags, photos in the middle of the text (small, medium or large), highlighter, text colors, links, sub-items, size and font of a snippet, clear formatting, indent, quotes, highlight boxes (Reminder, Idea, Note), divider lines, photo captions, voice recordings and undo/redo; saves by itself while you write
 - View page
 - Book to page through (arrows, swipe or keys)
 - Pages as a list, grid or timeline, with sorting and a tag filter
@@ -79,6 +81,6 @@ The `code/android/` folder contains a minimal native app (WebView) that packages
 - Favorites
 - Search by title, text and tag
 - View preferences
-- Settings: profile (your name), appearance (theme, language, zoom), backup (manual, and automatic to a file on Google Drive in the Android app), PIN lock with fingerprint/face, daily reminder (Android)
+- Settings: profile (your name), appearance (zoom, font of the pages, default text size), backup (manual, and automatic to a file on Google Drive in the Android app), PIN lock with fingerprint/face, daily reminder (Android)
 
-Everything works with real pages stored on the device (IndexedDB), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.
+Everything works with real pages stored on the phone (IndexedDB inside the app), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.
