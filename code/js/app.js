@@ -107,7 +107,7 @@ function currentZoom() { const z = Number(pref('zoom')); return z >= ZOOM_MIN &&
 function applyZoom(pct) {
   const f = pct / 100;
   document.documentElement.style.zoom = f === 1 ? '' : String(f);
-  document.documentElement.style.setProperty('--zoom', String(f));   // screen heights divide by it (styles/app.css)
+  document.documentElement.style.setProperty('--zoom', String(f));   // screen heights divide by it (styles/layout.css)
 }
 function saveZoom(pct) { try { localStorage.setItem('zoom', String(pct)); } catch (e) {} }
 applyZoom(currentZoom());

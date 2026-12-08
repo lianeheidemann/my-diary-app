@@ -2,7 +2,7 @@
 // Checks the project's standards:
 //  1. No loose visual values (px, #color) in index.html, styles/ (except tokens.css) and js/:
 //     everything must come from styles/tokens.css (see DESIGN.md).
-//  2. English and Portuguese have the same keys in js/i18n.js.
+//  2. English and Portuguese have the same keys in js/i18n/en.js and pt.js.
 //  3. The version in <meta name="app-version"> matches the VERSION file.
 // Usage: node code/scripts/check.js
 const fs = require('fs');
@@ -56,9 +56,9 @@ vm.createContext(sandbox);
 for (const f of ['i18n.js', 'i18n/en.js', 'i18n/pt.js']) vm.runInContext(fs.readFileSync(path.join(codeDir, 'js', f), 'utf8'), sandbox);
 const dict = sandbox.window.I18N || {};
 const langs = Object.keys(dict);
-if (!dict.en) errors.push('js/i18n.js is missing the "en" language');
+if (!dict.en) errors.push('js/i18n/en.js is missing the "en" language');
 for (const lang of langs) for (const other of langs) {
-  for (const k of Object.keys(dict[lang])) if (!(k in dict[other])) errors.push(`js/i18n.js: key "${k}" exists in "${lang}" but is missing in "${other}"`);
+  for (const k of Object.keys(dict[lang])) if (!(k in dict[other])) errors.push(`js/i18n/: key "${k}" exists in "${lang}" but is missing in "${other}"`);
 }
 
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();

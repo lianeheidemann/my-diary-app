@@ -130,7 +130,7 @@ function htmlToText(html) {
   return tpl.content.textContent.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** Sanitized HTML of a page (samples: translated HTML from i18n.js, sanitized like any other). */
+/** Sanitized HTML of a page (samples: translated HTML from js/i18n/, sanitized like any other). */
 const pageHtml = e => sanitizeHtml(e.body || (e.bodyKey ? t(e.bodyKey) : ''));
 /** Plain text of a page. */
 const pageText = e => htmlToText(pageHtml(e));

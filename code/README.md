@@ -40,17 +40,23 @@ code/
 ├── index.html            Page skeleton and script LOAD ORDER
 ├── styles/
 │   ├── tokens.css        Visual values: colors, fonts, spacing, borders (DESIGN.md)
-│   └── app.css           Screen styles (uses only tokens.css variables)
+│   └── <area>.css        Styles per area, only with tokens.css variables: base, layout, home, lists, calendar,
+│                         photos, book, page, rich (page text), backgrounds, editor, settings, lock
 ├── js/
-│   ├── i18n.js           All text, in English (default) and Portuguese
+│   ├── i18n.js           The text dictionary (I18N); the texts are in i18n/en.js (default) and i18n/pt.js
 │   ├── icons.js          SVG icons — I('name')
 │   ├── dates.js          Today's date and date formats in the current language
-│   ├── editor.js         Rich text: HTML sanitizer (allowlist) and the page editor
+│   ├── editor/           Rich text: sanitize.js (HTML allowlist, used everywhere), display.js (captions, voice
+│   │                     players), toolbar.js, and the editor (editor.js) with one file per feature: selection,
+│   │                     styles (colors, size, font, palettes), history (undo/redo), commands (toolbar buttons),
+│   │                     lists, links, photos, insert (at the cursor)
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): pages, tags, photos, backup
 │   ├── backup.js         Automatic backup (Android): copies the data to a file chosen once, e.g. on Google Drive
+│   ├── voice.js          Voice recording for the editor (microphone, recording bar)
 │   ├── lock.js           PIN lock: hash, lock screen, when to lock (Settings → Security)
 │   ├── components.js     Screen registry (pages) and shared pieces: page card and list, notice, dialog, esc()
-│   ├── pages/            One screen per file: home, new (create/edit), page (view), pages, favorites, settings…
+│   ├── pages/            One screen per file (home, page, pages, favorites…) or folder: new/ (create/edit, background
+│   │                     picker) and settings/ (index + one file per section)
 │   └── app.js            Navigation, header, language and theme — loaded last, ties it all together
 ├── assets/
 │   ├── icon/             Logo (light and dark) shown in the interface; source of the app icon
@@ -59,14 +65,16 @@ code/
 ├── scripts/check.js      Standard check (loose values, text in both languages, version)
 ├── tests/
 │   ├── store.test.js     Data layer tests
-│   └── smoke.js          Opens every screen (390px/1280px, EN/PT, dark/light) and tests each feature
+│   ├── smoke.js          Runs the screen test: every screen (390px/1280px, EN/PT, dark/light) and each feature
+│   └── smoke/            One module per area (routes, editor, book, lock…) and helpers.js (shared constants, checks)
 ├── package.json          npm commands (check, test) and the test tool (Playwright)
 └── android/              Android project that packages the interface into the APK
 ```
 
 ## How the pieces fit together
 
-1. `index.html` loads the scripts **in this order**: `i18n` → `icons` → `dates` → `store` → `editor` → `components` → `pages/*` → `app`.
+1. `index.html` loads the scripts **in this order**: `i18n` (+ `i18n/en`, `i18n/pt`) → `icons` → `dates` → `store` → `editor/*` (sanitize, display, toolbar, the features, then `editor/editor.js`) → `components` → `lock`, `backup`, `voice` → `pages/*` (a screen's `index.js` before its other files) → `app`.
+   The stylesheets: `tokens.css` first, then the area files; their order is part of the cascade (a later file wins on equal selectors).
    They are plain scripts (no `import`), because modules don't work when opening the file directly or inside the Android app.
 2. Each file in `js/pages/` registers a screen:
    ```js
@@ -90,12 +98,17 @@ code/
 - **Page text:** it is HTML. Show it with `pageHtml(e)` (already sanitized) and search it with `pageText(e)`; never put a page's `body` into the page without `sanitizeHtml()`.
 - **Dates:** use `today()` and the formats in `js/dates.js` (`dateMed`, `dateLong`…). Don't build dates by hand.
 - **Data:** use the `store` API (`await store.listPages()`, `savePage`, `listTags`, `saveImage`, `exportAll`…). Don't access IndexedDB/localStorage directly. Changed the format? Bump `SCHEMA_VERSION` and add a migration to `MIGRATIONS`.
-- **New screen:** create `js/pages/<screen>.js`, add the `<script>` to `index.html` before `app.js`, put the styles in `app.css` and the route in `tests/smoke.js`.
+- **New screen:** create `js/pages/<screen>.js` (or a folder when it grows: `index.js` defines `pages.<screen>`, other files add to it with `Object.assign`), add the `<script>` to `index.html` before `app.js`, put the styles in `styles/<screen>.css` (linked in `index.html`) and the route in `ROUTES` of `tests/smoke/helpers.js`.
+- **New editor feature:** a `js/editor/<feature>.js` with `richInstall<Feature>(ed)`, called from `mountRichEditor` in `js/editor/editor.js`; what it offers to the other features goes on `ed`.
+- **New test:** a module in `tests/smoke/<area>.js` (`module.exports = async browser => …`, counting with `ctx`), listed in `AREAS` of `tests/smoke.js`.
 - **New file loaded by the page:** make sure the `copyWebAssets` task in `android/app/build.gradle` includes it in the APK.
 
 ## Android-only parts (`android/`)
 
-- `MainActivity.java`: opens the interface full screen, handles the back button and respects the system bars. Bridges called by the page (`window.AndroidApp`): `setTheme(theme)` (bar colors), `saveFile(name, type, content)` (system "Save as"; replies via `window.onAndroidFileSaved(ok)`), automatic backup (`chooseAutoBackup`, `writeAutoBackup`, `getAutoBackup`, `stopAutoBackup`), daily reminder (`setReminder`, `cancelReminder`, `getReminder`), lock (`setSecure`, `canUseBiometric`, `biometric`). It also opens the file picker and the camera for `<input type="file">`, and grants the microphone to the page for voice recordings.
+- `MainActivity.java`: opens the interface full screen, handles the back button, the system bars and content protection, and passes the system's answers (activity results, permissions) to the classes below.
+- `WebBridge.java`: what the page calls (`window.AndroidApp`): `setTheme(theme)` (bar colors), `saveFile(name, type, content)`, automatic backup (`chooseAutoBackup`, `writeAutoBackup`, `getAutoBackup`, `stopAutoBackup`), daily reminder (`setReminder`, `cancelReminder`, `getReminder`), lock (`setSecure`, `canUseBiometric`, `biometric`).
+- `PageEvents.java`: replies to the page (`window.onAndroidFileSaved(ok)`, `onAndroidAutoBackup`, `onAndroidReminder`, `onAndroidBiometric`, `onAndroidPause`…).
+- `PageChromeClient.java`: file picker and camera for `<input type="file">`, microphone for voice recordings. `TextFiles.java`: system "Save as" and writing files. `AutoBackup.java`, `Biometric.java`, `Reminders.java` (with `ReminderReceiver.java`, which schedules and shows the notification).
 - `CameraPhotoProvider.java`: hands the camera app a temporary file for the photo.
 - `res/`: app icon (quill and book over a pink gradient), bar colors and the name "My Diary".
 - Gradle copies `index.html`, `styles/`, `js/` and `assets/` into the APK on every build.

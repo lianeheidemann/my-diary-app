@@ -1,6 +1,6 @@
 # Visual standard — My Diary
 
-All visual values live in **`code/styles/tokens.css`**. New screens and components use **only** these variables: no loose `px` values or colors (`#...`) in `code/index.html`, `code/styles/app.css` or `code/js/`. The `node code/scripts/check.js` command (also run in CI) flags any value outside the standard.
+All visual values live in **`code/styles/tokens.css`**. New screens and components use **only** these variables: no loose `px` values or colors (`#...`) in `code/index.html`, `code/styles/*.css` (except `tokens.css`) or `code/js/`. The `node code/scripts/check.js` command (also run in CI) flags any value outside the standard.
 
 > Need a value that doesn't exist? Add a token to `code/styles/tokens.css` (with a usage comment) and document it here — don't write the number directly in the component.
 
@@ -94,7 +94,7 @@ Use these classes before creating a new one:
 | `.card` (alias `.panel`) | Window/panel: surface, border, `--radius-xl`, shadow. Add `.card-pad` for padding |
 | `.btn` | Secondary button with a border |
 | `.btn-primary` (alias `.primary`) | Main button with gradient |
-| `.rich img[data-img]` | Photo placed in a page's text: only the photo id is stored (see `js/editor.js`); `hydrateRichImages(root)` loads it from the store, a tap opens `openLightbox`; inline-block, follows the paragraph's alignment |
+| `.rich img[data-img]` | Photo placed in a page's text: only the photo id is stored (see `js/editor/sanitize.js`); `hydrateRichImages(root)` loads it from the store, a tap opens `openLightbox`; inline-block, follows the paragraph's alignment |
 | `.book-ribbon` | Bookmark ribbon at the top right of the book page (`--ribbon-w` × `--ribbon-h`); outline when off, filled `--accent` when this is the bookmarked page (`aria-pressed`). Store setting `bookmark` = page id; `#diary` without an id opens on it |
 | `.settings-help` | Round "?" button next to a section title (`extra` of `section()` in Settings); opens `infoDialog(message)` (one OK button, focus returns to the "?") |
 | `.new-banner` | Home only: wide "New page" banner with the gradient, `--banner-min-h` tall, soft waves and a decorative feather (`--banner-feather`, `aria-hidden`) |
@@ -132,7 +132,7 @@ The logo (quill + book) has two versions in `code/assets/icon/`: `diary-icon-pin
 
 ## Text and languages
 - English is the default language; Portuguese (pt-BR) is chosen with the EN/PT button on the home screen (saved in `localStorage`).
-- All text comes from `code/js/i18n.js` with `t('key')` (or `data-i18n="key"` in static HTML). Every key exists in `en` and `pt`; `check.js` flags it if one is missing.
+- All text comes from `code/js/i18n/en.js` and `pt.js` with `t('key')` (or `data-i18n="key"` in static HTML). Every key exists in `en` and `pt`; `check.js` flags it if one is missing.
 - Short phrases; capitalize only the first word ("New page" / "Nova página").
 - Dates with the formatting helpers (`Intl`), never built by hand.
 
@@ -144,8 +144,8 @@ The logo (quill + book) has two versions in `code/assets/icon/`: `diary-icon-pin
 - **Motion:** animations and transitions stop under `prefers-reduced-motion: reduce`.
 
 ## New screen checklist
-1. Create `code/js/pages/<screen>.js` with `pages.<screen>={title,sub,body}`, load it in `code/index.html` before `js/app.js` (and add it to the navigation, if needed). The screen's styles go in `code/styles/app.css`.
-2. Build it with the base components above; new styles only with tokens; new text in `code/js/i18n.js` (en + pt).
+1. Create `code/js/pages/<screen>.js` with `pages.<screen>={title,sub,body}`, load it in `code/index.html` before `js/app.js` (and add it to the navigation, if needed). The screen's styles go in a `code/styles/<screen>.css` linked in `code/index.html` (after the files whose rules it builds on), or in the area file it belongs to.
+2. Build it with the base components above; new styles only with tokens; new text in `code/js/i18n/en.js` and `pt.js`.
 3. `node code/scripts/check.js` with no errors.
 4. Check at 390px and 1280px, light and dark, with no horizontal scrolling; `cd code && npm test` (it also checks names and contrast; see "Accessibility").
 5. Update `VERSION` and `CHANGELOG.md` (see README → "How to release a version").
