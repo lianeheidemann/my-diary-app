@@ -1,5 +1,5 @@
 /* Screen #new (create) and #new/<id> (edit). Saves by itself while you write (autosave) and on Save, then goes back.
-   Parts in other files: the background picker (pages/new/background.js), voice recording (js/voice.js) and
+   Parts in other files: the background picker (pages/new/background.js) and its colors (bg-colors.js), voice recording (js/voice.js) and
    inserting at the cursor (js/editor/insert.js). */
 const AUTOSAVE_MS = 1500;   // wait after the last change before saving
 pages.new = {
@@ -34,11 +34,11 @@ pages.new = {
         <input id="f-title" class="input" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholder')}"></div>
       <div class="field"><div class="field-head"><span class="field-label" id="f-body-label">${t('new.body')}</span>${richHistory()}</div>
         ${richToolbar()}
-        <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
+        <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)}${noteColorAttr(e)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
       <div class="field"><label for="f-size">${t('new.size')}</label>
         <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-      ${pages.new.bgFieldHtml(bg)}
+      ${pages.new.bgFieldHtml(bg, e)}
       <div class="field"><span class="field-label" id="f-tags-label">${t('new.tags')}</span>
         <div class="tag-picker" id="f-tags" role="group" aria-labelledby="f-tags-label">${tags.map(tagChip).join('')}<button class="chip chip-add" id="tag-add" type="button">${t('tags.new')}</button></div></div>
       <div class="photo-grid" id="f-photos"></div>
@@ -142,6 +142,7 @@ pages.new = {
         body,
         images,
         background: editorBox.dataset.bg || '',
+        bgTone: editorBox.dataset.bg ? editorBox.dataset.tone || '' : '', bgPaper: editorBox.dataset.bg ? editorBox.dataset.paper || '' : '',
         fontSize: sizeSelect.value ? Number(sizeSelect.value) : null,
         tags: [...picker.querySelectorAll('[data-tag].selected')].map(b => b.dataset.tag),
         titleKey: undefined,

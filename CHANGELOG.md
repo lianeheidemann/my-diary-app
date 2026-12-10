@@ -6,6 +6,7 @@ All notable changes to My Diary. Format based on [Keep a Changelog](https://keep
 
 ### Added
 - **Tool order panel**: when you hold a tool to reorder, a list opens under the toolbar with every tool by its full name. Hold a row by ⠿ and drag it up or down (or use ↑ / ↓); the toolbar follows at once. Done and Original order are at the bottom of the list.
+- **Background colors**: under the background swatches, choose **Drawing colors** (the same drawing in another color) and **Paper color** on a color wheel, with a live preview on the page. Original brings back the colors of the background. Shown in the page, the book and the list.
 
 ## [2.10.1] - 2026-12-10
 

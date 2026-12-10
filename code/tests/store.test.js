@@ -160,6 +160,13 @@ const tests = {
     assert.equal((await store.getPage(plain.id)).background, '');     // pages without one get ''
     assert.equal((await store.getPage('demo-1')).background, 'ocean'); // the newest sample is under the sea
   },
+  async 'background colors: only #rrggbb is kept'() {
+    const { store } = freshStore();
+    const e = await store.savePage({ date: '2026-12-10', body: 'x', background: 'ocean', bgTone: '#AABBCC', bgPaper: 'red;x' });
+    const got = await store.getPage(e.id);
+    assert.equal(got.bgTone, '#aabbcc'); assert.equal(got.bgPaper, '');
+    assert.equal((await store.exportAll()).data.pages.find(p => p.id === e.id).bgTone, '#aabbcc');
+  },
   async 'backup: export and import on another device'() {
     const a = freshStore();
     const img = await a.store.saveImage('data:image/jpeg;base64,CCCC');

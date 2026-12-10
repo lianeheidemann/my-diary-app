@@ -1,8 +1,8 @@
 /* #new: the page background picker (a preset, none, or an image from the gallery, resized and stored like a photo).
    Folded in a <details> whose summary shows the current choice. */
 Object.assign(pages.new, {
-  /** HTML of the folded picker for the background `bg`. */
-  bgFieldHtml(bg) {
+  /** HTML of the folded picker for the background `bg` of the page `e` (null for a new page); its colors: bg-colors.js. */
+  bgFieldHtml(bg, e) {
     const swatch = (value, cls, label, content = '') => `<button class="bg-swatch ${cls}" type="button" role="radio" data-bg="${esc(value)}" aria-checked="${value === bg}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
     const swatches = swatch('', 'bg-none', 'bg.none', I('close'))
       + NOTE_BACKGROUNDS.map(n => swatch(n, noteBgClass(n), 'bg.' + n)).join('')
@@ -10,7 +10,7 @@ Object.assign(pages.new, {
     return `<details class="field bg-fold" id="f-bg-fold"><summary class="bg-summary"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
           <span class="bg-current"><span class="bg-swatch bg-dot ${noteBgClass(bg) || 'bg-none'}"${noteBgAttr(bg)} aria-hidden="true"></span><span id="f-bg-name">${esc(bgName(bg))}</span></span>${I('chev')}</summary>
         <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
-          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div></details>`;
+          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div>${this.bgColorsHtml(bg, e)}</details>`;
   },
 
   /** Wires the picker: the choice is shown on the editor (#f-editor, data-bg) and in the summary; `onChange` runs after. */
@@ -30,8 +30,11 @@ Object.assign(pages.new, {
       dot.style.removeProperty('--nb-img');
       if (value.startsWith('img:')) { dot.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(dot.parentElement); } else delete dot.dataset.bgImg;
       document.getElementById('f-bg-name').textContent = bgName(value);
+      document.getElementById('f-bg-colors').hidden = !value;           // colors only for a background
+      setNoteColors(dot, editorBox.dataset.tone, editorBox.dataset.paper);
       onChange();
     };
+    this.mountBgColors(onChange);
     bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });
     const bgInput = document.getElementById('pick-bg');
     bgInput.addEventListener('change', async () => {

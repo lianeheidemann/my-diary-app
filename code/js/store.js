@@ -9,7 +9,7 @@
 
    Data format: { schemaVersion, pages: [Page], tags: [Tag], settings: {}, changedAt }
    Page: { id, date:'YYYY-MM-DD', title, titleKey?, body (sanitized HTML, see js/editor/sanitize.js), bodyKey?, tags:[tagId], images:[imageId],
-            background ('' | preset name | 'img:<imageId>'), fontSize (7–16 px, or null = default),
+            background ('' | preset name | 'img:<imageId>'), bgTone / bgPaper ('' | '#rrggbb': colors of the drawing / paper), fontSize (7–16 px, or null = default),
             favorite, createdAt, updatedAt }   (titleKey/bodyKey: samples translated via i18n)
    Tag:   { id, name, nameKey? }
    Photo: data URL (image/jpeg), stored separately, by id.
@@ -52,12 +52,15 @@ const store = (() => {
     .map(line => '<div>' + (line ? line.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : '<br>') + '</div>')
     .join('');
 
+  /** A color chosen for a background ('#rrggbb'), or '' for none. */
+  const hexColor = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '');
   function normalizePage(e) {
     return {
       id: e.id, date: e.date, title: e.title || '', body: e.body || '',
       ...(e.titleKey ? { titleKey: e.titleKey } : {}), ...(e.bodyKey ? { bodyKey: e.bodyKey } : {}),
       tags: Array.isArray(e.tags) ? e.tags : [], images: Array.isArray(e.images) ? e.images : [],
       background: typeof e.background === 'string' ? e.background : '',
+      bgTone: hexColor(e.bgTone), bgPaper: hexColor(e.bgPaper),
       fontSize: Number.isInteger(e.fontSize) && e.fontSize >= 7 && e.fontSize <= 20 ? e.fontSize : null,
       favorite: !!e.favorite, createdAt: e.createdAt || now(), updatedAt: e.updatedAt || e.createdAt || now(),
     };

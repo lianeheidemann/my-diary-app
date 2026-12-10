@@ -64,6 +64,8 @@
   --note-garden-thumb: url("../assets/backgrounds/garden-tl.svg") 20% 20% / 170% auto no-repeat, #fffefc;
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
+  --paper-tint-mix: 30%;        /* a chosen paper color: that much color over white, so the text stays readable */
+  --paper-tint-base: #ffffff;
 
   /* ---- Page text size (7–20, chosen per page in the editor; the default comes from Settings) */
   --page-text-7: 7px;
