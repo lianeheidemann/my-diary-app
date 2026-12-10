@@ -1,7 +1,8 @@
 /* Reordering the toolbar: hold a tool (RICH_REORDER_HOLD) and the tools wiggle; drag them to a new place, then
    Done (or tap outside / Escape) saves the order as the setting 'toolOrder' (groups of commands, see
    richToolLayout in toolbar.js). Reset brings back the default order. While wiggling, tools don't run.
-   Adds to `ed`: startReorder, stopReorder. */
+   Tells reorder-panel.js through a 'reorder' event on the toolbar (detail: 'start' | 'change' | 'stop').
+   Adds to `ed`: startReorder, stopReorder, resetToolOrder. */
 
 const RICH_REORDER_HOLD = 1500;     // ms of pressing a tool before the tools wiggle
 let richToolOrder = null;           // saved order, read before the editor screen is built
@@ -26,6 +27,7 @@ function richInstallReorder(ed) {
   const currentOrder = () => [...strip.querySelectorAll('.tool-group')].map(g => [...g.querySelectorAll('[data-cmd]')].map(b => b.dataset.cmd));
   const outside = ev => { if (!toolbar.contains(ev.target)) ed.stopReorder(); };
   const escape = ev => { if (ev.key === 'Escape') ed.stopReorder(); };
+  const tell = what => toolbar.dispatchEvent(new CustomEvent('reorder', { detail: what }));
 
   ed.startReorder = () => {
     if (on()) return;
@@ -33,9 +35,9 @@ function richInstallReorder(ed) {
     const palette = toolbar.querySelector('.tool-palette');
     if (palette) palette.hidden = true;
     try { navigator.vibrate?.(30); } catch (e) {}
-    toast(t('tool.reorderHint'));
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', escape);
+    tell('start');
   };
   ed.stopReorder = async () => {
     if (!on()) return;
@@ -44,15 +46,17 @@ function richInstallReorder(ed) {
     drag = null;
     document.removeEventListener('pointerdown', outside, true);
     document.removeEventListener('keydown', escape);
+    tell('stop');
     await save(currentOrder());
     toast(t('tool.reorderSaved'));
     strip.dispatchEvent(new Event('scroll'));          // the › arrow may need to show or hide
   };
   /** Puts the tools back in their default groups and order. */
-  const reset = () => {
+  const reset = ed.resetToolOrder = () => {
     const byCmd = Object.fromEntries(tools().map(b => [b.dataset.cmd, b]));
     const groups = strip.querySelectorAll('.tool-group');
     RICH_TOOL_GROUPS.forEach((g, i) => g.cmds.forEach(c => { if (byCmd[c] && groups[i]) groups[i].appendChild(byCmd[c]); }));
+    tell('change');
   };
 
   /* Holding a tool starts the wiggle; moving the finger first (scrolling the strip) cancels it. */
@@ -83,10 +87,11 @@ function richInstallReorder(ed) {
     const target = under?.closest('.tool[data-cmd]');
     if (target && target !== drag && strip.contains(target)) {
       const tr = target.getBoundingClientRect();
-      target.parentElement.insertBefore(drag, ev.clientX < tr.left + tr.width / 2 ? target : target.nextSibling);
+      const before = ev.clientX < tr.left + tr.width / 2 ? target : target.nextSibling;
+      if (before !== drag && before !== drag.nextSibling) { target.parentElement.insertBefore(drag, before); tell('change'); }
     } else {
       const group = under?.closest('.tool-group');
-      if (group && strip.contains(group) && !group.contains(drag)) group.appendChild(drag);
+      if (group && strip.contains(group) && !group.contains(drag)) { group.appendChild(drag); tell('change'); }
     }
   });
   const drop = () => { cancelHold(); if (drag) { drag.classList.remove('dragging'); drag = null; } };
@@ -113,5 +118,6 @@ function richInstallReorder(ed) {
     if (!other) return;
     other.parentElement.insertBefore(b, ev.key === 'ArrowLeft' ? other : other.nextSibling);
     b.focus();
+    tell('change');
   });
 }

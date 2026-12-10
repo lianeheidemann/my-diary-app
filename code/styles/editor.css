@@ -109,3 +109,20 @@
 .attach-row{flex-wrap:nowrap;gap:var(--space-1)}
 .attach{flex:1 1 0;min-width:0;width:auto}
 }
+
+/* The list of tools while reordering (js/editor/reorder-panel.js): grip, icon and full name per row. */
+.tool-order{flex-basis:100%;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) var(--space-1) var(--space-1);border-top:var(--border);margin-top:var(--space-1)}
+.tool-order[hidden]{display:none}
+.tool-order-title{margin:0;display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--text-sm);color:var(--muted)}
+.tool-order-title strong{color:var(--ink);font-size:var(--text-base)}
+.tool-order-list{list-style:none;margin:0;padding:0;max-height:calc(50vh / var(--zoom));overflow-y:auto;overscroll-behavior:contain;border:var(--border);border-radius:var(--radius-md);background:var(--surface)}
+.tool-order-row{display:flex;align-items:center;gap:var(--space-3);min-height:var(--control-h);padding:0 var(--space-3) 0 var(--space-1);border-bottom:var(--border);color:var(--ink);cursor:grab;user-select:none;-webkit-user-select:none}
+.tool-order-row:last-child{border-bottom:0}
+.tool-order-row:focus-visible{outline:var(--border-width-strong) solid var(--accent);outline-offset:calc(var(--border-width-strong) * -1)}
+.tool-order-row.dragging{background:var(--accent-soft);color:var(--accent);box-shadow:var(--shadow-sm);cursor:grabbing}
+.tool-order-grip{display:grid;place-items:center;width:var(--control-h);align-self:stretch;color:var(--muted);touch-action:none}
+.tool-order-ico{display:grid;place-items:center;flex:none;width:var(--icon-sm)}
+.tool-order-ico .ico,.tool-order-grip .ico{width:var(--icon-sm);height:var(--icon-sm)}
+.tool-order-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-order-gap{height:var(--space-2);background:var(--surface-2);border-bottom:var(--border)}
+.tool-order-actions{display:flex;justify-content:flex-end;gap:var(--space-2)}

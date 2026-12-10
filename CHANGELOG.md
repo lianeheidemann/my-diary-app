@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Tool order panel**: when you hold a tool to reorder, a list opens under the toolbar with every tool by its full name. Hold a row by ⠿ and drag it up or down (or use ↑ / ↓); the toolbar follows at once. Done and Original order are at the bottom of the list.
+
 ## [2.10.1] - 2026-12-10
 
 ### Changed

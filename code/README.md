@@ -49,7 +49,7 @@ code/
 │   ├── editor/           Rich text: sanitize.js (HTML allowlist, used everywhere), display.js (captions, voice
 │   │                     players), toolbar.js, and the editor (editor.js) with one file per feature: selection,
 │   │                     styles (colors, size, font, palettes), history (undo/redo), commands (toolbar buttons),
-│   │                     wheel (a box in any color), lists, links, clipboard (select all, cut, copy, paste, translate), reorder (hold and drag the tools),
+│   │                     wheel (a box in any color), lists, links, clipboard (select all, cut, copy, paste, translate), reorder (hold and drag the tools) + reorder-panel (the list of tools meanwhile),
 │   │                     photos, insert (at the cursor)
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): pages, tags, photos, backup
 │   ├── backup.js         Automatic backup (Android): copies the data to a file chosen once, e.g. on Google Drive
