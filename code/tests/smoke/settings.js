@@ -33,7 +33,7 @@ module.exports = async browser => {
     const setZoom = async v => { await page.$eval('#set-zoom', (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, v); };
     await page.goto(`${INDEX}#settings`);
     await page.waitForSelector('#set-zoom');
-    expect((await page.textContent('#zoom-value')) === '100%' && await page.isHidden('#zoom-reset'), 'starts at 100% without the reset button');
+    expect((await page.textContent('#zoom-value')) === '80%' && await page.isHidden('#zoom-reset'), 'starts at 80% without the reset button');
     await setZoom(150);
     expect((await page.evaluate(() => document.documentElement.style.zoom)) === '1.5' && (await page.textContent('#zoom-value')) === '150%', 'slider applies 150%');
     await page.waitForTimeout(500);                          // let Chromium commit localStorage before reloading
@@ -59,7 +59,7 @@ module.exports = async browser => {
       }
     }
     await page.click('#zoom-reset');
-    expect((await page.evaluate(() => document.documentElement.style.zoom)) === '' && (await page.textContent('#zoom-value')) === '100%', 'reset goes back to 100%');
+    expect((await page.evaluate(() => document.documentElement.style.zoom)) === '0.8' && (await page.textContent('#zoom-value')) === '80%', 'reset goes back to 80%');
     await context.close();
   }
 };

@@ -23,7 +23,6 @@ const lock = (() => {
   const android = name => window.AndroidApp && typeof AndroidApp[name] === 'function';
 
   let cfg = read(KEY);
-  let overlay = null;        // the lock screen on display
   let hiddenAt = 0;
   let picking = false;       // a file picker or the camera is open: coming back must not lock
 
@@ -64,99 +63,6 @@ const lock = (() => {
     });
   }
 
-  /* ---- The PIN pad ---- */
-  /** Shows a PIN pad. `onPin(pin)` returns true to close, or an error text to show and clear.
-      Resolves true when closed by a PIN, false when cancelled. */
-  function pad({ title, hint = '', cancelable = false, onPin, unlock = false, okLabel = t('lock.ok') }) {
-    return new Promise(resolve => {
-      overlay?.remove();
-      let pin = '';
-      let busy = false;
-      const el = document.createElement('div');
-      el.className = 'lock-screen';
-      el.setAttribute('role', 'dialog');
-      el.setAttribute('aria-modal', 'true');
-      el.setAttribute('aria-labelledby', 'lock-title');
-      const key = (k, label, content = k) => `<button class="lock-key" type="button" data-key="${k}" aria-label="${label}">${content}</button>`;
-      const bio = unlock && biometricEnabled();
-      el.innerHTML = `<div class="lock-box">
-        ${cancelable ? `<button class="icon-btn lock-cancel" type="button" data-cancel aria-label="${t('action.cancel')}">${I('close')}</button>` : ''}
-        <img class="lock-logo logo-light" src="assets/icon/diary-icon-pink-v3-2.png" alt=""><img class="lock-logo logo-dark" src="assets/icon/diary-icon-pink-v3-2-dark.png" alt="">
-        <h2 class="lock-title" id="lock-title">${title}</h2>
-        <p class="lock-hint" id="lock-hint">${hint}</p>
-        <div class="lock-dots" aria-hidden="true"></div>
-        <p class="lock-error" role="alert"></p>
-        <div class="lock-keys">
-          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(n, n)).join('')}
-          ${bio ? key('bio', t('lock.useBio'), I('fingerprint')) : '<span></span>'}
-          ${key(0, 0)}
-          ${key('del', t('lock.delete'), I('backarrow'))}
-        </div>
-        <button class="btn-primary lock-ok" type="button" data-key="ok" disabled>${okLabel}</button>
-        ${unlock ? `<button class="text-link lock-forgot" type="button" data-forgot>${t('lock.forgot')}</button>` : ''}
-      </div>`;
-      const dots = el.querySelector('.lock-dots');
-      const error = el.querySelector('.lock-error');
-      const ok = el.querySelector('.lock-ok');
-      const draw = () => {
-        dots.innerHTML = Array.from({ length: Math.max(PIN_MIN, pin.length) }, (_, i) => `<span class="${i < pin.length ? 'on' : ''}"></span>`).join('');
-        ok.disabled = busy || pin.length < PIN_MIN;
-        dots.setAttribute('aria-label', tf('lock.digits', { n: pin.length }));
-      };
-      const close = result => {
-        document.removeEventListener('keydown', onKey, true);
-        el.remove();
-        if (overlay === el) overlay = null;
-        if (unlock) document.body.classList.remove('is-locked');
-        resolve(result);
-      };
-      const submit = async () => {
-        if (busy || pin.length < PIN_MIN) return;
-        busy = true; draw();
-        const result = await onPin(pin);
-        busy = false;
-        if (result === true) return close(true);
-        pin = '';
-        error.textContent = result || '';
-        el.querySelector('.lock-box').classList.remove('shake');
-        void el.offsetWidth;                                  // restart the animation
-        el.querySelector('.lock-box').classList.add('shake');
-        draw();
-      };
-      const press = async k => {
-        if (busy) return;
-        if (k === 'del') pin = pin.slice(0, -1);
-        else if (k === 'ok') return submit();
-        else if (k === 'bio') { if ((await biometric()) === 'ok') close(true); return; }
-        else if (/^\d$/.test(k) && pin.length < PIN_MAX) { pin += k; error.textContent = ''; }
-        draw();
-      };
-      const onKey = ev => {
-        if (overlay !== el) return;
-        if (/^\d$/.test(ev.key)) press(ev.key);
-        else if (ev.key === 'Backspace') press('del');
-        else if (ev.key === 'Enter') press('ok');
-        else if (ev.key === 'Escape' && cancelable) close(false);
-        else return;
-        ev.preventDefault();
-        ev.stopPropagation();
-      };
-      el.addEventListener('click', ev => {
-        const b = ev.target.closest('[data-key]');
-        if (b) press(String(b.dataset.key));
-        if (ev.target.closest('[data-cancel]')) close(false);
-        if (ev.target.closest('[data-forgot]')) forgot(close);
-      });
-      document.addEventListener('keydown', onKey, true);
-      if (unlock) document.body.classList.add('is-locked');
-      document.body.appendChild(el);
-      overlay = el;
-      draw();
-      el.querySelector('[data-key="1"]').focus();
-      if (bio) press('bio');                                   // offer the fingerprint/face right away
-    });
-  }
-
   /** "Forgot PIN?": the only way out is erasing the diary on this device. */
   async function forgot(close) {
     const ok = await confirmDialog({ message: t('lock.forgotConfirm'), confirmLabel: t('lock.forgotErase'), danger: true });
@@ -169,9 +75,12 @@ const lock = (() => {
     toast(t('lock.erased'));
   }
 
+  /** Opens the PIN pad (js/lock/pad.js) with this lock's PIN length, biometrics and "Forgot PIN?". */
+  const pad = opts => lockPad.open({ min: PIN_MIN, max: PIN_MAX, bio: !!opts.unlock && biometricEnabled(), biometric, onForgot: forgot, ...opts });
+
   /** The unlock screen. */
   function show() {
-    if (!enabled() || (overlay && document.body.classList.contains('is-locked'))) return Promise.resolve(true);
+    if (!enabled() || (lockPad.isOpen() && document.body.classList.contains('is-locked'))) return Promise.resolve(true);
     return pad({
       title: t('lock.enter'), unlock: true,
       onPin: async pin => {

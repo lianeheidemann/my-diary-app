@@ -103,7 +103,7 @@ function toggleTheme() {
 applyTheme(pref('theme', 'tema') === 'light' ? 'light' : 'dark');
 
 /* ---- Zoom of the whole app (Settings → Appearance), saved in localStorage ('zoom') ---- */
-const ZOOM_MIN = 50, ZOOM_MAX = 150, ZOOM_STEP = 10, ZOOM_DEFAULT = 100;
+const ZOOM_MIN = 50, ZOOM_MAX = 150, ZOOM_STEP = 10, ZOOM_DEFAULT = 80;
 function currentZoom() { const z = Number(pref('zoom')); return z >= ZOOM_MIN && z <= ZOOM_MAX ? z : ZOOM_DEFAULT; }
 function applyZoom(pct) {
   const f = pct / 100;

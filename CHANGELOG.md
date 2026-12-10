@@ -2,6 +2,15 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.1] - 2026-12-10
+
+### Changed
+- **Zoom starts at 80%**, so more of the page fits on the screen. A zoom you already chose is kept; Reset goes back to 80%.
+- **Cleaner editor**: the notices "Editing a page…" and "Saved automatically at…" no longer show under the date (the page still saves by itself).
+
+### Internal
+- Code split into smaller files, one job each: data layer (`js/store/`), shared components (`js/components/`), the PIN pad (`js/lock/pad.js`), the editor screen (photos and voice, autosave), page text helpers, the Android WebView setup and system bars, and the data and clipboard tests.
+
 ## [2.12.0] - 2026-12-10
 
 ### Added

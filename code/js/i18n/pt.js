@@ -88,7 +88,6 @@ I18N.pt = {
   'action.cancel': "Cancelar",
   'action.ok': "OK",
   'edit.title': "Editar página",
-  'edit.note': "Editando uma página. As mudanças são salvas automaticamente.",
   'new.saved': "Página salva",
   'new.autosaving': "Salvando…",
   'new.autosaved': "Salvo automaticamente às {time}",
