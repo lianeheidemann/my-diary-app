@@ -3,7 +3,7 @@
 
 function richInstallPhotos(ed) {
   const { el, toolbar } = ed;
-  const box = el.parentElement;                       // .editor (positioned): holds the size bar
+  const box = el.parentElement;                       // the editor sheet (positioned, scrolls): holds the size bar
   ed.chosen = null;
   const bar = document.createElement('div');
   bar.className = 'img-tools';
@@ -17,7 +17,7 @@ function richInstallPhotos(ed) {
     const chosen = ed.chosen;
     if (!chosen || !chosen.isConnected) { ed.unselect(); return; }
     const a = box.getBoundingClientRect(), r = chosen.getBoundingClientRect();
-    bar.style.top = `${r.top - a.top}px`;
+    bar.style.top = `${r.top - a.top + box.scrollTop}px`;                  // the sheet may be scrolled
     bar.style.left = `${Math.max(0, Math.min(r.left - a.left, a.width - bar.offsetWidth - 2 * parseFloat(getComputedStyle(bar).marginLeft || 0)))}px`;   // never past the right edge
     const w = chosen.dataset.width || 'large';
     bar.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', b.dataset.width === w));

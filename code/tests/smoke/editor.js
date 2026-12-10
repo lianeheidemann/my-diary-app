@@ -26,7 +26,8 @@ module.exports = async browser => {
     const offset = await page.$eval('#f-body ul[data-type="checklist"] > li', li => {
       const range = document.createRange(); range.selectNodeContents(li.firstChild);
       const text = range.getClientRects()[0], box = getComputedStyle(li, '::before');
-      return Math.abs(li.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height) / 2 - (text.top + text.height / 2));
+      const z = parseFloat(document.documentElement.style.zoom) || 1;   // CSS values are before the app's zoom, rects after
+      return Math.abs(li.getBoundingClientRect().top + (parseFloat(box.top) + parseFloat(box.height) / 2) * z - (text.top + text.height / 2));
     });
     expect(offset <= 2, `checklist box should be centered on the first line of text (off by ${offset}px)`);
     await page.fill('#f-title', 'Formatted');

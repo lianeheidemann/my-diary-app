@@ -48,9 +48,14 @@ function richVoice(audio) {
   box.appendChild(audio);
 }
 
-/** Highlight boxes in a chosen color: CSS cannot read the color from the attribute, so it goes into --box-custom
-    (an inline style the sanitizer never keeps). A box joins the one above it only when both have the same color. */
+/** Colors chosen on the wheel: CSS cannot read them from the attribute, so they go into --box-custom (boxes),
+    --hl-custom / --tc-custom (highlighter / text color), inline styles the sanitizer never keeps.
+    A box joins the one above it only when both have the same color. */
 function richBoxColors(root) {
+  root.querySelectorAll('span[data-hl^="#"], span[data-color^="#"]').forEach(s => {   // highlighter / text color from the wheel
+    if (RICH_BOX_COLOR.test(s.dataset.hl || '')) s.style.setProperty('--hl-custom', s.dataset.hl);
+    if (RICH_BOX_COLOR.test(s.dataset.color || '')) s.style.setProperty('--tc-custom', s.dataset.color);
+  });
   root.querySelectorAll('[data-box="custom"]').forEach(b => {
     const c = b.getAttribute('data-box-color') || '';
     if (RICH_BOX_COLOR.test(c)) b.style.setProperty('--box-custom', c);

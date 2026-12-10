@@ -27,6 +27,27 @@ module.exports = async browser => {
   expect(await page.$eval('.toolbar', e => e.classList.contains('reordering')), 'holding a tool starts reordering');
   expect(!(await page.$eval('#f-body', e => e.innerHTML)).includes('<i>'), 'the held tool did not run');
   expect(await page.isVisible('[data-reorder="done"]') && !(await page.isVisible('.tool-more')), 'Done replaces the › arrow');
+  // the panel under the toolbar lists every tool by name, in the strip's order
+  expect(await page.isVisible('.tool-order'), 'the order panel opens');
+  const rows = () => page.$$eval('.tool-order-row', rs => rs.map(r => r.dataset.tool));
+  const names = await page.$$eval('.tool-order-name', ns => ns.map(n => n.textContent.trim()));
+  expect(JSON.stringify(await rows()) === JSON.stringify(start) && names.every(Boolean) && names.includes('Bold'), `the panel lists every tool by name (${names.length})`);
+  // ↓ in the panel moves the tool in the strip too
+  await page.focus('.tool-order-row[data-tool="selectAll"]');
+  await page.keyboard.press('ArrowDown');
+  expect((await order())[1] === 'selectAll' && (await rows())[1] === 'selectAll', '↓ in the panel moves the tool');
+  await page.keyboard.press('ArrowUp');
+  expect((await order())[0] === 'selectAll', '↑ in the panel moves it back');
+  // dragging a row (by its grip) moves the tool
+  const g = await centre('.tool-order-row[data-tool="bold"] .tool-order-grip'), top = await centre('.tool-order-row[data-tool="selectAll"]');
+  await page.mouse.move(g.x, g.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(g.x, g.y + (top.y - 10 - g.y) * i / 8);
+  await page.mouse.up();
+  const dragged = await order();
+  expect(dragged[0] === 'bold' && (await rows())[0] === 'bold', `dragging a row moves the tool (${dragged.slice(0, 4)})`);
+  await page.click('.tool-order [data-reorder="reset"]');
+  expect(JSON.stringify(await order()) === JSON.stringify(start) && (await rows())[0] === 'selectAll', 'Reset in the panel brings back the default order');
   await page.click('[data-cmd="underline"]');
   expect(!(await page.$eval('#f-body', e => e.innerHTML)).includes('<u>'), 'tapping a tool while reordering does nothing');
   // drag "bold" in front of "selectAll"
@@ -45,6 +66,7 @@ module.exports = async browser => {
   await page.keyboard.press('ArrowLeft');
   await page.click('[data-reorder="done"]');
   expect(!(await page.$eval('.toolbar', e => e.classList.contains('reordering'))), 'Done ends reordering');
+  expect(!(await page.isVisible('.tool-order')), 'Done closes the panel');
   await page.waitForSelector('.toast:has-text("Order saved")');      // shown once the order is written
   // the order is kept
   await page.reload();

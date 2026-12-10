@@ -1,7 +1,7 @@
 /* The editor of #new: a contenteditable element with the toolbar from richToolbar().
    Each feature lives in its own file of js/editor/ and adds what it offers to `ed`, the editor context:
      selection.js (caret helpers) · styles.js (colors, size, font, palettes) · wheel.js (a box in any color) · toolbar.js (strip) ·
-     history.js (undo/redo) · commands.js (toolbar buttons, changed) · lists.js · links.js · clipboard.js · reorder.js (hold and drag the tools) · photos.js
+     history.js (undo/redo) · commands.js (toolbar buttons, changed) · lists.js · links.js · clipboard.js · reorder.js (hold and drag the tools) · reorder-panel.js (the list shown meanwhile) · photos.js
    They are installed in a fixed order: listeners on the same element run in the order they were added. */
 
 /* The editor on screen; one selectionchange listener serves it (screens are rebuilt on every render). */
@@ -20,6 +20,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
   richInstallStrip(ed);
   richInstallHistory(ed);
   richInstallReorder(ed);                             // before commands: its click guard comes first
+  richInstallReorderPanel(ed);                        // the list of tools shown while reordering
   richInstallCommands(ed);
   richInstallLists(ed);
   richInstallLinks(ed);

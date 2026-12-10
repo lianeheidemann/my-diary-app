@@ -1,0 +1,55 @@
+/* Sheet: a page that fills the screen (editor, and the page view and book with a background). The box takes the room
+   left on the screen (fitSheets in js/components.js) and is a size container; the sheet inside carries the background
+   and scrolls its content: a scroll container's own background doesn't move, so the picture stays still while date,
+   title and text scroll over it. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+.sheet-box{--sheet-room:var(--space-4);position:relative;height:var(--sheet-h, var(--sheet-h-fallback));container-type:size}
+.sheet-box>.sheet{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--sheet-pad);overflow-y:auto;overscroll-behavior:contain;border:var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-md)}
+.sheet-box>.sheet:not(.nb){background:var(--surface)}
+.sheet>*{flex:none}
+.sheet.nb{border-color:var(--line)}
+
+/* Pictures under the text: a soft paper halo keeps the letters readable where they pass over the drawing */
+.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden){text-shadow:0 0 var(--space-1) var(--note-paper),0 0 var(--space-2) var(--note-paper)}
+
+/* ---- Editor sheet (#new) ---- */
+.sheet-form{display:block}
+.sheet.editor{gap:var(--space-2)}
+.sheet-head{min-height:var(--control-h-sm);flex-wrap:wrap;row-gap:0}
+.sheet-head-end{margin-left:auto;display:flex;align-items:center;gap:var(--space-1);min-width:0}
+/* Tags, like a notes app's categories: "Tags ▾" in the date line opens the chips under it */
+.sheet-tags-btn{display:inline-flex;align-items:center;gap:var(--space-1);min-width:0;max-width:var(--sheet-tags-max);min-height:var(--control-h-sm);padding:0 var(--space-2);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--muted);font:inherit;font-size:var(--text-base);cursor:pointer}
+.sheet-tags-btn span{min-width:var(--sheet-tags-min);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-tags-btn .ico{flex:none;width:var(--icon-sm);height:var(--icon-sm)}
+.sheet-tags-btn[aria-expanded="true"] .ico:last-child{transform:rotate(180deg)}
+.sheet-tags-btn:focus-visible{outline:var(--border-width-strong) solid var(--accent)}
+.sheet-tags-panel{padding:var(--space-3);border:var(--border);border-radius:var(--radius-lg);background:var(--surface);text-shadow:none}
+.sheet-tags-panel[hidden]{display:none}
+.sheet-date{position:relative;display:inline-flex;white-space:nowrap;align-items:center;gap:var(--space-2);color:var(--muted);font-size:var(--text-base);cursor:pointer}
+.sheet-date .ico{width:var(--icon-sm);height:var(--icon-sm)}
+/* The real date input lies on top, invisible: a tap anywhere on the line opens the system date picker */
+.sheet-date-input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
+.sheet-date-input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;cursor:pointer}
+.sheet-date:focus-within{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1);border-radius:var(--radius-xs)}
+.sheet-title{width:100%;padding:var(--space-1) 0;border:0;background:transparent;color:var(--ink);font:var(--weight-bold) var(--text-xl)/var(--leading-tight) var(--font-sans);outline:none}
+.sheet-title::placeholder{color:var(--muted);opacity:.6}
+/* The toolbar follows the text and sticks to the bottom of the sheet while the text scrolls above it */
+.sheet .toolbar{position:sticky;bottom:calc(var(--space-2) - var(--sheet-pad));z-index:3;border-radius:var(--radius-md);border-bottom:var(--border);box-shadow:var(--shadow-md);background:color-mix(in srgb, var(--surface-2) 92%, transparent);backdrop-filter:blur(var(--space-2));text-shadow:none}
+.sheet .rich-editor{flex:1 0 auto;min-height:var(--editor-min-h);padding:var(--space-2) 0}
+.sheet .tool-palette,.sheet .tool-order{text-shadow:none}
+/* The other fields follow the text in a card of the theme, so the inputs stay readable on any paper */
+.sheet-extras{margin-top:var(--space-4);padding:var(--space-4);border:var(--border);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);text-shadow:none}
+/* Controls on the paper (toolbar, the other fields, tags, the page's buttons) keep the theme's colors */
+.sheet.nb :is(.toolbar,.sheet-extras,.sheet-tags-panel,.page-tags,.page-view-actions,.book-controls){--ink:var(--ink-theme);--muted:var(--muted-theme);--accent:var(--accent-theme);--accent-soft:var(--accent-soft-theme);--line:var(--line-theme)}
+
+/* ---- Page view and book as a sheet ---- */
+.sheet.page-view{padding:var(--sheet-pad)}
+.sheet.page-view .page-view-actions{margin-top:auto;text-shadow:none}
+.sheet.page-view .page-view-body{flex:1 0 auto;padding-bottom:var(--space-6)}
+.book-box>.book-ribbon{z-index:4}
+.sheet-box>.sheet.book:not(.nb){background:var(--paper)}
+.sheet.book{width:auto;min-height:0;padding:var(--space-10) var(--sheet-pad) var(--space-2)}
+.sheet.book:before{display:none}
+.sheet.book .book-page{flex:1 0 auto;padding-bottom:var(--space-6)}
+/* ‹ 1/5 › and "Open page": stuck to the bottom of the sheet, where the editor's toolbar is */
+.sheet.book .book-controls{position:sticky;bottom:0;z-index:3;padding:var(--space-2);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(var(--space-2));box-shadow:var(--shadow-md);text-shadow:none;font-style:normal}

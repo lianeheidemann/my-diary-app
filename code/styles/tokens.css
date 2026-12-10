@@ -61,9 +61,17 @@
   --note-ocean-thumb: url("../assets/backgrounds/ocean.svg") 50% 100% / 260% auto no-repeat, #d6eeea;
   --note-petals-thumb: url("../assets/backgrounds/petals.svg") 48% 60% / 220% auto no-repeat, #f8ecea;
   --note-roses-thumb: url("../assets/backgrounds/roses-tr.svg") 70% 30% / 170% auto no-repeat, #fffdf7;
+  /* Full-page picture in two pieces (top and bottom of a 3:4 watercolor): pinned to the top and bottom of the sheet,
+     plain paper between, so it fits any screen without stretching; on wide sheets the pieces keep the 3:4 scale
+     (cqw / cqh: the .sheet-box) and the paper fills the sides */
+  --note-coffee: url("../assets/backgrounds/coffee-top.webp") center top / min(100cqw, 75cqh) auto no-repeat, url("../assets/backgrounds/coffee-bottom.webp") center bottom / min(100cqw, 75cqh) auto no-repeat, #fbf0e8;
+  --note-coffee-thumb: url("../assets/backgrounds/coffee-bottom.webp") 88% 62% / 300% auto no-repeat, #fbf0e8;
+  --note-coffee-card: url("../assets/backgrounds/coffee-top.webp") center 70% / 100% auto no-repeat, #fbf0e8;   /* list cards: the flowers */
   --note-garden-thumb: url("../assets/backgrounds/garden-tl.svg") 20% 20% / 170% auto no-repeat, #fffefc;
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
+  --paper-tint-mix: 30%;        /* a chosen paper color: that much color over white, so the text stays readable */
+  --paper-tint-base: #ffffff;
 
   /* ---- Page text size (7–20, chosen per page in the editor; the default comes from Settings) */
   --page-text-7: 7px;
@@ -180,6 +188,7 @@
   --rich-indent: 2em;         /* one indent step outside lists */
   --quote-bar: 3px;
   --box-custom-mix: 40%;      /* a highlight box in a chosen color: that much color over the paper */
+  --hl-custom-mix: 60%;       /* a highlighter in a chosen color: that much color, the paper shows through the rest */
   --box-custom-default: #8e6bd8; /* first color of the color wheel */
   --color-wheel: radial-gradient(circle closest-side, #ffffff, rgba(255, 255, 255, 0)),
     conic-gradient(from 90deg, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000); /* hue = angle, saturation = distance */
@@ -205,6 +214,18 @@
 
   /* ---- Zoom (Settings → Appearance; set on <html> by js/app.js) ---- */
   --zoom: 1;                /* screen-height values (100vh) are divided by it */
+  /* Sheet (styles/sheet.css): a page filling the room left on screen; fitSheets() sets the exact height */
+  --sheet-h-fallback: calc(100vh / var(--zoom) - 240px);   /* until fitSheets() runs */
+  --sheet-min-h: 360px;     /* never shorter (small screens, big zoom) */
+  --sheet-pad: var(--space-5);
+  --sheet-tags-max: 160px; /* the "Tags ▾" button in the date line (longer lists are cut with …) */
+  --sheet-tags-min: 36px;  /* room for the word "Tags" before the line wraps */
+  /* The theme's text colors, for parts of a sheet that keep the theme on any paper (.sheet-extras) */
+  --ink-theme: var(--ink);
+  --muted-theme: var(--muted);
+  --accent-theme: var(--accent);
+  --accent-soft-theme: var(--accent-soft);
+  --line-theme: var(--line);
   --z-toast: 10;
   --z-dialog: 20;
 

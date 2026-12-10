@@ -19,17 +19,20 @@ pages.diary = {
     const turn = (to, label, icon) => to
       ? `<button class="icon-btn" type="button" data-go="${esc(to.id)}" aria-label="${t(label)}">${I(icon)}</button>`
       : `<button class="icon-btn" type="button" disabled aria-label="${t(label)}">${I(icon)}</button>`;
-    return `<div class="panel book-wrap" id="book" data-prev="${prev ? esc(prev.id) : ''}" data-next="${next ? esc(next.id) : ''}">
-      <article class="book ${noteBgClass(e.background)}"${noteBgAttr(e.background)} aria-live="polite">
-        <button class="book-ribbon" id="book-mark" type="button" data-id="${esc(e.id)}">${I('bookmark')}</button>
-        <div class="book-date">${dateLong(fromIso(e.date))}</div>
+    // The page is a sheet of the same size as the editor's: the background stays still and the page scrolls over it.
+    // The ribbon stays put; ‹ 1/5 › and "Open page" stick to the bottom of the sheet, in the same place on every page.
+    const ribbon = `<button class="book-ribbon" id="book-mark" type="button" data-id="${esc(e.id)}">${I('bookmark')}</button>`;
+    const content = `<div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
         <div class="book-copy rich"${fontSizeAttr(e)}>${pageHtml(e)}</div>
-        ${e.images.length ? `<div class="photo-grid book-photos" id="book-photos">${photoGrid(e.images)}</div>` : ''}
-      </article></div>
-      <div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}<span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>${turn(next, 'book.next', 'next')}</div>
-      <div class="book-foot"><a class="text-link" href="#page/${encodeURIComponent(e.id)}">${t('book.open')}</a></div>`;
+        ${e.images.length ? `<div class="photo-grid book-photos" id="book-photos">${photoGrid(e.images)}</div>` : ''}`;
+    const bar = `<div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}
+        <div class="book-mid"><span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>
+          <div class="book-foot"><a class="text-link" href="#page/${encodeURIComponent(e.id)}">${t('book.open')}</a></div></div>
+        ${turn(next, 'book.next', 'next')}</div>`;
+    return `<div class="book-wrap" id="book" data-prev="${prev ? esc(prev.id) : ''}" data-next="${next ? esc(next.id) : ''}">
+      ${sheetHtml({ cls: 'book ' + noteBgClass(e.background), attrs: `${noteBgAttr(e.background)}${noteColorAttr(e)} aria-live="polite"`, inner: `<div class="book-page">${content}</div>${bar}`, outside: ribbon, boxCls: 'book-box' })}</div>`;
   },
 
   /** Shows the bookmark ribbon as on (this page is the bookmarked one) or off. */

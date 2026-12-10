@@ -1,81 +1,41 @@
-/* The color wheel of highlight boxes: a box in any color (data-box="custom" + data-box-color). The box row's last
-   swatch turns the palette row into the picker: the wheel (hue = angle, saturation = distance from the center),
-   brightness, a preview, Back and Apply. Adds to `ed`: startWheel (called by openPalette('wheel')). */
+/* The color wheel at the end of a palette row (js/color-wheel.js): a highlight box in any color
+   (data-box="custom" + data-box-color), or a highlighter / text color in any color (data-hl / data-color="#rrggbb").
+   ed.wheelFor says which ('box', 'hl' or 'color'). The selection is kept while the wheel is in use.
+   Adds to `ed`: wheelFor, startWheel (called by openPalette('wheel')). */
 
-/** The color picker of highlight boxes: a wheel (hue = angle, saturation = distance from the center),
-    brightness, a preview, Back and Apply (made to work by richInstallWheel). */
-function richWheelHtml() {
-  return `<div class="color-picker">
-    <button class="swatch" type="button" data-wheel="back" aria-label="${t('color.back')}" title="${t('color.back')}">${I('backarrow')}</button>
-    <div class="color-wheel" role="slider" tabindex="0" aria-label="${t('box.pick')}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span class="color-knob"></span></div>
-    <div class="color-side">
-      <label class="color-bright"><span>${t('color.brightness')}</span><input type="range" min="30" max="100" value="100" data-wheel="bright"></label>
-      <span class="swatch swatch-wide color-preview" data-box="custom">${t('box.custom')}</span>
-      <button class="btn-primary" type="button" data-wheel="apply">${t('color.apply')}</button>
-    </div></div>`;
-}
-/* Color math of the picker: hue 0–360, saturation and value 0–1, colors as "#rrggbb". */
-function richHsvToHex(h, s, v) {
-  const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
-  return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
-}
-function richHexToHsv(hex) {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
-  const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return { h: h * 60, s: max ? d / max : 0, v: max };
-}
+const RICH_WHEEL = {
+  box: { label: 'box.pick', back: 'color.back', preview: () => `<span class="swatch swatch-wide color-preview" data-box="custom">${t('box.custom')}</span>` },
+  hl: { label: 'color.pickHl', back: 'color.backColors', preview: () => `<span class="swatch swatch-wide color-preview color-preview-hl">${t('color.sample')}</span>` },
+  color: { label: 'color.pickText', back: 'color.backColors', preview: () => `<span class="swatch swatch-wide color-preview color-preview-text">${t('color.sample')}</span>` },
+};
 
 function richInstallWheel(ed) {
   const el = ed.el;
   const palette = ed.toolbar.querySelector('.tool-palette');
+  ed.wheelFor = 'box';
   if (!palette) { ed.startWheel = () => {}; return; }
-  let pick = { h: 0, s: 0, v: 1 };
-  const showPick = () => {
-    const wheel = palette.querySelector('.color-wheel');
-    if (!wheel) return;
-    const hex = richHsvToHex(pick.h, pick.s, pick.v), a = pick.h * Math.PI / 180;
-    palette.querySelector('.color-picker').style.setProperty('--box-custom', hex);
-    wheel.style.setProperty('--wheel-v', pick.v);
-    wheel.style.setProperty('--knob-x', (50 + 50 * pick.s * Math.cos(a)) + '%');
-    wheel.style.setProperty('--knob-y', (50 - 50 * pick.s * Math.sin(a)) + '%');
-    wheel.setAttribute('aria-valuenow', Math.round(pick.h));
-    wheel.setAttribute('aria-valuetext', hex);
-    palette.querySelector('[data-wheel="bright"]').value = Math.round(pick.v * 100);
+  /** The color already there: of the box at the cursor, or of the highlighter / text color at the cursor. */
+  const currentColor = what => {
+    const node = ed.nodeAtCaret();
+    const at = what === 'box' ? node?.closest('[data-box="custom"]') : node?.closest(`span[data-${what}^="#"]`);
+    if (!at || !el.contains(at)) return '';
+    return what === 'box' ? at.dataset.boxColor : at.dataset[what === 'hl' ? 'hl' : 'color'];
   };
   ed.startWheel = () => {
-    const current = ed.nodeAtCaret()?.closest('[data-box="custom"]');
-    const color = current && el.contains(current) ? current.dataset.boxColor : '';
-    const start = RICH_BOX_COLOR.test(color || '') ? color : getComputedStyle(document.documentElement).getPropertyValue('--box-custom-default').trim();
-    pick = RICH_BOX_COLOR.test(start) ? richHexToHsv(start) : { h: 0, s: 0, v: 1 };
-    showPick();
-    const wheel = palette.querySelector('.color-wheel');
-    const fromPoint = ev => {
-      const r = wheel.getBoundingClientRect();
-      const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
-      pick.h = (Math.atan2(-dy, dx) * 180 / Math.PI + 360) % 360;
-      pick.s = Math.min(1, Math.hypot(dx, dy) / (r.width / 2));
-      showPick();
-    };
-    wheel.addEventListener('pointerdown', ev => { ev.preventDefault(); wheel.setPointerCapture?.(ev.pointerId); fromPoint(ev); });
-    wheel.addEventListener('pointermove', ev => { if (ev.buttons || ev.pointerType === 'touch') fromPoint(ev); });
-    wheel.addEventListener('keydown', ev => {
-      const step = { ArrowLeft: 10, ArrowDown: 10, ArrowRight: -10, ArrowUp: -10 }[ev.key];
-      if (!step) return;
-      ev.preventDefault();
-      pick.h = (pick.h + step + 360) % 360;
-      if (!pick.s) pick.s = 1;
-      showPick();
+    const what = RICH_WHEEL[ed.wheelFor] ? ed.wheelFor : 'box', w = RICH_WHEEL[what];
+    const sel = getSelection(), range = sel.rangeCount && el.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+    const color = currentColor(what);
+    palette.innerHTML = colorWheelHtml(t(w.label), w.preview(), w.back);
+    mountColorWheel(palette, {
+      start: RICH_BOX_COLOR.test(color || '') ? color : getComputedStyle(document.documentElement).getPropertyValue('--box-custom-default').trim(),
+      onBack: () => ed.openPalette(what),
+      onApply: hex => {
+        if (document.activeElement !== el) el.focus();
+        if (range) { sel.removeAllRanges(); sel.addRange(range); }      // the brightness slider may have taken it
+        if (ed.history.pending) ed.record();
+        if (what === 'box') ed.setBox('custom', hex); else ed.paint(what, hex);
+        palette.hidden = true;
+      },
     });
-    palette.querySelector('[data-wheel="bright"]').addEventListener('input', ev => { pick.v = ev.target.value / 100; showPick(); });
   };
-  palette.addEventListener('click', ev => {
-    const w = ev.target.closest('button[data-wheel]');
-    if (!w) return;
-    if (w.dataset.wheel === 'back') { ed.openPalette('box'); return; }
-    if (document.activeElement !== el) el.focus();
-    if (ed.history.pending) ed.record();
-    ed.setBox('custom', richHsvToHex(pick.h, pick.s, pick.v));
-    palette.hidden = true;
-  });
 }

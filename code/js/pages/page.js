@@ -16,17 +16,18 @@ pages.page = {
     }
     const d = fromIso(e.date);
     const tags = await store.listTags();
-    return `<article class="panel card-pad page-view" data-id="${esc(e.id)}">
-      <p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
+    const content = `<p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
       <h2 class="page-view-title">${esc(pageTitle(e))}</h2>
       ${tagLinks(e.tags, tags)}
-      <div${fontSizeAttr(e)} class="page-view-body rich${e.background ? ' note-surface ' + noteBgClass(e.background) : ''}"${noteBgAttr(e.background)}>${pageHtml(e)}</div>
+      <div${fontSizeAttr(e)} class="page-view-body rich">${pageHtml(e)}</div>
       ${e.images.length ? `<div class="photo-grid" id="r-photos">${photoGrid(e.images)}</div>` : ''}
       <div class="page-view-actions">
         <button class="btn" id="fav" type="button" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'} ${t(e.favorite ? 'page.unfavorite' : 'action.favorite')}</button>
         <a class="btn" href="#new/${encodeURIComponent(e.id)}">${I('pencil')}${t('page.edit')}</a>
-      </div>
-    </article>`;
+      </div>`;
+    // With a background the page is a sheet: the background stays still and everything scrolls over it.
+    if (e.background) return sheetHtml({ cls: 'page-view ' + noteBgClass(e.background), attrs: ` data-id="${esc(e.id)}"${noteBgAttr(e.background)}${noteColorAttr(e)}`, inner: content });
+    return `<article class="panel card-pad page-view" data-id="${esc(e.id)}">${content}</article>`;
   },
 
   mount(id) {

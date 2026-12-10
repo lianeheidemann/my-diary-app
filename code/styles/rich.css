@@ -63,6 +63,11 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .rich [data-color=blue],.swatch[data-color=blue]{color:var(--tc-blue)}
 .rich [data-color=purple],.swatch[data-color=purple]{color:var(--tc-purple)}
 .rich [data-color=pink],.swatch[data-color=pink]{color:var(--tc-pink)}
+/* Colors chosen on the wheel ("#rrggbb"; --hl-custom / --tc-custom set by richBoxColors): the highlighter lets the paper show through */
+.rich [data-hl^="#"]{background:color-mix(in srgb, var(--hl-custom) var(--hl-custom-mix), transparent)}
+.rich [data-color^="#"]{color:var(--tc-custom)}
+.color-picker .color-preview-hl{background:color-mix(in srgb, var(--pick-color) var(--hl-custom-mix), transparent);color:var(--hl-ink)}
+.color-picker .color-preview-text{color:var(--pick-color);font-weight:var(--weight-bold)}
 
 /* Snippet size and font (span[data-fs] / span[data-font]); swatches in the "Aa" row show them */
 .rich [data-fs=tiny],.swatch[data-fs=tiny]{font-size:var(--rich-size-tiny)}

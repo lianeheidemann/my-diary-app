@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const { ROUTES, ctx } = require('./smoke/helpers');
 
-const AREAS = ['routes', 'flow', 'backup', 'photos', 'samples', 'book', 'editor', 'text-size', 'tags', 'calendar', 'search', 'view', 'backgrounds', 'lock', 'android', 'palettes', 'blocks', 'reorder', 'editor-extras', 'captions', 'voice', 'autosave', 'settings', 'compat'];
+const AREAS = ['routes', 'flow', 'backup', 'photos', 'samples', 'book', 'editor', 'text-size', 'tags', 'calendar', 'search', 'view', 'backgrounds', 'sheet', 'bg-colors', 'lock', 'android', 'clipboard', 'palettes', 'blocks', 'reorder', 'editor-extras', 'captions', 'voice', 'autosave', 'settings', 'compat'];
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });   // a fake microphone for the voice test

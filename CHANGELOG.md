@@ -2,6 +2,45 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.2] - 2026-12-10
+
+### Changed
+- **Edit page lights Pages** in the bottom bar (it showed Diary). A new page still belongs to the Diary.
+
+## [2.12.1] - 2026-12-10
+
+### Changed
+- **Zoom starts at 80%**, so more of the page fits on the screen. A zoom you already chose is kept; Reset goes back to 80%.
+- **Cleaner editor**: the notices "Editing a page…" and "Saved automatically at…" no longer show under the date (the page still saves by itself).
+
+### Internal
+- Code split into smaller files, one job each: data layer (`js/store/`), shared components (`js/components/`), the PIN pad (`js/lock/pad.js`), the editor screen (photos and voice, autosave), page text helpers, the Android WebView setup and system bars, and the data and clipboard tests.
+
+## [2.12.0] - 2026-12-10
+
+### Added
+- **Help about background pictures**: a ? next to Background explains the size, shape and format that work best for a full-page picture.
+
+### Changed
+- **Pages are full-screen sheets**, like a notes app: the background fills the screen and stays still while the date, title and text scroll over it, in the editor, the page and the book. The book page has the same shape as the editor's.
+- **Editor**: at the top, the date as short text with ✎ (tap to change it), **Tags ▾** and undo/redo, then a big Title. The text uses the full width; the editing bar comes after it, stays at the bottom of the sheet while you write, and rests above Text size. Tags moved from the fields below the text to the date line.
+- **Book**: ‹ 1/5 › and Open page stay at the bottom of the page.
+- **Coffee & books**: the flowers stay at the top of the screen and the books at the bottom, at any screen size and zoom; the text is no longer squeezed into a window in the middle.
+
+## [2.11.1] - 2026-12-10
+
+### Changed
+- **Pages are sheets**: a new page in the editor, and a page with a background, start as a full sheet (3:4) instead of a short strip; longer text makes them taller. On wide screens the sheet is as tall as the book.
+- **Coffee & books fills the width at any zoom** (50% to 150%) on the phone.
+
+## [2.11.0] - 2026-12-10
+
+### Added
+- **Coffee & books background**: a full-page watercolor. The page keeps the picture's shape and the text scrolls inside its empty middle, so the picture stays still and never stretches, at any zoom, in the editor, the page and the book.
+- **Tool order panel**: when you hold a tool to reorder, a list opens under the toolbar with every tool by its full name. Hold a row by ⠿ and drag it up or down (or use ↑ / ↓); the toolbar follows at once. Done and Original order are at the bottom of the list.
+- **Background colors**: under the background swatches, choose **Drawing colors** (the same drawing in another color) and **Paper color** on a color wheel, with a live preview on the page. Original brings back the colors of the background. Shown in the page, the book and the list.
+- **Highlighter and text in any color**: the highlighter and text color rows end with a color wheel, like the highlight boxes. The highlighter lets the paper show through, so the text stays readable.
+
 ## [2.10.1] - 2026-12-10
 
 ### Changed

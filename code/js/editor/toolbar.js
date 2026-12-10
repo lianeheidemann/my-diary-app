@@ -76,21 +76,22 @@ function richHistory() {
 }
 
 /* The row under the toolbar: colors (highlighter, text color), size and font, or highlight boxes. */
-const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box', wheel: 'box.pick' };
+const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box', wheel: 'color.wheel' };
 const richSwatch = (value, attr, label, content, cls = '') => `<button class="swatch${cls}" type="button" data-paint="${value}" ${attr} aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
 /** Swatches of one palette: 'hl', 'color', 'text' (size and font) or 'box'. */
 function richPaletteHtml(kind) {
   if (kind === 'hl' || kind === 'color') {
     const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
     return richSwatch('', '', kind === 'hl' ? 'color.none' : 'color.default', I('close'))
-      + list.map(n => richSwatch(n, `data-${kind}="${n}"`, 'color.' + n, kind === 'color' ? 'A' : '')).join('');
+      + list.map(n => richSwatch(n, `data-${kind}="${n}"`, 'color.' + n, kind === 'color' ? 'A' : '')).join('')
+      + richSwatch('wheel', '', kind === 'hl' ? 'color.pickHl' : 'color.pickText', '', ' swatch-wheel');
   }
   if (kind === 'text') {
     return ['tiny', 'small', '', 'large', 'xl'].map(n => richSwatch('fs:' + n, n ? `data-fs="${n}"` : '', 'fs.' + (n || 'normal'), 'A')).join('')
       + '<span class="palette-gap" aria-hidden="true"></span>'
       + ['', ...RICH_FONTS].map(n => richSwatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
   }
-  if (kind === 'wheel') return richWheelHtml();
+  if (kind === 'wheel') return '';                       // drawn by ed.startWheel (wheel.js)
   return richSwatch('', '', 'box.none', I('close'))
     + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('')
     + richSwatch('wheel', '', 'box.pick', '', ' swatch-wheel');

@@ -4,7 +4,7 @@
   "description": "My Diary — web interface packaged in the Android app (see README.md).",
   "scripts": {
     "check": "node scripts/check.js",
-    "test": "node tests/store.test.js && node tests/smoke.js"
+    "test": "node tests/store.test.js && node tests/store-backup.test.js && node tests/smoke.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"
