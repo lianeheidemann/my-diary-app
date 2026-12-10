@@ -48,15 +48,15 @@ function confirmDialog({ message, confirmLabel, danger = false }) {
   });
 }
 
-/** Information dialog with a single OK button (e.g. the "?" help in Settings).
-    Focus returns to the element that opened it. Returns a Promise that resolves on close. */
-function infoDialog(message) {
+/** Information dialog with a single OK button (e.g. the "?" help in Settings), with an optional list of points
+    under the message. Focus returns to the element that opened it. Returns a Promise that resolves on close. */
+function infoDialog(message, items = []) {
   return new Promise(resolve => {
     const opener = document.activeElement;
     const wrap = document.createElement('div');
     wrap.className = 'dialog-backdrop';
     wrap.innerHTML = `<div class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="dialog-msg">
-      <p id="dialog-msg">${esc(message)}</p>
+      <p id="dialog-msg">${esc(message)}</p>${items.length ? `<ul class="dialog-list">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
       <div class="dialog-actions"><button class="btn-primary" type="button" data-answer="ok">${t('action.ok')}</button></div></div>`;
     const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); opener?.focus?.(); resolve(); };
     const onKey = e => { if (e.key === 'Escape') close(); };

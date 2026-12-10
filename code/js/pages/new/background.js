@@ -7,7 +7,7 @@ Object.assign(pages.new, {
     const swatches = swatch('', 'bg-none', 'bg.none', I('close'))
       + NOTE_BACKGROUNDS.map(n => swatch(n, noteBgClass(n), 'bg.' + n)).join('')
       + (bg.startsWith('img:') ? swatch(bg, 'nb nb-image', 'bg.image').replace('<button ', `<button${noteBgAttr(bg)} `) : '');
-    return `<details class="field bg-fold" id="f-bg-fold"><summary class="bg-summary"><span class="field-label" id="f-bg-label">${t('bg.label')}</span>
+    return `<details class="field bg-fold" id="f-bg-fold"><summary class="bg-summary"><span class="field-label" id="f-bg-label">${t('bg.label')}</span><button class="help-btn" id="f-bg-help" type="button" aria-label="${t('bg.help')}" title="${t('bg.help')}">${I('help')}</button>
           <span class="bg-current"><span class="bg-swatch bg-dot ${noteBgClass(bg) || 'bg-none'}"${noteBgAttr(bg)} aria-hidden="true"></span><span id="f-bg-name">${esc(bgName(bg))}</span></span>${I('chev')}</summary>
         <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
           <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div>${this.bgColorsHtml(bg, e)}</details>`;
@@ -35,6 +35,11 @@ Object.assign(pages.new, {
       onChange();
     };
     this.mountBgColors(onChange);
+    document.getElementById('f-bg-help').addEventListener('click', ev => {   // inside the summary: don't fold or unfold
+      ev.preventDefault();
+      ev.stopPropagation();
+      infoDialog(t('bg.helpIntro'), [1, 2, 3, 4, 5, 6, 7].map(n => t('bg.help' + n)));
+    });
     bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });
     const bgInput = document.getElementById('pick-bg');
     bgInput.addEventListener('change', async () => {

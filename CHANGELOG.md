@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Help about background pictures**: a ? next to Background explains the size, shape and format that work best for a full-page picture.
+
 ## [2.11.1] - 2026-12-10
 
 ### Changed

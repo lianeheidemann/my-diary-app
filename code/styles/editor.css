@@ -82,7 +82,7 @@
 .bg-fold>summary{list-style:none}
 .bg-fold>summary::-webkit-details-marker{display:none}
 .bg-summary{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-h);padding:0 var(--space-3);border:var(--border);border-radius:var(--radius-md);cursor:pointer}
-.bg-summary .field-label{margin-right:auto}
+.bg-summary .field-label+.help-btn{margin-right:auto;margin-left:calc(var(--space-1) * -1)}
 .bg-current{display:flex;align-items:center;gap:var(--space-2);min-width:0;color:var(--muted);font-size:var(--text-sm)}
 .bg-current>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-summary .bg-dot,.bg-summary>.ico{flex:none}

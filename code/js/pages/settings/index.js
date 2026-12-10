@@ -21,7 +21,7 @@ pages.settings = {
         pages.settings.zoomRow() + pages.settings.textRows(choice))}
       ${section('book', 'settings.data', `<div id="settings-data">${pages.settings.dataSection()}</div>`)}
       ${section('lock', 'settings.security', `<div id="settings-security">${pages.settings.securitySection(row)}</div>`,
-        `<button class="settings-help" id="security-help" type="button" aria-label="${t('lock.help')}" title="${t('lock.help')}">${I('help')}</button>`)}
+        `<button class="help-btn" id="security-help" type="button" aria-label="${t('lock.help')}" title="${t('lock.help')}">${I('help')}</button>`)}
       ${section('bell', 'settings.reminder', `<div id="settings-reminder">${pages.settings.reminderSection(row)}</div>`)}
       ${section('info', 'settings.about', row('settings.version', '', `<span class="muted">v${APP_VERSION}</span>`))}
     </div>`;

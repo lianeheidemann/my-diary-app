@@ -20,7 +20,7 @@ module.exports = async browser => {
 
   await page.goto(`${INDEX}#new`);
   await page.waitForSelector('#f-body');
-  await page.click('#f-bg-fold summary');
+  await page.click('#f-bg-label');
   expect(!(await page.isVisible('#f-bg-colors')), 'no color rows without a background');
   await page.click('#f-bg [data-bg="ocean"]');
   expect(await page.isVisible('#f-bg-colors'), 'the color rows show once a background is chosen');
@@ -63,7 +63,7 @@ module.exports = async browser => {
   // no background: the colors are not kept
   await page.goto(`${INDEX}#new/${saved.id}`);
   await page.waitForSelector('#f-body');
-  await page.click('#f-bg-fold summary');
+  await page.click('#f-bg-label');
   await page.click('#f-bg [data-bg=""]');
   await page.click('#save');
   await page.waitForFunction(h => location.hash !== h, `#new/${saved.id}`);
