@@ -49,19 +49,20 @@ code/
 │   ├── editor/           Rich text: sanitize.js (HTML allowlist, used everywhere), display.js (captions, voice
 │   │                     players), toolbar.js, and the editor (editor.js) with one file per feature: selection,
 │   │                     styles (colors, size, font, palettes), history (undo/redo), commands (toolbar buttons),
-│   │                     wheel (a box in any color), lists, links, clipboard (select all, cut, copy, paste, translate), reorder (hold and drag the tools) + reorder-panel (the list of tools meanwhile),
+│   │                     wheel (any color for boxes, highlighter and text), lists, links, clipboard (select all, cut, copy, paste, translate), reorder (hold and drag the tools) + reorder-panel (the list of tools meanwhile),
 │   │                     photos, insert (at the cursor)
+│   ├── color-wheel.js    The color wheel (hue, saturation, brightness) shared by the editor and the background colors
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): pages, tags, photos, backup
 │   ├── backup.js         Automatic backup (Android): copies the data to a file chosen once, e.g. on Google Drive
 │   ├── voice.js          Voice recording for the editor (microphone, recording bar)
 │   ├── lock.js           PIN lock: hash, lock screen, when to lock (Settings → Security)
 │   ├── components.js     Screen registry (pages) and shared pieces: page card and list, notice, dialog, esc()
 │   ├── pages/            One screen per file (home, page, pages, favorites…) or folder: new/ (create/edit, background
-│   │                     picker) and settings/ (index + one file per section)
+│   │                     picker and its colors) and settings/ (index + one file per section)
 │   └── app.js            Navigation, header, language and theme — loaded last, ties it all together
 ├── assets/
 │   ├── icon/             Logo (light and dark) shown in the interface; source of the app icon
-│   ├── backgrounds/      Illustrated page backgrounds (SVG)
+│   ├── backgrounds/      Illustrated page backgrounds (SVG) and framed ones (a 3:4 WebP picture)
 │   └── samples/          Illustrations of the sample pages (SVG)
 ├── scripts/check.js      Standard check (loose values, text in both languages, version)
 ├── tests/

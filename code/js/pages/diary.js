@@ -22,11 +22,11 @@ pages.diary = {
     return `<div class="panel book-wrap" id="book" data-prev="${prev ? esc(prev.id) : ''}" data-next="${next ? esc(next.id) : ''}">
       <article class="book ${noteBgClass(e.background)}"${noteBgAttr(e.background)}${noteColorAttr(e)} aria-live="polite">
         <button class="book-ribbon" id="book-mark" type="button" data-id="${esc(e.id)}">${I('bookmark')}</button>
-        <div class="book-date">${dateLong(fromIso(e.date))}</div>
+        ${noteFrameWrap(e.background, `<div class="book-date">${dateLong(fromIso(e.date))}</div>
         <div class="book-rule"></div>
         ${title ? `<h2 class="book-title">${esc(title)}</h2>` : ''}
         <div class="book-copy rich"${fontSizeAttr(e)}>${pageHtml(e)}</div>
-        ${e.images.length ? `<div class="photo-grid book-photos" id="book-photos">${photoGrid(e.images)}</div>` : ''}
+        ${e.images.length ? `<div class="photo-grid book-photos" id="book-photos">${photoGrid(e.images)}</div>` : ''}`, 'book-scroll')}
       </article></div>
       <div class="book-controls">${turn(prev, 'book.prev', 'backarrow')}<span class="page-num" aria-label="${tf('book.page', { n: i + 1, total: list.length })}">${i + 1} / ${list.length}</span>${turn(next, 'book.next', 'next')}</div>
       <div class="book-foot"><a class="text-link" href="#page/${encodeURIComponent(e.id)}">${t('book.open')}</a></div>`;

@@ -124,11 +124,16 @@ async function viewSettings() { return { ...VIEW_DEFAULT, ...(await store.getSet
 async function saveViewSettings(changes) { await store.setSetting('view', { ...(await viewSettings()), ...changes }); }
 
 /* ---- Note backgrounds (page.background: '' | preset | 'img:<imageId>') ---- */
-const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night', 'ocean', 'petals', 'roses', 'garden'];
+const NOTE_BACKGROUNDS = ['rose', 'peach', 'lemon', 'mint', 'sky', 'lavender', 'lined', 'dots', 'sunset', 'night', 'ocean', 'petals', 'roses', 'garden', 'coffee'];
+/* Framed backgrounds: a full-page picture. The page keeps the picture's shape (--frame-ratio) and the text scrolls
+   inside its empty middle (--frame-<name>-top / -bottom / -side), so the picture never moves or stretches. */
+const NOTE_FRAMED = ['coffee'];
 /** Name of a background, as shown to the user. */
 const bgName = bg => t(!bg ? 'bg.none' : bg.startsWith('img:') ? 'bg.image' : NOTE_BACKGROUNDS.includes(bg) ? 'bg.' + bg : 'bg.none');
 /** CSS classes for a background ('' for none). */
-const noteBgClass = bg => (!bg ? '' : bg.startsWith('img:') ? 'nb nb-image' : NOTE_BACKGROUNDS.includes(bg) ? 'nb nb-' + bg : '');
+const noteBgClass = bg => (!bg ? '' : bg.startsWith('img:') ? 'nb nb-image' : NOTE_BACKGROUNDS.includes(bg) ? 'nb nb-' + bg + (NOTE_FRAMED.includes(bg) ? ' nb-framed' : '') : '');
+/** `html` inside the scrolling window of a framed background (as is for the others). */
+const noteFrameWrap = (bg, html, cls = '') => (NOTE_FRAMED.includes(bg) ? `<div class="frame-window${cls ? ' ' + cls : ''}">${html}</div>` : html);
 /** Extra attribute marking an image background, loaded afterwards by hydrateNoteBackgrounds. */
 const noteBgAttr = bg => (bg && bg.startsWith('img:') ? ` data-bg-img="${esc(bg.slice(4))}"` : '');
 /** Attributes for the colors chosen for a page's background (bgTone: the drawing, bgPaper: the paper):

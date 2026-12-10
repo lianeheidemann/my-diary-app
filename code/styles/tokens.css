@@ -61,6 +61,13 @@
   --note-ocean-thumb: url("../assets/backgrounds/ocean.svg") 50% 100% / 260% auto no-repeat, #d6eeea;
   --note-petals-thumb: url("../assets/backgrounds/petals.svg") 48% 60% / 220% auto no-repeat, #f8ecea;
   --note-roses-thumb: url("../assets/backgrounds/roses-tr.svg") 70% 30% / 170% auto no-repeat, #fffdf7;
+  --note-coffee: url("../assets/backgrounds/coffee.webp") center / 100% 100% no-repeat, #fbf1e8;   /* framed: a full-page picture, 3:4 */
+  --note-coffee-thumb: url("../assets/backgrounds/coffee.webp") 88% 86% / 300% auto no-repeat, #fbf1e8;
+  --note-coffee-card: url("../assets/backgrounds/coffee.webp") center 40% / 100% auto no-repeat, #fbf1e8;   /* list cards: a band of the empty middle */
+  --frame-ratio: 3 / 4;         /* shape of a framed background (its picture) */
+  --frame-coffee-top: 19%;      /* the empty middle of coffee.webp, where the text scrolls */
+  --frame-coffee-bottom: 42%;
+  --frame-coffee-side: 9%;
   --note-garden-thumb: url("../assets/backgrounds/garden-tl.svg") 20% 20% / 170% auto no-repeat, #fffefc;
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */

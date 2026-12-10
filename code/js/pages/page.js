@@ -20,7 +20,7 @@ pages.page = {
       <p class="eyebrow">${cap(fmt(d, { weekday: 'long' }))} · ${dateLong(d)}</p>
       <h2 class="page-view-title">${esc(pageTitle(e))}</h2>
       ${tagLinks(e.tags, tags)}
-      <div${fontSizeAttr(e)} class="page-view-body rich${e.background ? ' note-surface ' + noteBgClass(e.background) : ''}"${noteBgAttr(e.background)}${noteColorAttr(e)}>${pageHtml(e)}</div>
+      <div${fontSizeAttr(e)} class="page-view-body rich${e.background ? ' note-surface ' + noteBgClass(e.background) : ''}"${noteBgAttr(e.background)}${noteColorAttr(e)}>${noteFrameWrap(e.background, pageHtml(e))}</div>
       ${e.images.length ? `<div class="photo-grid" id="r-photos">${photoGrid(e.images)}</div>` : ''}
       <div class="page-view-actions">
         <button class="btn" id="fav" type="button" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'} ${t(e.favorite ? 'page.unfavorite' : 'action.favorite')}</button>
