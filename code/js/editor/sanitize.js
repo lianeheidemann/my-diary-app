@@ -14,7 +14,8 @@
      a[href="http(s)://…"]  — a link; always opens outside the app (target="_blank" rel="noopener noreferrer")
      lists inside lists      — sub-items (a smaller bullet, more indented)
      span[data-hl="<name>"] / span[data-color="<name>"]  — highlighter / text color, only names from
-                               RICH_HIGHLIGHTS / RICH_COLORS (the colors themselves are tokens in tokens.css)
+                               RICH_HIGHLIGHTS / RICH_COLORS (the colors themselves are tokens in tokens.css),
+                               or "#rrggbb" chosen on the wheel (richBoxColors shows it)
      span[data-fs="<size>"] / span[data-font="<font>"]  — size / font of a snippet (RICH_SIZES / RICH_FONTS)
      blockquote, hr          — quote and divider line
      data-indent="1"…"4" on div, p, blockquote  — indent outside lists
@@ -95,12 +96,12 @@ function sanitizeHtml(html) {
       }
       if (n.tagName === 'SPAN' && n.hasAttribute('data-cap')) continue;          // caption on screen: kept in img[data-caption]
       if (n.tagName === 'SPAN' && (n.hasAttribute('data-fig') || n.hasAttribute('data-voice'))) { walk(n, dst); continue; }
-      if (n.tagName === 'SPAN') {                      // highlighter / text color: known names only
+      if (n.tagName === 'SPAN') {                      // highlighter / text color: known names or "#rrggbb" 
         const hl = n.getAttribute('data-hl'), color = n.getAttribute('data-color');
         const fs = n.getAttribute('data-fs'), font = n.getAttribute('data-font');
         const span = document.createElement('span');
-        if (RICH_HIGHLIGHTS.includes(hl)) span.setAttribute('data-hl', hl);
-        if (RICH_COLORS.includes(color)) span.setAttribute('data-color', color);
+        if (RICH_HIGHLIGHTS.includes(hl) || RICH_BOX_COLOR.test(hl)) span.setAttribute('data-hl', hl.toLowerCase());
+        if (RICH_COLORS.includes(color) || RICH_BOX_COLOR.test(color)) span.setAttribute('data-color', color.toLowerCase());
         if (RICH_SIZES.includes(fs)) span.setAttribute('data-fs', fs);
         if (RICH_FONTS.includes(font)) span.setAttribute('data-font', font);
         if (!span.attributes.length) { walk(n, dst); continue; }

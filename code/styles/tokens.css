@@ -182,6 +182,7 @@
   --rich-indent: 2em;         /* one indent step outside lists */
   --quote-bar: 3px;
   --box-custom-mix: 40%;      /* a highlight box in a chosen color: that much color over the paper */
+  --hl-custom-mix: 60%;       /* a highlighter in a chosen color: that much color, the paper shows through the rest */
   --box-custom-default: #8e6bd8; /* first color of the color wheel */
   --color-wheel: radial-gradient(circle closest-side, #ffffff, rgba(255, 255, 255, 0)),
     conic-gradient(from 90deg, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000); /* hue = angle, saturation = distance */

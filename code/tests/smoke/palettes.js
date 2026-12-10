@@ -24,7 +24,7 @@ module.exports = async browser => {
     await page.keyboard.type('Buy perfume tomorrow without fail');
     await select(4, 11);
     await page.click('[data-cmd="highlight"]');
-    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 6, 'the highlighter opens 5 colors + "none"');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 7, 'the highlighter opens 5 colors + "none" + the color wheel');
     await page.click('.swatch[data-paint="yellow"]');
     expect(await page.$eval('.tool-palette', p => p.hidden), 'the palette closes after choosing');
     expect((await page.$eval('#f-body [data-hl="yellow"]', s => s.textContent).catch(() => '')) === 'perfume', 'the selection gets the yellow highlighter');
@@ -36,7 +36,7 @@ module.exports = async browser => {
     expect((await page.$$('#f-body [data-hl]')).length === 1 && !!(await page.$('#f-body [data-hl="green"]')), 'a new color replaces the old one');
     await select(21, 33);
     await page.click('[data-cmd="color"]');
-    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 7, 'text color opens 6 colors + "default"');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 8, 'text color opens 6 colors + "default" + the color wheel');
     await page.click('.swatch[data-paint="red"]');
     expect((await page.$eval('#f-body [data-color="red"]', s => s.textContent).catch(() => '')) === 'without fail', 'the selection gets the red color');
     expect(!(await page.$('#f-body [style]')), 'no inline styles stay in the text');
@@ -44,10 +44,39 @@ module.exports = async browser => {
     await page.click('[data-cmd="highlight"]');
     await page.click('.swatch[data-paint=""]');
     expect(!(await page.$('#f-body [data-hl]')), '"No highlight" removes it');
+    // any color on the wheel: highlighter on "Buy", text color on "tomorrow"
+    const wheelPick = async (cmd, fx, fy) => {
+      await page.click(`[data-cmd="${cmd}"]`);
+      await page.click('.swatch[data-paint="wheel"]');
+      const r = await (await page.$('.tool-palette .color-wheel')).boundingBox();
+      await page.mouse.click(r.x + r.width * fx, r.y + r.height * fy);
+      await page.click('.tool-palette [data-wheel="apply"]');
+    };
+    await select(0, 3);
+    await wheelPick('highlight', 0.95, 0.5);                          // red side of the wheel
+    const hl = await page.$eval('#f-body [data-hl^="#"]', s => [s.textContent, s.dataset.hl, getComputedStyle(s).backgroundColor]).catch(() => []);
+    expect(hl[0] === 'Buy' && /^#[0-9a-f]{6}$/.test(hl[1]) && hl[2] !== 'rgba(0, 0, 0, 0)', `the wheel highlights in any color (${hl})`);
+    await select(12, 20);
+    await wheelPick('color', 0.5, 0.95);                              // blue side of the wheel
+    const tc = await page.$eval('#f-body [data-color^="#"]', s => [s.textContent, s.dataset.color, getComputedStyle(s).color]).catch(() => []);
+    expect(tc[0] === 'tomorrow' && /^#[0-9a-f]{6}$/.test(tc[1]) && /rgb\(\d+, \d+, (1[5-9]\d|2\d\d)\)/.test(tc[2]), `the wheel colors the text in any color (${tc})`);
+    await select(0, 3);
+    await page.click('[data-cmd="highlight"]');
+    await page.click('.swatch[data-paint="wheel"]');
+    expect((await page.$eval('.tool-palette .color-wheel', w => w.getAttribute('aria-valuetext'))) === hl[1], 'the wheel starts from the color at the cursor');
+    await page.click('.tool-palette [data-wheel="back"]');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch[data-hl]')).length === 5, 'Back returns to the highlighter colors');
+    await page.click('.swatch[data-paint="yellow"]');
+    expect((await page.$$('#f-body [data-hl]')).length === 1 && !!(await page.$('#f-body [data-hl="yellow"]')), 'a named color replaces a wheel color');
+    await page.click('[data-history="undo"]');
+    expect(!!(await page.$('#f-body [data-hl^="#"]')), 'undo brings the wheel color back');
     await page.click('#save');
     await page.waitForSelector('#f-body', { state: 'detached' });
     const body = await page.evaluate(async () => (await store.listPages())[0].body);
     expect(body.includes('<span data-color="red">without fail</span>'), `the color is saved by name: ${body}`);
+    expect(body.includes(`<span data-hl="${hl[1]}">Buy</span>`) && body.includes(`<span data-color="${tc[1]}">tomorrow</span>`) && !body.includes('style'), `wheel colors are saved as #rrggbb: ${body}`);
+    const hex = await page.evaluate(() => sanitizeHtml('<span data-hl="#ABCDEF">a</span><span data-color="#12345">b</span><span data-color="#00ff00" style="x">c</span>'));
+    expect(hex === '<span data-hl="#abcdef">a</span>b<span data-color="#00ff00">c</span>', `the sanitizer keeps only #rrggbb: ${hex}`);
     const clean = await page.evaluate(() => sanitizeHtml('<span data-hl="yellow" style="color:red">a</span><span data-color="evil" onclick="x()">b</span><span data-hl="gold">c</span>'));
     expect(clean === '<span data-hl="yellow">a</span>bc', `the sanitizer keeps only known color names: ${clean}`);
     await context.close();
