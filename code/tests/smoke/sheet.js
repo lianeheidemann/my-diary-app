@@ -23,8 +23,13 @@ module.exports = async browser => {
     await page.goto(`${INDEX}#home`);
     await page.evaluate(z => localStorage.setItem('zoom', z), String(zoom));
     await page.reload();
+    const lit = () => page.$eval('[data-nav][aria-current=page]', a => a.dataset.nav);
+    await page.goto(`${INDEX}#new/demo-1`);
+    await page.waitForSelector('#f-body');
+    expect((await lit()) === 'pages', 'editing a page lights Pages in the bottom bar');
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#f-body');
+    expect((await lit()) === 'diary', 'a new page lights Diary in the bottom bar');
     // the date line: short text with a pencil, following the date input
     await page.fill('#f-date', '2026-01-05');
     expect((await page.textContent('#f-date-text')) === 'Jan 5, 2026', 'the date line shows the chosen date as text');

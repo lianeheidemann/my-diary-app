@@ -72,7 +72,7 @@ async function render() {
   document.getElementById('main').innerHTML =
     `<header class="topbar"><div class="title-row">${back}<div class="title-text"><p class="eyebrow">${p.sub ? t(p.sub) : ''}</p>${title}</div></div><div class="top-actions">${actions}</div></header>${body}`;
 
-  const navKey = p.nav || key;
+  const navKey = (typeof p.nav === 'function' ? p.nav(param) : p.nav) || key;   // the bottom-bar item lit for this screen
   document.querySelectorAll('[data-nav]').forEach(a => {
     const on = a.dataset.nav === navKey;
     a.classList.toggle('active', on);

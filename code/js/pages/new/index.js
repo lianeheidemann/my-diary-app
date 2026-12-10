@@ -5,7 +5,7 @@
 pages.new = {
   title: id => (id ? 'edit.title' : 'new.title'),
   sub: '',
-  nav: 'diary',
+  nav: id => (id ? 'pages' : 'diary'),   // editing a page belongs to Pages; a new page to the Diary
   back: id => (id ? '#page/' + encodeURIComponent(id) : '#home'),
   actions: () => `<button class="primary" id="save" type="button">${t('action.save')}</button>`,
 

@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.2] - 2026-12-10
+
+### Changed
+- **Edit page lights Pages** in the bottom bar (it showed Diary). A new page still belongs to the Diary.
+
 ## [2.12.1] - 2026-12-10
 
 ### Changed
