@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.3] - 2026-12-10
+
+### Fixed
+- **Tags, the date and the buttons stay crisp on picture backgrounds**: the white glow is now only on the title and the text; the date and Tags ▾ sit on a soft paper pill.
+
 ## [2.12.2] - 2026-12-10
 
 ### Changed

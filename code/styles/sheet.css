@@ -10,7 +10,11 @@
 .sheet.nb{border-color:var(--line)}
 
 /* Pictures under the text: a soft paper halo keeps the letters readable where they pass over the drawing */
-.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden){text-shadow:0 0 var(--space-1) var(--note-paper),0 0 var(--space-2) var(--note-paper)}
+.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden) :is(.sheet-title,.rich,.book-date,.book-title){text-shadow:0 0 var(--space-1) var(--note-paper),0 0 var(--space-2) var(--note-paper)}
+/* The date, "Tags ▾" and the page view's date stay crisp: dark text on a soft paper pill instead of a glow */
+.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden) :is(.sheet-date,.sheet-tags-btn,.eyebrow){width:fit-content;padding:0 var(--space-2);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--note-paper) var(--sheet-pill-mix),transparent)}
+.sheet .page-tags{text-shadow:none}
+.sheet.page-view .eyebrow{color:var(--ink)}
 
 /* ---- Editor sheet (#new) ---- */
 .sheet-form{display:block}
@@ -18,14 +22,14 @@
 .sheet-head{min-height:var(--control-h-sm);flex-wrap:wrap;row-gap:0}
 .sheet-head-end{margin-left:auto;display:flex;align-items:center;gap:var(--space-1);min-width:0}
 /* Tags, like a notes app's categories: "Tags ▾" in the date line opens the chips under it */
-.sheet-tags-btn{display:inline-flex;align-items:center;gap:var(--space-1);min-width:0;max-width:var(--sheet-tags-max);min-height:var(--control-h-sm);padding:0 var(--space-2);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--muted);font:inherit;font-size:var(--text-base);cursor:pointer}
+.sheet-tags-btn{display:inline-flex;align-items:center;gap:var(--space-1);min-width:0;max-width:var(--sheet-tags-max);min-height:var(--control-h-sm);padding:0 var(--space-2);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--ink);font:inherit;font-size:var(--text-base);cursor:pointer}
 .sheet-tags-btn span{min-width:var(--sheet-tags-min);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet-tags-btn .ico{flex:none;width:var(--icon-sm);height:var(--icon-sm)}
 .sheet-tags-btn[aria-expanded="true"] .ico:last-child{transform:rotate(180deg)}
 .sheet-tags-btn:focus-visible{outline:var(--border-width-strong) solid var(--accent)}
 .sheet-tags-panel{padding:var(--space-3);border:var(--border);border-radius:var(--radius-lg);background:var(--surface);text-shadow:none}
 .sheet-tags-panel[hidden]{display:none}
-.sheet-date{position:relative;display:inline-flex;white-space:nowrap;align-items:center;gap:var(--space-2);color:var(--muted);font-size:var(--text-base);cursor:pointer}
+.sheet-date{position:relative;display:inline-flex;white-space:nowrap;align-items:center;gap:var(--space-2);color:var(--ink);font-size:var(--text-base);cursor:pointer}
 .sheet-date .ico{width:var(--icon-sm);height:var(--icon-sm)}
 /* The real date input lies on top, invisible: a tap anywhere on the line opens the system date picker */
 .sheet-date-input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}

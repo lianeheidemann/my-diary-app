@@ -220,6 +220,7 @@
   --sheet-pad: var(--space-5);
   --sheet-tags-max: 160px; /* the "Tags ▾" button in the date line (longer lists are cut with …) */
   --sheet-tags-min: 36px;  /* room for the word "Tags" before the line wraps */
+  --sheet-pill-mix: 80%;   /* the paper pill under the date and "Tags ▾" on picture backgrounds */
   /* The theme's text colors, for parts of a sheet that keep the theme on any paper (.sheet-extras) */
   --ink-theme: var(--ink);
   --muted-theme: var(--muted);
