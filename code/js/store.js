@@ -27,7 +27,7 @@ const store = (() => {
     .map(k => ({ id: 'tag-' + k, name: '', nameKey: 'tag.' + k }));
   /* Samples: each one shows different formatting (the HTML lives in js/i18n/en.js and pt.js, demo.b1…b5, in both languages). */
   const SAMPLE_LOOK = {
-    'demo-1': { bodyKey: 'demo.b1' },                                        // bold, bullets, italic quote
+    'demo-1': { bodyKey: 'demo.b1', background: 'ocean' },                   // bold, bullets, italic quote, under-the-sea paper
     'demo-2': { bodyKey: 'demo.b2', background: 'lined' },                   // checklist, underline
     'demo-3': { bodyKey: 'demo.b3', background: 'lemon' },                   // numbered list, strikethrough
     'demo-4': { bodyKey: 'demo.b4', background: 'lavender', fontSize: 16 },  // centered quote, larger text

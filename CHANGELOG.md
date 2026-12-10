@@ -2,6 +2,14 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.1] - 2026-12-10
+
+### Changed
+- The newest sample page ("Thoughts on the tech event") uses the **Under the sea** paper, with the fish. Samples you edited keep their own background.
+
+### Fixed
+- The toolbar order test waits for the order to be saved (it failed on slower machines).
+
 ## [2.10.0] - 2026-12-10
 
 ### Added

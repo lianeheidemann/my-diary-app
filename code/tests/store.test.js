@@ -156,7 +156,9 @@ const tests = {
     assert.equal(Object.keys((await store.exportAll()).images).includes(img), true);
     await store.savePage({ id: e.id, background: 'mint' });            // switching to a preset deletes the old image
     assert.equal(await store.getImage(img), null);
-    assert.equal((await store.getPage('demo-1')).background, '');      // pages without one get ''
+    const plain = await store.savePage({ date: '2026-12-11', body: 'y' });
+    assert.equal((await store.getPage(plain.id)).background, '');     // pages without one get ''
+    assert.equal((await store.getPage('demo-1')).background, 'ocean'); // the newest sample is under the sea
   },
   async 'backup: export and import on another device'() {
     const a = freshStore();
