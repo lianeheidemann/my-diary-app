@@ -185,6 +185,9 @@
     conic-gradient(from 90deg, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000); /* hue = angle, saturation = distance */
   --color-wheel-size: 168px;  /* the wheel of the color picker */
   --color-wheel-knob: 22px;   /* the ring that marks the chosen point */
+  --wiggle-angle: 4deg;       /* toolbar tools while they can be reordered */
+  --wiggle-duration: .28s;
+  --drag-scale: 1.18;         /* the tool being dragged */
   --voice-player-w: 420px;    /* widest audio player in the text */
   --note-night-solid: #1f2340; /* solid color of "night" (bars drawn over that paper) */           /* side bar of a quote and of a highlight box */
   --book-min-h: 480px;

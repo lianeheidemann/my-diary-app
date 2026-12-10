@@ -1,5 +1,5 @@
 /* Inline styles of the editor: highlighter, text color, size and font of a snippet, clear formatting, and the
-   palette row that chooses them (also used for highlight boxes, with the color wheel for a box in any color).
+   palette row that chooses them (also used for highlight boxes; the color wheel is in wheel.js).
    execCommand writes alignment and colors as style="…"; they are kept as data-align / data-hl / data-color / data-fs /
    data-font (the only forms the sanitizer allows). Spans left without any of them are unwrapped.
    Adds to `ed`: normalizeStyles, toStyles, styled, paint, clearFormat, openPalette. */
@@ -76,58 +76,9 @@ function richInstallStyles(ed) {
     palette.setAttribute('aria-label', t(RICH_PALETTE_LABEL[kind]));
     palette.innerHTML = richPaletteHtml(kind);
     palette.hidden = false;
-    if (kind === 'wheel') startWheel();
+    if (kind === 'wheel') ed.startWheel();
   };
 
-  /* The color wheel of highlight boxes. */
-  let pick = { h: 0, s: 0, v: 1 };
-  const showPick = () => {
-    const wheel = palette.querySelector('.color-wheel');
-    if (!wheel) return;
-    const hex = richHsvToHex(pick.h, pick.s, pick.v), a = pick.h * Math.PI / 180;
-    palette.querySelector('.color-picker').style.setProperty('--box-custom', hex);
-    wheel.style.setProperty('--wheel-v', pick.v);
-    wheel.style.setProperty('--knob-x', (50 + 50 * pick.s * Math.cos(a)) + '%');
-    wheel.style.setProperty('--knob-y', (50 - 50 * pick.s * Math.sin(a)) + '%');
-    wheel.setAttribute('aria-valuenow', Math.round(pick.h));
-    wheel.setAttribute('aria-valuetext', hex);
-    palette.querySelector('[data-wheel="bright"]').value = Math.round(pick.v * 100);
-  };
-  const startWheel = () => {
-    const current = ed.nodeAtCaret()?.closest('[data-box="custom"]');
-    const color = current && el.contains(current) ? current.dataset.boxColor : '';
-    const start = RICH_BOX_COLOR.test(color || '') ? color : getComputedStyle(document.documentElement).getPropertyValue('--box-custom-default').trim();
-    pick = RICH_BOX_COLOR.test(start) ? richHexToHsv(start) : { h: 0, s: 0, v: 1 };
-    showPick();
-    const wheel = palette.querySelector('.color-wheel');
-    const fromPoint = ev => {
-      const r = wheel.getBoundingClientRect();
-      const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
-      pick.h = (Math.atan2(-dy, dx) * 180 / Math.PI + 360) % 360;
-      pick.s = Math.min(1, Math.hypot(dx, dy) / (r.width / 2));
-      showPick();
-    };
-    wheel.addEventListener('pointerdown', ev => { ev.preventDefault(); wheel.setPointerCapture?.(ev.pointerId); fromPoint(ev); });
-    wheel.addEventListener('pointermove', ev => { if (ev.buttons || ev.pointerType === 'touch') fromPoint(ev); });
-    wheel.addEventListener('keydown', ev => {
-      const step = { ArrowLeft: 10, ArrowDown: 10, ArrowRight: -10, ArrowUp: -10 }[ev.key];
-      if (!step) return;
-      ev.preventDefault();
-      pick.h = (pick.h + step + 360) % 360;
-      if (!pick.s) pick.s = 1;
-      showPick();
-    });
-    palette.querySelector('[data-wheel="bright"]').addEventListener('input', ev => { pick.v = ev.target.value / 100; showPick(); });
-  };
-  palette?.addEventListener('click', ev => {
-    const w = ev.target.closest('button[data-wheel]');
-    if (!w) return;
-    if (w.dataset.wheel === 'back') { ed.openPalette('box'); return; }
-    if (document.activeElement !== el) el.focus();
-    if (ed.history.pending) ed.record();
-    ed.setBox('custom', richHsvToHex(pick.h, pick.s, pick.v));
-    palette.hidden = true;
-  });
   palette?.addEventListener('click', ev => {
     const b = ev.target.closest('[data-paint]');
     if (!b) return;

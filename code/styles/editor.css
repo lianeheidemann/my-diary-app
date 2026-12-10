@@ -22,6 +22,17 @@
 .tool-more{flex:none;color:var(--accent);border-left:var(--border);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
 .tool-more[hidden]{display:none}
 .tool-group{display:flex;gap:var(--space-1);flex:none}
+.tool-group:empty{display:none}
+/* Reordering (hold a tool): the tools wiggle and can be dragged; Reset and Done replace the › arrow */
+.tool-reorder{display:none;flex:none;border-left:var(--border)}
+.toolbar.reordering .tool-reorder{display:flex}
+.toolbar.reordering .tool-more{display:none}
+.tool-reorder [data-reorder=done]{color:var(--accent)}
+.toolbar.reordering .tool-strip .tool{animation:tool-wiggle var(--wiggle-duration) ease-in-out infinite alternate;touch-action:none;cursor:grab}
+.toolbar.reordering .tool-strip .tool:nth-child(even){animation-delay:calc(var(--wiggle-duration) * -1)}
+.toolbar.reordering .tool-strip .tool.dragging{animation:none;transform:scale(var(--drag-scale));background:var(--accent-soft);color:var(--accent);box-shadow:var(--shadow-sm);cursor:grabbing}
+@keyframes tool-wiggle{from{transform:rotate(calc(var(--wiggle-angle) * -1))}to{transform:rotate(var(--wiggle-angle))}}
+@media(prefers-reduced-motion:reduce){.toolbar.reordering .tool-strip .tool{animation:none;outline:var(--border-width) dashed var(--accent-2)}}
 
 .size-select{width:auto;min-width:calc(var(--control-h) * 4)}
 

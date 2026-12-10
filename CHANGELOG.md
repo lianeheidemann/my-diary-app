@@ -2,6 +2,15 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-10
+
+### Added
+- **Highlight box in any color**: the box row has a color wheel. Choose the color on the wheel (and its brightness), see a preview, and tap Apply. The box has no title, like Simple box, and its color tints the paper so the text stays readable on light and dark pages.
+- **Reorder the toolbar**: hold a tool for a moment and the tools start to wiggle. Drag them to put the ones you use most first, then tap ✓ (or anywhere outside). The order is kept, also in backups; the ↺ button brings back the original order.
+
+### Fixed
+- The toolbar scroll test waits long enough on slower machines (the toolbar has more tools since 2.9.0).
+
 ## [2.9.0] - 2026-12-10
 
 ### Added
