@@ -1,15 +1,17 @@
 /* Links in the editor: pasted text stays plain (web addresses become links), and the Link button.
-   Adds to `ed`: toggleLink. */
+   Adds to `ed`: insertPasted (also used by the Paste button), toggleLink. */
 
 function richInstallLinks(ed) {
   const el = ed.el;
   // Paste as plain text: no foreign styles or markup; web addresses become links.
-  el.addEventListener('paste', ev => {
-    ev.preventDefault();
-    const text = (ev.clipboardData || window.clipboardData).getData('text/plain');
+  ed.insertPasted = text => {
     if (!text.match(RICH_URLS)) { ed.exec('insertText', text); return; }
     const html = esc(text).replace(RICH_URLS, m => { const href = linkHref(m); return href ? `<a href="${esc(href)}">${m}</a>` : m; }).replace(/\n/g, '<br>');
     ed.exec('insertHTML', html);
+  };
+  el.addEventListener('paste', ev => {
+    ev.preventDefault();
+    ed.insertPasted((ev.clipboardData || window.clipboardData).getData('text/plain'));
   });
 
   /* Inside a link the button removes it; on a selection or on a web address at the cursor it adds one

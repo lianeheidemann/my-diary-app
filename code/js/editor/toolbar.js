@@ -1,4 +1,4 @@
-/* Toolbar HTML of the editor (text style, colors, lists, alignment, indent and blocks), the undo/redo buttons,
+/* Toolbar HTML of the editor (clipboard, text style, colors, lists, alignment, indent and blocks), the undo/redo buttons,
    the palette rows and the sideways-scrolling tool strip. */
 
 /* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
@@ -12,16 +12,60 @@ const ALIGN_INFO = {
 const alignLabel = a => tf('tool.align', { name: t(ALIGN_INFO[a].name) });
 const alignButton = a => `<button class="tool" type="button" data-cmd="align" data-align="${a}" aria-label="${alignLabel(a)}" title="${alignLabel(a)}" aria-pressed="${a !== 'left'}">${I(ALIGN_INFO[a].icon)}</button>`;
 
-function richToolbar() {
+/* Clipboard group (first in the strip): the phone's floating selection menu is hidden by the app. */
+const RICH_CLIPBOARD_CMDS = ['selectAll', 'cut', 'copy', 'paste', 'translate'];
+/* Default order of the tools, in groups. The user can reorder them (reorder.js); the order is a setting. */
+const RICH_TOOL_GROUPS = [
+  { label: 'tool.clipboard', cmds: RICH_CLIPBOARD_CMDS },
+  { cmds: ['bold', 'italic', 'underline', 'strikeThrough'] },
+  { cmds: ['highlight', 'color', 'text', 'link', 'clear'] },
+  { cmds: ['list', 'numbered', 'checklist', 'align', 'outdent', 'indent'] },
+  { cmds: ['quote', 'box', 'divider'] },
+];
+
+/** Button HTML of every tool available here, by command (translate only in the Android app). */
+function richToolButtons() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   /* actions (no on/off state) */
   const act = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
-  return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">
-    <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
-    <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('text', 'tool.text', I('fontSize'))}${tool('link', 'tool.link', I('link'))}${act('clear', 'tool.clear', I('clearFormat'))}</span>
-    <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}${act('outdent', 'tool.outdent', I('outdent'))}${act('indent', 'tool.indent', I('indent'))}</span>
-    <span class="tool-group">${tool('quote', 'tool.quote', I('quote'))}${tool('box', 'tool.box', I('note'))}${act('divider', 'tool.divider', I('divider'))}</span></div>
+  const b = {
+    selectAll: act('selectAll', 'tool.selectAll', I('selectAll')), cut: act('cut', 'tool.cut', I('cut')),
+    copy: act('copy', 'tool.copy', I('copy')), paste: act('paste', 'tool.paste', I('paste')),
+    bold: tool('bold', 'tool.bold', 'B'), italic: tool('italic', 'tool.italic', '<i>I</i>'),
+    underline: tool('underline', 'tool.underline', '<u>U</u>'), strikeThrough: tool('strikeThrough', 'tool.strike', '<s>S</s>'),
+    highlight: tool('highlight', 'tool.highlight', I('highlighter')), color: tool('color', 'tool.color', I('textColor')),
+    text: tool('text', 'tool.text', I('fontSize')), link: tool('link', 'tool.link', I('link')), clear: act('clear', 'tool.clear', I('clearFormat')),
+    list: tool('list', 'attach.list', I('list')), numbered: tool('numbered', 'tool.numbered', I('listOrdered')),
+    checklist: tool('checklist', 'attach.checklist', I('checkbox')), align: alignButton('left'),
+    outdent: act('outdent', 'tool.outdent', I('outdent')), indent: act('indent', 'tool.indent', I('indent')),
+    quote: tool('quote', 'tool.quote', I('quote')), box: tool('box', 'tool.box', I('note')), divider: act('divider', 'tool.divider', I('divider')),
+  };
+  if (window.AndroidApp && typeof AndroidApp.translate === 'function') b.translate = act('translate', 'tool.translate', I('translate'));
+  return b;
+}
+
+/** The groups of commands to show: the saved order (richToolOrder, see reorder.js) or the default one. Tools the saved
+    order doesn't know go to their default group; unknown or unavailable ones are left out. */
+function richToolLayout(buttons, saved = richToolOrder) {
+  const placed = new Set();
+  const groups = RICH_TOOL_GROUPS.map((g, i) => {
+    const from = Array.isArray(saved) && Array.isArray(saved[i]) ? saved[i] : g.cmds;
+    return from.filter(c => typeof c === 'string' && buttons[c] && !placed.has(c) && placed.add(c));
+  });
+  RICH_TOOL_GROUPS.forEach((g, i) => g.cmds.forEach(c => { if (buttons[c] && !placed.has(c)) { placed.add(c); groups[i].push(c); } }));
+  return groups;
+}
+
+function richToolbar() {
+  const buttons = richToolButtons();
+  const groups = richToolLayout(buttons).map((cmds, i) => {
+    const label = RICH_TOOL_GROUPS[i].label;
+    return `<span class="tool-group"${label ? ` role="group" aria-label="${t(label)}"` : ''}>${cmds.map(c => buttons[c]).join('')}</span>`;
+  }).join('');
+  const edit = (what, label, icon) => `<button class="tool" type="button" data-reorder="${what}" aria-label="${t(label)}" title="${t(label)}">${I(icon)}</button>`;
+  return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">${groups}</div>
     <button class="tool tool-more" type="button" aria-label="${t('tool.more')}" title="${t('tool.more')}" hidden>${I('next')}</button>
+    <span class="tool-reorder">${edit('reset', 'tool.reorderReset', 'undo')}${edit('done', 'tool.reorderDone', 'check')}</span>
     <div class="tool-palette" role="group" hidden></div></div>`;
 }
 
@@ -32,7 +76,7 @@ function richHistory() {
 }
 
 /* The row under the toolbar: colors (highlighter, text color), size and font, or highlight boxes. */
-const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box' };
+const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box', wheel: 'box.pick' };
 const richSwatch = (value, attr, label, content, cls = '') => `<button class="swatch${cls}" type="button" data-paint="${value}" ${attr} aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
 /** Swatches of one palette: 'hl', 'color', 'text' (size and font) or 'box'. */
 function richPaletteHtml(kind) {
@@ -46,8 +90,10 @@ function richPaletteHtml(kind) {
       + '<span class="palette-gap" aria-hidden="true"></span>'
       + ['', ...RICH_FONTS].map(n => richSwatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
   }
+  if (kind === 'wheel') return richWheelHtml();
   return richSwatch('', '', 'box.none', I('close'))
-    + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('');
+    + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('')
+    + richSwatch('wheel', '', 'box.pick', '', ' swatch-wheel');
 }
 
 /* One row of tools; when they don't fit, the strip scrolls sideways and the arrow at the end shows the rest

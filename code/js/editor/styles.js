@@ -1,5 +1,5 @@
 /* Inline styles of the editor: highlighter, text color, size and font of a snippet, clear formatting, and the
-   palette row that chooses them (also used for highlight boxes).
+   palette row that chooses them (also used for highlight boxes; the color wheel is in wheel.js).
    execCommand writes alignment and colors as style="…"; they are kept as data-align / data-hl / data-color / data-fs /
    data-font (the only forms the sanitizer allows). Spans left without any of them are unwrapped.
    Adds to `ed`: normalizeStyles, toStyles, styled, paint, clearFormat, openPalette. */
@@ -76,7 +76,9 @@ function richInstallStyles(ed) {
     palette.setAttribute('aria-label', t(RICH_PALETTE_LABEL[kind]));
     palette.innerHTML = richPaletteHtml(kind);
     palette.hidden = false;
+    if (kind === 'wheel') ed.startWheel();
   };
+
   palette?.addEventListener('click', ev => {
     const b = ev.target.closest('[data-paint]');
     if (!b) return;
@@ -87,9 +89,10 @@ function richInstallStyles(ed) {
       const [what, name] = v.split(':');
       if (what === 'fs') ed.styled('fontSize', RICH_SIZE_CMD[name] || '3');
       else ed.styled('fontName', 'rich-' + (name || 'none'));
-    } else if (kind === 'box') ed.setBox(v);
+    } else if (kind === 'box' && v === 'wheel') { ed.openPalette('wheel'); return; }
+    else if (kind === 'box') ed.setBox(v);
     else ed.paint(kind, v);
     palette.hidden = true;
   });
-  palette?.addEventListener('mousedown', ev => ev.preventDefault());   // keep the selection
+  palette?.addEventListener('mousedown', ev => { if (!ev.target.closest('input')) ev.preventDefault(); });   // keep the selection (the brightness slider still needs it)
 }

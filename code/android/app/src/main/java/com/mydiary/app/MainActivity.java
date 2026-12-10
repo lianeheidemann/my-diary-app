@@ -20,7 +20,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /** Shows the interface (assets/index.html) full screen and passes the system's answers back to the helpers:
-    PageChromeClient (file picker, camera, microphone), TextFiles ("Save as"), AutoBackup, Biometric, Reminders.
+    PageChromeClient (file picker, camera, microphone), TextFiles ("Save as"), AutoBackup, Biometric, Reminders,
+    Clipboard. EditorWebView hides the system text-selection menu.
     WebBridge is what the page calls (window.AndroidApp); PageEvents replies to it. */
 public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
@@ -44,7 +45,7 @@ public class MainActivity extends Activity {
         // The WebView ignores padding on its content, so it sits inside a
         // container that receives the system bar insets.
         root = new FrameLayout(this);
-        webView = new WebView(this);
+        webView = new EditorWebView(this);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -60,7 +61,7 @@ public class MainActivity extends Activity {
         files = new TextFiles(this, events);
         autoBackup = new AutoBackup(this, events);
         reminders = new Reminders(this, events);
-        webView.addJavascriptInterface(new WebBridge(this, files, autoBackup, new Biometric(this, events), reminders), "AndroidApp");
+        webView.addJavascriptInterface(new WebBridge(this, files, autoBackup, new Biometric(this, events), reminders, new Clipboard(this)), "AndroidApp");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

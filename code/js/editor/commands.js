@@ -8,13 +8,18 @@ function richInstallCommands(ed) {
     const n = Math.max(0, Math.min(RICH_INDENT_MAX, (+b.dataset.indent || 0) + step));
     if (n) b.dataset.indent = n; else delete b.dataset.indent;
   });
-  ed.setBox = name => {
-    ed.parasAtSelection().forEach(b => { if (name) b.dataset.box = name; else delete b.dataset.box; });
+  /** Highlight box on the selected paragraphs; name '' removes it, 'custom' takes a '#rrggbb' color. */
+  ed.setBox = (name, color = '') => {
+    ed.parasAtSelection().forEach(b => {
+      if (name) b.dataset.box = name; else delete b.dataset.box;
+      if (name === 'custom') b.dataset.boxColor = color; else delete b.dataset.boxColor;
+    });
     ed.changed(true);
   };
   /** After every change; `step`: a toolbar action, kept as its own undo step (typing is grouped). */
   ed.changed = (step = false) => {
     ed.normalizeStyles();
+    richBoxColors(el);                        // normalizeStyles removed the box colors (inline)
     el.querySelectorAll('ul[data-type="checklist"] ul:not([data-type])').forEach(u => { u.dataset.type = 'checklist'; });
     if (!el.textContent.trim() && !el.querySelector('li, img, hr, audio')) el.innerHTML = '';   // lets the placeholder show again
     ed.syncState();
@@ -31,6 +36,7 @@ function richInstallCommands(ed) {
   };
   ed.syncState = () => {
     showAlign(ed.alignAtCaret());
+    ed.syncClipboard?.();
     const list = ed.listAtCaret();
     const ul = list && list.tagName === 'UL' ? list : null;
     toolbar.querySelectorAll('[data-cmd][aria-pressed]').forEach(b => {
@@ -60,6 +66,7 @@ function richInstallCommands(ed) {
     if (document.activeElement !== el) el.focus();
     if (ed.history.pending) ed.record();
     const cmd = b.dataset.cmd;
+    if (RICH_CLIPBOARD_CMDS.includes(cmd)) { ed.clipboard(cmd); return; }
     const photoId = cmd === 'align' && ed.chosen && ed.chosen.isConnected ? ed.chosen.dataset.img : '';
     if (photoId) {                                                  // a photo is selected: align its paragraph
       const r = document.createRange();

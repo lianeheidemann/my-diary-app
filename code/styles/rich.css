@@ -88,6 +88,12 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 /* one box over several paragraphs: same kind in a row joins (title only on the first) */
 .rich [data-box=plain],.swatch[data-box=plain]{--box-bg:var(--hl-green);--box-bar:var(--tc-green);--box-bar-ink:var(--hl-ink)}
 .rich [data-box=plain]::before{content:none}
+/* A box in a color chosen on the wheel: --box-custom is set by richBoxColors; the color tints the paper, so the text
+   (--hl-ink) stays readable on light and dark paper. Consecutive boxes join only with the same color (data-box-join). */
+.rich [data-box=custom],.swatch[data-box=custom]{--box-bg:color-mix(in srgb, var(--box-custom) var(--box-custom-mix), transparent);--box-bar:var(--box-custom)}
+.rich [data-box=custom]::before{content:none}
+.rich [data-box=custom][data-box-join]{margin-top:calc(var(--space-3) * -1);padding-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.rich [data-box=custom]:has(+[data-box-join]){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
 .rich [data-box=reminder]+[data-box=reminder],.rich [data-box=idea]+[data-box=idea],.rich [data-box=gratitude]+[data-box=gratitude],.rich [data-box=plain]+[data-box=plain]{margin-top:calc(var(--space-3) * -1);padding-top:0;border-top-left-radius:0;border-top-right-radius:0}
 .rich [data-box=reminder]+[data-box=reminder]::before,.rich [data-box=idea]+[data-box=idea]::before,.rich [data-box=gratitude]+[data-box=gratitude]::before{content:none}
 .rich [data-box=reminder]:has(+[data-box=reminder]),.rich [data-box=idea]:has(+[data-box=idea]),.rich [data-box=gratitude]:has(+[data-box=gratitude]),.rich [data-box=plain]:has(+[data-box=plain]){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}

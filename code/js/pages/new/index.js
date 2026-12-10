@@ -21,6 +21,7 @@ pages.new = {
       <input id="${inputId}" class="visually-hidden" type="file" accept="image/*"${capture ? ' capture="environment"' : ' multiple'}>`;
     const images = e ? e.images : [];
     const tags = await store.listTags();
+    await richLoadToolOrder();                          // the user's order of the toolbar tools
     const chosen = new Set(e ? e.tags : []);
     const bg = e ? e.background : '';
     const tagChip = tag => `<button class="chip${chosen.has(tag.id) ? ' selected' : ''}" type="button" data-tag="${esc(tag.id)}" aria-pressed="${chosen.has(tag.id)}">${esc(tagName(tag))}</button>`;

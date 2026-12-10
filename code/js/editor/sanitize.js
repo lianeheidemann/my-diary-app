@@ -19,6 +19,8 @@
      blockquote, hr          — quote and divider line
      data-indent="1"…"4" on div, p, blockquote  — indent outside lists
      data-box="<name>" on div, p, blockquote  — highlight box (RICH_BOXES: reminder, idea, gratitude, plain)
+     data-box="custom" + data-box-color="#rrggbb"  — highlight box in a color chosen on the wheel (no title;
+                               richBoxColors shows the color)
    No other attribute survives, so scripts, event handlers, javascript: links and outside images can never
    get in, whether the HTML comes from the editor, a paste or an imported backup. */
 
@@ -41,6 +43,8 @@ const richAlign = n => { const a = n.getAttribute('data-align') || (n.style && n
 const RICH_IMG_ID = /^img-[a-z0-9]+-[a-z0-9]+$/;
 const RICH_IMG_WIDTHS = ['small', 'medium'];   // + large (no attribute)
 const RICH_CAPTION_MAX = 200;
+/** Color of a highlight box chosen on the wheel. */
+const RICH_BOX_COLOR = /^#[0-9a-f]{6}$/i;
 /* Highlighter and text colors: names only (CSS: .rich [data-hl=…] / [data-color=…], tokens --hl-… / --tc-…). */
 const RICH_HIGHLIGHTS = ['yellow', 'green', 'pink', 'blue', 'orange'];
 const RICH_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'pink'];
@@ -114,6 +118,8 @@ function sanitizeHtml(html) {
         const indent = n.getAttribute('data-indent'), box = n.getAttribute('data-box');
         if (/^[1-9]$/.test(indent || '') && +indent <= RICH_INDENT_MAX) el.setAttribute('data-indent', indent);
         if (RICH_BOXES.includes(box)) el.setAttribute('data-box', box);
+        const boxColor = n.getAttribute('data-box-color') || '';
+        if (box === 'custom' && RICH_BOX_COLOR.test(boxColor)) { el.setAttribute('data-box', 'custom'); el.setAttribute('data-box-color', boxColor.toLowerCase()); }
       }
       walk(n, el);
       dst.appendChild(el);

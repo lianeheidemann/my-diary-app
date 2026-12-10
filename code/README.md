@@ -49,7 +49,8 @@ code/
 │   ├── editor/           Rich text: sanitize.js (HTML allowlist, used everywhere), display.js (captions, voice
 │   │                     players), toolbar.js, and the editor (editor.js) with one file per feature: selection,
 │   │                     styles (colors, size, font, palettes), history (undo/redo), commands (toolbar buttons),
-│   │                     lists, links, photos, insert (at the cursor)
+│   │                     wheel (a box in any color), lists, links, clipboard (select all, cut, copy, paste, translate), reorder (hold and drag the tools),
+│   │                     photos, insert (at the cursor)
 │   ├── store.js          Data on the device (IndexedDB, localStorage fallback): pages, tags, photos, backup
 │   ├── backup.js         Automatic backup (Android): copies the data to a file chosen once, e.g. on Google Drive
 │   ├── voice.js          Voice recording for the editor (microphone, recording bar)
@@ -106,9 +107,10 @@ code/
 ## Android-only parts (`android/`)
 
 - `MainActivity.java`: opens the interface full screen, handles the back button, the system bars and content protection, and passes the system's answers (activity results, permissions) to the classes below.
-- `WebBridge.java`: what the page calls (`window.AndroidApp`): `setTheme(theme)` (bar colors), `saveFile(name, type, content)`, automatic backup (`chooseAutoBackup`, `writeAutoBackup`, `getAutoBackup`, `stopAutoBackup`), daily reminder (`setReminder`, `cancelReminder`, `getReminder`), lock (`setSecure`, `canUseBiometric`, `biometric`).
+- `WebBridge.java`: what the page calls (`window.AndroidApp`): `setTheme(theme)` (bar colors), `saveFile(name, type, content)`, automatic backup (`chooseAutoBackup`, `writeAutoBackup`, `getAutoBackup`, `stopAutoBackup`), daily reminder (`setReminder`, `cancelReminder`, `getReminder`), lock (`setSecure`, `canUseBiometric`, `biometric`), editor clipboard (`copyText`, `readClipboard`, `translate`).
 - `PageEvents.java`: replies to the page (`window.onAndroidFileSaved(ok)`, `onAndroidAutoBackup`, `onAndroidReminder`, `onAndroidBiometric`, `onAndroidPause`…).
 - `PageChromeClient.java`: file picker and camera for `<input type="file">`, microphone for voice recordings. `TextFiles.java`: system "Save as" and writing files. `AutoBackup.java`, `Biometric.java`, `Reminders.java` (with `ReminderReceiver.java`, which schedules and shows the notification).
+- `EditorWebView.java`: the app's WebView without the phone's floating text-selection menu (the editor's toolbar has those buttons). `Clipboard.java`: copy, paste and translate for those buttons.
 - `CameraPhotoProvider.java`: hands the camera app a temporary file for the photo.
 - `res/`: app icon (quill and book over a pink gradient), bar colors and the name "My Diary".
 - Gradle copies `index.html`, `styles/`, `js/` and `assets/` into the APK on every build.

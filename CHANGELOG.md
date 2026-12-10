@@ -2,6 +2,31 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.1] - 2026-12-10
+
+### Changed
+- The newest sample page ("Thoughts on the tech event") uses the **Under the sea** paper, with the fish. Samples you edited keep their own background.
+
+### Fixed
+- The toolbar order test waits for the order to be saved (it failed on slower machines).
+
+## [2.10.0] - 2026-12-10
+
+### Added
+- **Highlight box in any color**: the box row has a color wheel. Choose the color on the wheel (and its brightness), see a preview, and tap Apply. The box has no title, like Simple box, and its color tints the paper so the text stays readable on light and dark pages.
+- **Reorder the toolbar**: hold a tool for a moment and the tools start to wiggle. Drag them to put the ones you use most first, then tap ✓ (or anywhere outside). The order is kept, also in backups; the ↺ button brings back the original order.
+
+### Fixed
+- The toolbar scroll test waits long enough on slower machines (the toolbar has more tools since 2.9.0).
+
+## [2.9.0] - 2026-12-10
+
+### Added
+- Editor toolbar: **Select all, Cut, Copy, Paste and Translate** buttons, first in the toolbar. Cut, Copy and Translate turn on when text is selected; Translate opens the phone's translator.
+
+### Changed
+- Selecting text in the editor no longer shows the phone's floating menu over the text; the toolbar buttons replace it (the selection handles stay).
+
 ## [2.8.3] - 2026-12-08
 
 ### Changed

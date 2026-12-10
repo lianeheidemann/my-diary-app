@@ -61,13 +61,33 @@ module.exports = async browser => {
     await page.click('[data-cmd="quote"]');
     expect(!(await body()).includes('blockquote'), 'quote again removes it');
     await page.click('[data-cmd="box"]');
-    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 5, 'the box row has reminder, idea, gratitude, a simple box and none');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 6, 'the box row has reminder, idea, gratitude, a simple box, none and the color wheel');
     await page.click('.swatch[data-paint="idea"]');
     expect((await body()).includes('data-box="idea"'), 'highlight box');
     const label = await page.$eval('#f-body [data-box="idea"]', e => getComputedStyle(e, '::before').content);
     expect(label === `"Idea"`, `the box shows its title (${label})`);
     const noteLabel = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--box-label-gratitude').trim());
     expect(noteLabel === `"Note"`, `the pink box is titled Note (${noteLabel})`);
+    // a box in any color: the wheel, brightness and Apply
+    await page.click('[data-cmd="box"]');
+    await page.click('.swatch[data-paint="wheel"]');
+    await page.waitForSelector('.tool-palette:not([hidden]) .color-wheel');
+    const wb = await (await page.$('.color-wheel')).boundingBox();
+    await page.mouse.click(wb.x + wb.width - 4, wb.y + wb.height / 2);          // right edge: red, full saturation
+    await page.click('[data-wheel="apply"]');
+    const custom = await page.$eval('#f-body [data-box]', e => ({ box: e.dataset.box, color: e.dataset.boxColor, bg: getComputedStyle(e).backgroundColor, before: getComputedStyle(e, '::before').content }));
+    expect(custom.box === 'custom' && (c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return /^#[0-9a-f]{6}$/.test(c) && r > 150 && g < 40 && b < 40; })(custom.color || '') && custom.bg !== 'rgba(0, 0, 0, 0)' && custom.before === 'none', `a box in a chosen color (${JSON.stringify(custom)})`);
+    expect((await page.$('.tool-palette[hidden]')) !== null, 'Apply closes the picker');
+    await page.click('[data-cmd="box"]');
+    await page.click('.swatch[data-paint="wheel"]');
+    const startHex = await page.$eval('.color-wheel', w => w.getAttribute('aria-valuetext'));
+    expect(startHex === custom.color, `the wheel starts from the box's color (${startHex})`);
+    await page.click('[data-wheel="back"]');
+    expect((await page.$$('.tool-palette:not([hidden]) .swatch')).length === 6, 'Back returns to the boxes');
+    await page.click('.swatch[data-paint="idea"]');
+    expect(await page.$eval('#f-body [data-box]', e => e.dataset.box === 'idea' && !e.dataset.boxColor), 'a named box drops the chosen color');
+    const boxSafe = await page.evaluate(() => sanitizeHtml('<div data-box="custom" data-box-color="#A1B2C3" style="--box-custom:#a1b2c3">a</div><div data-box="custom" data-box-color="red;x">b</div><div data-box="custom">c</div><div data-box="idea" data-box-color="#a1b2c3">d</div>'));
+    expect(boxSafe === '<div data-box="custom" data-box-color="#a1b2c3">a</div><div>b</div><div>c</div><div data-box="idea">d</div>', `sanitizer keeps only valid chosen colors (${boxSafe})`);
     await page.click('[data-cmd="divider"]');
     expect((await body()).includes('<hr>'), 'divider line');
     const clean = await page.evaluate(() => sanitizeHtml('<div data-indent="9" data-box="evil">a</div><p data-indent="2" data-box="gratitude">b</p><blockquote onclick="x()">c</blockquote><hr style="x"><span data-fs="huge" data-font="comic">d</span><span data-fs="xl" data-font="mono">e</span>'));

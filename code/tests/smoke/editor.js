@@ -86,7 +86,7 @@ module.exports = async browser => {
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 18 && (await page.$$('.attach')).length === 3, 'toolbar should have B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row: image, camera and microphone');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 22 && !(await page.$('[data-cmd="translate"]')) && (await page.$$('.attach')).length === 3, 'toolbar should have select all/cut/copy/paste (no translate outside Android), B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row: image, camera and microphone');
     const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
     expect(rows === 1, `all tools are in one row on a phone (${rows} rows)`);
     // the row scrolls sideways; the arrow at the end shows the hidden tools and then goes back
@@ -94,7 +94,7 @@ module.exports = async browser => {
     const align = await page.$('.toolbar [data-cmd="divider"]');
     const inView = async () => page.evaluate(el => { const r = el.getBoundingClientRect(), s = document.querySelector('.tool-strip').getBoundingClientRect(); return r.right <= s.right + 1 && r.left >= s.left - 1; }, align);
     expect(!(await inView()), 'on a phone some tools start hidden to the right');
-    for (let i = 0; i < 6 && (await page.getAttribute('.tool-more', 'data-end')) !== 'true'; i++) { await page.click('.tool-more'); await page.waitForTimeout(100); }
+    for (let i = 0; i < 15 && (await page.getAttribute('.tool-more', 'data-end')) !== 'true'; i++) { await page.click('.tool-more'); await page.waitForTimeout(250); }
     await page.waitForFunction(() => document.querySelector('.tool-more').dataset.end === 'true');
     expect(await inView(), '› shows the hidden tools');
     expect((await page.getAttribute('.tool-more', 'aria-label')) === 'Back to the first tools', 'at the end the arrow goes back');
