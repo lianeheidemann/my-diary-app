@@ -8,13 +8,18 @@ function richInstallCommands(ed) {
     const n = Math.max(0, Math.min(RICH_INDENT_MAX, (+b.dataset.indent || 0) + step));
     if (n) b.dataset.indent = n; else delete b.dataset.indent;
   });
-  ed.setBox = name => {
-    ed.parasAtSelection().forEach(b => { if (name) b.dataset.box = name; else delete b.dataset.box; });
+  /** Highlight box on the selected paragraphs; name '' removes it, 'custom' takes a '#rrggbb' color. */
+  ed.setBox = (name, color = '') => {
+    ed.parasAtSelection().forEach(b => {
+      if (name) b.dataset.box = name; else delete b.dataset.box;
+      if (name === 'custom') b.dataset.boxColor = color; else delete b.dataset.boxColor;
+    });
     ed.changed(true);
   };
   /** After every change; `step`: a toolbar action, kept as its own undo step (typing is grouped). */
   ed.changed = (step = false) => {
     ed.normalizeStyles();
+    richBoxColors(el);                        // normalizeStyles removed the box colors (inline)
     el.querySelectorAll('ul[data-type="checklist"] ul:not([data-type])').forEach(u => { u.dataset.type = 'checklist'; });
     if (!el.textContent.trim() && !el.querySelector('li, img, hr, audio')) el.innerHTML = '';   // lets the placeholder show again
     ed.syncState();

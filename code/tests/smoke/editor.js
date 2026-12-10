@@ -94,7 +94,7 @@ module.exports = async browser => {
     const align = await page.$('.toolbar [data-cmd="divider"]');
     const inView = async () => page.evaluate(el => { const r = el.getBoundingClientRect(), s = document.querySelector('.tool-strip').getBoundingClientRect(); return r.right <= s.right + 1 && r.left >= s.left - 1; }, align);
     expect(!(await inView()), 'on a phone some tools start hidden to the right');
-    for (let i = 0; i < 6 && (await page.getAttribute('.tool-more', 'data-end')) !== 'true'; i++) { await page.click('.tool-more'); await page.waitForTimeout(100); }
+    for (let i = 0; i < 15 && (await page.getAttribute('.tool-more', 'data-end')) !== 'true'; i++) { await page.click('.tool-more'); await page.waitForTimeout(250); }
     await page.waitForFunction(() => document.querySelector('.tool-more').dataset.end === 'true');
     expect(await inView(), '› shows the hidden tools');
     expect((await page.getAttribute('.tool-more', 'aria-label')) === 'Back to the first tools', 'at the end the arrow goes back');

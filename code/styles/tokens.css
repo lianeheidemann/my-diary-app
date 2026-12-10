@@ -179,6 +179,12 @@
   --rich-size-xl: 1.6em;      /* "Very large" */
   --rich-indent: 2em;         /* one indent step outside lists */
   --quote-bar: 3px;
+  --box-custom-mix: 40%;      /* a highlight box in a chosen color: that much color over the paper */
+  --box-custom-default: #8e6bd8; /* first color of the color wheel */
+  --color-wheel: radial-gradient(circle closest-side, #ffffff, rgba(255, 255, 255, 0)),
+    conic-gradient(from 90deg, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000); /* hue = angle, saturation = distance */
+  --color-wheel-size: 168px;  /* the wheel of the color picker */
+  --color-wheel-knob: 22px;   /* the ring that marks the chosen point */
   --voice-player-w: 420px;    /* widest audio player in the text */
   --note-night-solid: #1f2340; /* solid color of "night" (bars drawn over that paper) */           /* side bar of a quote and of a highlight box */
   --book-min-h: 480px;

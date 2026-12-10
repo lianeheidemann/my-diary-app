@@ -37,7 +37,7 @@ function richHistory() {
 }
 
 /* The row under the toolbar: colors (highlighter, text color), size and font, or highlight boxes. */
-const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box' };
+const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box', wheel: 'box.pick' };
 const richSwatch = (value, attr, label, content, cls = '') => `<button class="swatch${cls}" type="button" data-paint="${value}" ${attr} aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
 /** Swatches of one palette: 'hl', 'color', 'text' (size and font) or 'box'. */
 function richPaletteHtml(kind) {
@@ -51,8 +51,34 @@ function richPaletteHtml(kind) {
       + '<span class="palette-gap" aria-hidden="true"></span>'
       + ['', ...RICH_FONTS].map(n => richSwatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
   }
+  if (kind === 'wheel') return richWheelHtml();
   return richSwatch('', '', 'box.none', I('close'))
-    + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('');
+    + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('')
+    + richSwatch('wheel', '', 'box.pick', '', ' swatch-wheel');
+}
+
+/** The color picker of highlight boxes: a wheel (hue = angle, saturation = distance from the center),
+    brightness, a preview, Back and Apply. richInstallStyles makes it work. */
+function richWheelHtml() {
+  return `<div class="color-picker">
+    <button class="swatch" type="button" data-wheel="back" aria-label="${t('color.back')}" title="${t('color.back')}">${I('backarrow')}</button>
+    <div class="color-wheel" role="slider" tabindex="0" aria-label="${t('box.pick')}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span class="color-knob"></span></div>
+    <div class="color-side">
+      <label class="color-bright"><span>${t('color.brightness')}</span><input type="range" min="30" max="100" value="100" data-wheel="bright"></label>
+      <span class="swatch swatch-wide color-preview" data-box="custom">${t('box.custom')}</span>
+      <button class="btn-primary" type="button" data-wheel="apply">${t('color.apply')}</button>
+    </div></div>`;
+}
+/* Color math of the picker: hue 0–360, saturation and value 0–1, colors as "#rrggbb". */
+function richHsvToHex(h, s, v) {
+  const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+function richHexToHsv(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: max ? d / max : 0, v: max };
 }
 
 /* One row of tools; when they don't fit, the strip scrolls sideways and the arrow at the end shows the rest

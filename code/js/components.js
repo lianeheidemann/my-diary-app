@@ -204,6 +204,7 @@ function openLightbox(src) {
 /** Loads the photos placed in a page's text (img[data-img] inside `root`) from the store.
     zoom: a tap opens the photo full screen (not in the editor). */
 async function hydrateRichImages(root, { zoom = true } = {}) {
+  richBoxColors(root);
   for (const img of root.querySelectorAll('img[data-img]')) {
     if (!img.getAttribute('src')) {
       const url = await store.getImage(img.dataset.img);

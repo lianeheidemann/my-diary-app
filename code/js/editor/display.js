@@ -1,5 +1,5 @@
-/* Display-only wrappers of the editor and the page views: photo captions and voice players (never saved; the
-   sanitizer drops or unwraps them). */
+/* Display-only wrappers of the editor and the page views: photo captions, voice players and the colors of
+   highlight boxes chosen on the wheel (never saved; the sanitizer drops or unwraps them). */
 
 /** Shows (or removes) the caption of a photo: the photo and a span[data-cap] go inside a span[data-fig]
     that cannot be edited as text. Both are display only: the sanitizer keeps just img[data-caption]. */
@@ -46,4 +46,16 @@ function richVoice(audio) {
   box.contentEditable = 'false';
   audio.replaceWith(box);
   box.appendChild(audio);
+}
+
+/** Highlight boxes in a chosen color: CSS cannot read the color from the attribute, so it goes into --box-custom
+    (an inline style the sanitizer never keeps). A box joins the one above it only when both have the same color. */
+function richBoxColors(root) {
+  root.querySelectorAll('[data-box="custom"]').forEach(b => {
+    const c = b.getAttribute('data-box-color') || '';
+    if (RICH_BOX_COLOR.test(c)) b.style.setProperty('--box-custom', c);
+    const prev = b.previousElementSibling;
+    if (prev && prev.getAttribute('data-box') === 'custom' && prev.getAttribute('data-box-color') === c) b.setAttribute('data-box-join', '');
+    else b.removeAttribute('data-box-join');
+  });
 }
