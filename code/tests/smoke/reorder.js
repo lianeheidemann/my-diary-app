@@ -45,7 +45,7 @@ module.exports = async browser => {
   await page.keyboard.press('ArrowLeft');
   await page.click('[data-reorder="done"]');
   expect(!(await page.$eval('.toolbar', e => e.classList.contains('reordering'))), 'Done ends reordering');
-  await page.waitForFunction(async () => (await store.getSetting('toolOrder', null))?.[0]?.[0] === 'bold');
+  await page.waitForSelector('.toast:has-text("Order saved")');      // shown once the order is written
   // the order is kept
   await page.reload();
   await page.waitForSelector('#f-body');
@@ -56,7 +56,7 @@ module.exports = async browser => {
   expect(JSON.stringify(await order()) === JSON.stringify(start), 'Reset brings back the default order');
   await page.mouse.click(5, 5);
   expect(!(await page.$eval('.toolbar', e => e.classList.contains('reordering'))), 'tapping outside ends reordering');
-  await page.waitForFunction(async () => (await store.getSetting('toolOrder', null))?.[0]?.[0] === 'selectAll');   // saved before reloading
+  await page.waitForSelector('.toast:has-text("Order saved")');      // shown once the order is written
   await page.reload();
   await page.waitForSelector('#f-body');
   expect(JSON.stringify(await order()) === JSON.stringify(start), 'the default order is kept');
