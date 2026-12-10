@@ -31,6 +31,7 @@ function richInstallCommands(ed) {
   };
   ed.syncState = () => {
     showAlign(ed.alignAtCaret());
+    ed.syncClipboard?.();
     const list = ed.listAtCaret();
     const ul = list && list.tagName === 'UL' ? list : null;
     toolbar.querySelectorAll('[data-cmd][aria-pressed]').forEach(b => {
@@ -60,6 +61,7 @@ function richInstallCommands(ed) {
     if (document.activeElement !== el) el.focus();
     if (ed.history.pending) ed.record();
     const cmd = b.dataset.cmd;
+    if (RICH_CLIPBOARD_CMDS.includes(cmd)) { ed.clipboard(cmd); return; }
     const photoId = cmd === 'align' && ed.chosen && ed.chosen.isConnected ? ed.chosen.dataset.img : '';
     if (photoId) {                                                  // a photo is selected: align its paragraph
       const r = document.createRange();

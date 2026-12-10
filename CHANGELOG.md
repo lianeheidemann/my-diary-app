@@ -2,6 +2,14 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-10
+
+### Added
+- Editor toolbar: **Select all, Cut, Copy, Paste and Translate** buttons, first in the toolbar. Cut, Copy and Translate turn on when text is selected; Translate opens the phone's translator.
+
+### Changed
+- Selecting text in the editor no longer shows the phone's floating menu over the text; the toolbar buttons replace it (the selection handles stay).
+
 ## [2.8.3] - 2026-12-08
 
 ### Changed

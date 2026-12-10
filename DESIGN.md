@@ -72,7 +72,7 @@ Quick reference:
 | `--focus-ring` / `--selected-ring` | Field focus / selected item |
 
 ### Sizes
-- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools). The toolbar is one row: `.tool-strip` scrolls sideways when the tools don't fit, and `.tool-more` at its end shows › (scroll on) or ‹ (back to the start), hidden when everything fits.
+- Controls: `--control-h` 44 (buttons, fields, icon buttons — minimum touch target) and `--control-h-sm` 36 (editor tools). The toolbar is one row: `.tool-strip` scrolls sideways when the tools don't fit, and `.tool-more` at its end shows › (scroll on) or ‹ (back to the start), hidden when everything fits. The first group is the clipboard (select all, cut, copy, paste, and translate in the Android app): the app hides the phone's floating selection menu, and cut/copy/translate are `disabled` without selected text.
 - Icons: `--icon-xs` 14 · `--icon-sm` 18 (inside buttons) · `--icon-md` 20 (default) · `--icon-lg` 24 (cards) · `--icon-xl` 32 (brand).
 - Zoom: `--zoom` (1 = 100%) is set on `<html>` together with CSS `zoom` (Settings → Appearance, 50–150%). Screen heights such as `100vh` must be written as `calc(100vh / var(--zoom))`, or they grow with the zoom.
 - Lock screen: `--lock-key` 64 (PIN pad key) and the layer `--z-lock` (above the page and toasts, below dialogs).

@@ -11,13 +11,16 @@ final class WebBridge {
     private final AutoBackup autoBackup;
     private final Biometric biometric;
     private final Reminders reminders;
+    private final Clipboard clipboard;
 
-    WebBridge(MainActivity activity, TextFiles files, AutoBackup autoBackup, Biometric biometric, Reminders reminders) {
+    WebBridge(MainActivity activity, TextFiles files, AutoBackup autoBackup, Biometric biometric, Reminders reminders,
+              Clipboard clipboard) {
         this.activity = activity;
         this.files = files;
         this.autoBackup = autoBackup;
         this.biometric = biometric;
         this.reminders = reminders;
+        this.clipboard = clipboard;
     }
 
     /** Content protection (FLAG_SECURE) while the PIN lock is on; remembered for the next launch. */
@@ -87,5 +90,23 @@ final class WebBridge {
     @JavascriptInterface
     public void stopAutoBackup() {
         activity.runOnUiThread(autoBackup::release);
+    }
+
+    /** Editor toolbar: puts the selected text on the clipboard (plain text and HTML). */
+    @JavascriptInterface
+    public void copyText(final String plain, final String html) {
+        activity.runOnUiThread(() -> clipboard.copy(plain, html));
+    }
+
+    /** Editor toolbar: the clipboard's text ("" when empty). */
+    @JavascriptInterface
+    public String readClipboard() {
+        return clipboard.read();
+    }
+
+    /** Editor toolbar: opens the system translator with the selected text. */
+    @JavascriptInterface
+    public void translate(final String text) {
+        activity.runOnUiThread(() -> clipboard.translate(text));
     }
 }

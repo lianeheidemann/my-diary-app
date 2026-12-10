@@ -86,7 +86,7 @@ module.exports = async browser => {
     // the old toolbar buttons that did nothing are gone
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('.toolbar');
-    expect((await page.$$('.toolbar [data-cmd]')).length === 18 && (await page.$$('.attach')).length === 3, 'toolbar should have B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row: image, camera and microphone');
+    expect((await page.$$('.toolbar [data-cmd]')).length === 22 && !(await page.$('[data-cmd="translate"]')) && (await page.$$('.attach')).length === 3, 'toolbar should have select all/cut/copy/paste (no translate outside Android), B/I/U/S, highlighter, color, size/font, link, clear, 3 lists, alignment, 2 indents, quote, box and divider; attach row: image, camera and microphone');
     const rows = await page.$$eval('.toolbar [data-cmd]', bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
     expect(rows === 1, `all tools are in one row on a phone (${rows} rows)`);
     // the row scrolls sideways; the arrow at the end shows the hidden tools and then goes back

@@ -1,4 +1,4 @@
-/* Toolbar HTML of the editor (text style, colors, lists, alignment, indent and blocks), the undo/redo buttons,
+/* Toolbar HTML of the editor (clipboard, text style, colors, lists, alignment, indent and blocks), the undo/redo buttons,
    the palette rows and the sideways-scrolling tool strip. */
 
 /* Alignment: one button that cycles left → center → right → justify; its icon shows the current one. */
@@ -12,11 +12,16 @@ const ALIGN_INFO = {
 const alignLabel = a => tf('tool.align', { name: t(ALIGN_INFO[a].name) });
 const alignButton = a => `<button class="tool" type="button" data-cmd="align" data-align="${a}" aria-label="${alignLabel(a)}" title="${alignLabel(a)}" aria-pressed="${a !== 'left'}">${I(ALIGN_INFO[a].icon)}</button>`;
 
+/* Clipboard group (first in the strip): the phone's floating selection menu is hidden by the app. */
+const RICH_CLIPBOARD_CMDS = ['selectAll', 'cut', 'copy', 'paste', 'translate'];
+
 function richToolbar() {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   /* actions (no on/off state) */
   const act = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
+  const translate = window.AndroidApp && typeof AndroidApp.translate === 'function' ? act('translate', 'tool.translate', I('translate')) : '';
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">
+    <span class="tool-group" role="group" aria-label="${t('tool.clipboard')}">${act('selectAll', 'tool.selectAll', I('selectAll'))}${act('cut', 'tool.cut', I('cut'))}${act('copy', 'tool.copy', I('copy'))}${act('paste', 'tool.paste', I('paste'))}${translate}</span>
     <span class="tool-group">${tool('bold', 'tool.bold', 'B')}${tool('italic', 'tool.italic', '<i>I</i>')}${tool('underline', 'tool.underline', '<u>U</u>')}${tool('strikeThrough', 'tool.strike', '<s>S</s>')}</span>
     <span class="tool-group">${tool('highlight', 'tool.highlight', I('highlighter'))}${tool('color', 'tool.color', I('textColor'))}${tool('text', 'tool.text', I('fontSize'))}${tool('link', 'tool.link', I('link'))}${act('clear', 'tool.clear', I('clearFormat'))}</span>
     <span class="tool-group">${tool('list', 'attach.list', I('list'))}${tool('numbered', 'tool.numbered', I('listOrdered'))}${tool('checklist', 'attach.checklist', I('checkbox'))}${alignButton('left')}${act('outdent', 'tool.outdent', I('outdent'))}${act('indent', 'tool.indent', I('indent'))}</span>
