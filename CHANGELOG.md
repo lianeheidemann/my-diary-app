@@ -2,6 +2,12 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.1] - 2026-12-10
+
+### Changed
+- **Pages are sheets**: a new page in the editor, and a page with a background, start as a full sheet (3:4) instead of a short strip; longer text makes them taller. On wide screens the sheet is as tall as the book.
+- **Coffee & books fills the width at any zoom** (50% to 150%) on the phone.
+
 ## [2.11.0] - 2026-12-10
 
 ### Added

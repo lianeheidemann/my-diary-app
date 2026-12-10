@@ -64,6 +64,7 @@
   --note-coffee: url("../assets/backgrounds/coffee.webp") center / 100% 100% no-repeat, #fbf1e8;   /* framed: a full-page picture, 3:4 */
   --note-coffee-thumb: url("../assets/backgrounds/coffee.webp") 88% 86% / 300% auto no-repeat, #fbf1e8;
   --note-coffee-card: url("../assets/backgrounds/coffee.webp") center 40% / 100% auto no-repeat, #fbf1e8;   /* list cards: a band of the empty middle */
+  --sheet-ratio: 3 / 4;         /* shortest shape of a page (editor and page view); longer text makes it taller */
   --frame-ratio: 3 / 4;         /* shape of a framed background (its picture) */
   --frame-coffee-top: 19%;      /* the empty middle of coffee.webp, where the text scrolls */
   --frame-coffee-bottom: 42%;

@@ -38,7 +38,8 @@
 
 @media(max-width:650px){.tool-strip{gap:var(--space-2)}.tool-group{gap:0}}
 /* Editor extras: photo size bar, links, sub-items (DESIGN.md → Editor) */
-.editor{position:relative}
+.editor{position:relative;container-type:inline-size}
+.editor:not(.nb-framed) > .rich-editor{min-height:max(var(--editor-min-h), min(calc(100cqw / (var(--sheet-ratio))), calc(var(--reading-max) / var(--zoom) / (var(--sheet-ratio)))))}   /* a sheet, like the page view */
 
 .rich-editor img.rich-img-selected{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1)}
 .img-tools{position:absolute;z-index:2;display:flex;gap:var(--space-1);margin:var(--space-3) 0 0 var(--space-1);padding:var(--space-1);background:var(--surface);border:var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}

@@ -61,9 +61,9 @@ module.exports = async browser => {
     const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push(`framed (${zoom}%): ` + msg); };
     const frame = sel => page.$eval(sel, (f, win) => {
       const r = f.getBoundingClientRect(), w = f.querySelector(win);
-      return { ratio: r.height / r.width, scrolls: w.scrollHeight > w.clientHeight + 1, inside: w.getBoundingClientRect().bottom < r.bottom, still: getComputedStyle(f).overflow === 'hidden' };
+      return { ratio: r.height / r.width, fills: (cs => r.width >= f.parentElement.getBoundingClientRect().width - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) - 2)(getComputedStyle(f.parentElement)), scrolls: w.scrollHeight > w.clientHeight + 1, inside: w.getBoundingClientRect().bottom < r.bottom, still: getComputedStyle(f).overflow === 'hidden' };
     }, sel === '#f-editor' ? '#f-body' : '.frame-window');
-    const ok = (f, where) => expect(Math.abs(f.ratio - 4 / 3) < 0.02 && f.scrolls && f.inside && f.still, `${where}: 3:4 frame, the text scrolls inside (${JSON.stringify(f)})`);
+    const ok = (f, where) => expect(Math.abs(f.ratio - 4 / 3) < 0.02 && f.fills && f.scrolls && f.inside && f.still, `${where}: 3:4 frame, the text scrolls inside (${JSON.stringify(f)})`);
     await page.goto(`${INDEX}#home`);
     await page.evaluate(z => localStorage.setItem('zoom', z), String(zoom));
     await page.reload();
@@ -75,6 +75,8 @@ module.exports = async browser => {
     await page.click('#f-bg [data-bg="coffee"]');
     expect(await page.$eval('#f-editor', e => e.classList.contains('nb-framed')), 'Coffee & books is framed');
     ok(await frame('#f-editor'), 'editor');
+    expect(await page.$eval('#f-editor', e => (e.classList.remove('nb-framed'), e.offsetHeight >= e.offsetWidth * 4 / 3 - 2 || e.offsetHeight >= 288)), 'without a frame the editor is a sheet (3:4 at least)');
+    await page.$eval('#f-editor', e => e.classList.add('nb-framed'));
     await page.fill('#f-title', 'Framed ' + zoom);
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');
@@ -82,6 +84,11 @@ module.exports = async browser => {
     await page.goto(`${INDEX}#page/${id}`);
     await page.waitForSelector('.page-view-body.nb-framed .frame-window');
     ok(await frame('.page-view-body'), 'page');
+    await page.evaluate(id => store.savePage({ id, background: 'ocean' }), id);
+    await page.reload();
+    await page.waitForSelector('.page-view-body.nb-ocean');
+    expect(await page.$eval('.page-view-body', e => e.offsetHeight >= e.offsetWidth * 4 / 3 - 2), 'a short page with a background is a sheet (3:4 at least)');
+    await page.evaluate(id => store.savePage({ id, background: 'coffee' }), id);
     await page.goto(`${INDEX}#diary/${id}`);
     await page.waitForSelector('.book.nb-framed .book-scroll');
     ok(await frame('.book'), 'book');

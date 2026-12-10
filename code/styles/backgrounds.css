@@ -29,14 +29,15 @@
 .bg-swatch.nb-coffee{--nb-bg:var(--note-coffee-thumb)}
 .page-card.nb-coffee{--nb-bg:var(--note-coffee-card)}
 /* Framed backgrounds (NOTE_FRAMED): the page keeps the picture's shape; the text scrolls in its empty middle
-   (#f-body in the editor, .frame-window in the page and the book), so the picture stays still. */
-.editor.nb-framed,.page-view-body.nb-framed,.book.nb-framed{position:relative;aspect-ratio:var(--frame-ratio);width:min(100%,var(--reading-max));min-height:0;margin-inline:auto;padding:0;overflow:hidden}
+   (#f-body in the editor, .frame-window in the page and the book), so the picture stays still. The width limit is
+   divided by the zoom: on a phone the frame fills the width at any zoom. */
+.editor.nb-framed,.page-view-body.nb-framed,.book.nb-framed{position:relative;aspect-ratio:var(--frame-ratio);width:min(100%,calc(var(--reading-max) / var(--zoom)));min-height:0;margin-inline:auto;padding:0;overflow:hidden}
 .editor.nb-framed #f-body,.nb.nb-framed>.frame-window{position:absolute;inset:var(--frame-top) var(--frame-side) var(--frame-bottom);min-height:0;padding:var(--space-1) var(--space-2);overflow-y:auto;overscroll-behavior:contain;z-index:1}
 .book.nb-framed:before{display:none}
 .book.nb-framed .book-date{margin-top:0}
 .nb-night{--nb-bg:var(--note-night);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
 .nb-image{--nb-bg:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
-.note-surface{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg)}
+.note-surface{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);aspect-ratio:var(--sheet-ratio)}   /* a sheet: at least that shape, longer text makes it taller */
 .book.nb{color:var(--note-ink)}
 .book.nb-night{color:var(--note-ink-night)}
 .page.page-card.nb{border-color:var(--line)}
@@ -72,3 +73,4 @@
 .bg-color-pick[aria-checked=false] .bg-color-dot{display:none}
 .bg-color-wheel{padding:var(--space-3);border:var(--border);border-radius:var(--radius-md);background:var(--surface)}
 .color-picker .bg-color-preview{background:var(--pick-color);color:var(--note-ink);border-color:var(--line)}
+@media(min-width:981px){.note-surface:not(.nb-framed){aspect-ratio:auto;min-height:calc(var(--reading-max) / (var(--sheet-ratio)))}}   /* wide screens: a sheet as tall as the book, not as the whole width */
