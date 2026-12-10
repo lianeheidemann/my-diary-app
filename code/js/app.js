@@ -87,6 +87,7 @@ async function render() {
   hydrateNoteBackgrounds(document.getElementById('main'));
   if (p.mount) p.mount(param);
   window.scrollTo(0, 0);
+  fitSheets();                                        // pages shown as a sheet fill the room left on screen
 }
 
 function applyTheme(t) {

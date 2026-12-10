@@ -2,10 +2,16 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.12.0] - 2026-12-10
 
 ### Added
 - **Help about background pictures**: a ? next to Background explains the size, shape and format that work best for a full-page picture.
+
+### Changed
+- **Pages are full-screen sheets**, like a notes app: the background fills the screen and stays still while the date, title and text scroll over it, in the editor, the page and the book. The book page has the same shape as the editor's.
+- **Editor**: at the top, the date as short text with ✎ (tap to change it), **Tags ▾** and undo/redo, then a big Title. The text uses the full width; the editing bar comes after it, stays at the bottom of the sheet while you write, and rests above Text size. Tags moved from the fields below the text to the date line.
+- **Book**: ‹ 1/5 › and Open page stay at the bottom of the page.
+- **Coffee & books**: the flowers stay at the top of the screen and the books at the bottom, at any screen size and zoom; the text is no longer squeezed into a window in the middle.
 
 ## [2.11.1] - 2026-12-10
 

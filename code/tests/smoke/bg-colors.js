@@ -55,10 +55,10 @@ module.exports = async browser => {
   const saved = await page.evaluate(async () => (await store.listPages()).find(e => e.title === 'Colored sea'));
   expect(saved.bgTone === tone && saved.bgPaper === paper, `the colors are saved (${saved.bgTone} ${saved.bgPaper})`);
   await page.goto(`${INDEX}#page/${saved.id}`);
-  await page.waitForSelector('.page-view-body.nb-ocean');
-  expect(await page.$eval('.page-view-body', (e, s) => e.dataset.tone === s.bgTone && getComputedStyle(e).getPropertyValue('--nb-paper').trim() === s.bgPaper, saved), 'the page view shows the colors');
+  await page.waitForSelector('.sheet.page-view.nb-ocean');
+  expect(await page.$eval('.sheet.page-view', (e, s) => e.dataset.tone === s.bgTone && getComputedStyle(e).getPropertyValue('--nb-paper').trim() === s.bgPaper, saved), 'the page view shows the colors');
   await page.goto(`${INDEX}#diary/${saved.id}`);
-  await page.waitForSelector('.book.nb-ocean');
+  await page.waitForSelector('.sheet.book.nb-ocean');
   expect(await page.$eval('.book', (e, tone) => e.dataset.tone === tone, saved.bgTone), 'the book shows the colors');
   // no background: the colors are not kept
   await page.goto(`${INDEX}#new/${saved.id}`);

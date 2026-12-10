@@ -19,7 +19,7 @@ Object.assign(pages.new, {
     const bgPicker = document.getElementById('f-bg');
     const setBg = value => {
       editorBox.dataset.bg = value;
-      editorBox.className = ('editor ' + noteBgClass(value)).trim();
+      editorBox.className = ('sheet editor ' + noteBgClass(value)).trim();
       editorBox.style.removeProperty('--nb-img');
       if (value.startsWith('img:')) { editorBox.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(editorBox.parentElement); }
       else delete editorBox.dataset.bgImg;

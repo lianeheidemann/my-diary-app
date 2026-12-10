@@ -1,5 +1,5 @@
 /* Screen #new (create) and #new/<id> (edit). Saves by itself while you write (autosave) and on Save, then goes back.
-   Parts in other files: the background picker (pages/new/background.js) and its colors (bg-colors.js), voice recording (js/voice.js) and
+   Parts in other files: the date line (date-line.js) and tags (tags-line.js), the background picker (pages/new/background.js) and its colors (bg-colors.js), voice recording (js/voice.js) and
    inserting at the cursor (js/editor/insert.js). */
 const AUTOSAVE_MS = 1500;   // wait after the last change before saving
 pages.new = {
@@ -24,27 +24,30 @@ pages.new = {
     await richLoadToolOrder();                          // the user's order of the toolbar tools
     const chosen = new Set(e ? e.tags : []);
     const bg = e ? e.background : '';
-    const tagChip = tag => `<button class="chip${chosen.has(tag.id) ? ' selected' : ''}" type="button" data-tag="${esc(tag.id)}" aria-pressed="${chosen.has(tag.id)}">${esc(tagName(tag))}</button>`;
-    return `<div class="panel card-pad"><form class="form-stack" id="page-form" data-id="${editing ? esc(e.id) : ''}" data-images="${esc(JSON.stringify(images))}" novalidate>
-      ${editing ? `<p class="muted form-note">${t('edit.note')}</p>` : ''}
-      <p class="muted form-note" id="f-autosave" role="status" hidden></p>
-      <div class="field"><label for="f-date">${t('new.date')}</label>
-        <div class="field-ico">${I('calendar')}<input id="f-date" class="input" type="date" value="${date}" required></div></div>
-      <div class="field"><label for="f-title">${t('new.titleLabel')} <span class="muted">${t('new.optional')}</span></label>
-        <input id="f-title" class="input" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholder')}"></div>
-      <div class="field"><div class="field-head"><span class="field-label" id="f-body-label">${t('new.body')}</span>${richHistory()}</div>
-        ${richToolbar()}
-        <div class="editor ${noteBgClass(bg)}"${noteBgAttr(bg)}${noteColorAttr(e)} id="f-editor" data-bg="${esc(bg)}"><div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div></div>
-        <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p></div>
-      <div class="field"><label for="f-size">${t('new.size')}</label>
-        <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-      ${pages.new.bgFieldHtml(bg, e)}
-      <div class="field"><span class="field-label" id="f-tags-label">${t('new.tags')}</span>
-        <div class="tag-picker" id="f-tags" role="group" aria-labelledby="f-tags-label">${tags.map(tagChip).join('')}<button class="chip chip-add" id="tag-add" type="button">${t('tags.new')}</button></div></div>
-      <div class="photo-grid" id="f-photos"></div>
-      ${voiceBarHtml()}
-      <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}${voiceButtonHtml()}</div>
-    </form></div>`;
+    const tagsLine = pages.new.tagsLineHtml(tags, chosen);
+    // The page is a sheet filling the screen (sheetHtml): the background stays still and the date, title and text
+    // scroll over it. The toolbar follows the text and sticks to the bottom of the sheet; the other fields come after it in a card.
+    const head = `<div class="sheet-head field-head">
+          ${pages.new.dateLineHtml(date)}
+          <div class="sheet-head-end">${tagsLine.button}${richHistory()}</div></div>
+        ${tagsLine.panel}
+        ${editing ? `<p class="muted form-note">${t('edit.note')}</p>` : ''}
+        <p class="muted form-note" id="f-autosave" role="status" hidden></p>
+        <input id="f-title" class="sheet-title" maxlength="200" value="${esc(title)}" placeholder="${t('new.titlePlaceholderShort')}" aria-label="${t('new.titleLabel')}">
+        <span class="visually-hidden" id="f-body-label">${t('new.body')}</span>
+        <div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div>
+        <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p>
+        ${richToolbar()}`;
+    const extras = `<div class="sheet-extras form-stack">
+        <div class="field"><label for="f-size">${t('new.size')}</label>
+          <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+        ${pages.new.bgFieldHtml(bg, e)}
+        <div class="photo-grid" id="f-photos"></div>
+        ${voiceBarHtml()}
+        <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}${voiceButtonHtml()}</div></div>`;
+    return `<form class="sheet-form" id="page-form" data-id="${editing ? esc(e.id) : ''}" data-images="${esc(JSON.stringify(images))}" novalidate>
+      ${sheetHtml({ cls: 'editor ' + noteBgClass(bg), attrs: `${noteBgAttr(bg)}${noteColorAttr(e)} id="f-editor" data-bg="${esc(bg)}"`, inner: head + extras })}
+    </form>`;
   },
 
   mount() {
@@ -118,19 +121,12 @@ pages.new = {
 
     // Background: see pages/new/background.js.
     pages.new.mountBg(schedule);
+    pages.new.mountDateLine();
     const editorBox = document.getElementById('f-editor');
 
-    // Tags: chips toggle; "+ New tag" creates one and selects it.
+    // Tags: in the date line, see pages/new/tags-line.js.
+    pages.new.mountTagsLine(schedule);
     const picker = document.getElementById('f-tags');
-    const toggle = b => { const on = !b.classList.contains('selected'); b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); };
-    picker.addEventListener('click', ev => { const b = ev.target.closest('[data-tag]'); if (b) { toggle(b); schedule(); } });
-    document.getElementById('tag-add').addEventListener('click', async () => {
-      const tag = await createTagFlow();
-      if (!tag) return;
-      document.getElementById('tag-add').insertAdjacentHTML('beforebegin',
-        `<button class="chip selected" type="button" data-tag="${esc(tag.id)}" aria-pressed="true">${esc(tagName(tag))}</button>`);
-      schedule();
-    });
 
     /** The page as the form shows it, or null when there is nothing to keep (no text, no photos). */
     const collect = () => {

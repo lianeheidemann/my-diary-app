@@ -13,7 +13,7 @@ module.exports = async browser => {
     await page.evaluate(l => localStorage.setItem('lang', l), lang);
     const look = async id => { await page.goto(`${INDEX}#page/${id}`); await page.reload(); await page.waitForSelector('.page-view-body');
       await page.waitForFunction(() => [...document.querySelectorAll('.page-view-body img[data-img]')].every(i => i.complete));
-      return page.$eval('.page-view-body', b => ({ cls: b.className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
+      return page.$eval('.page-view-body', b => ({ cls: b.closest('.page-view').className, size: b.dataset.size || '', b: b.querySelectorAll('b').length, ul: b.querySelectorAll('ul:not([data-type])').length,
         ol: b.querySelectorAll('ol').length, check: b.querySelectorAll('ul[data-type=checklist] li').length, done: b.querySelectorAll('li[data-checked=true]').length,
         s: b.querySelectorAll('s').length, u: b.querySelectorAll('u').length, center: b.querySelectorAll('[data-align=center]').length, right: b.querySelectorAll('[data-align=right]').length, text: b.textContent.length,
         img: [...b.querySelectorAll('img[data-img]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.dataset.width || 'large').join(','), hl: b.querySelectorAll('[data-hl]').length, color: b.querySelectorAll('[data-color]').length, sub: b.querySelectorAll('li > ul, ul > ul').length, a: b.querySelectorAll('a[href^="https://"][target=_blank]').length,

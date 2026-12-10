@@ -24,9 +24,10 @@ module.exports = async browser => {
     expect((await texts('.tag-name')).filter(n => n.toLowerCase() === 'travel').length === 1, 'duplicate tag should be refused');
     // choose it in the editor
     await page.goto(`${INDEX}#new`);
-    await page.waitForSelector('#f-tags');
+    await page.waitForSelector('#f-tags', { state: 'attached' });
     await page.fill('#f-title', 'Trip to the coast');
     await page.fill('#f-body', 'Sea and sun');
+    await page.click('#f-tags-btn');
     await page.click('#f-tags [data-tag]:text-is("Travel")');
     await page.click('#save');
     await page.waitForFunction(() => location.hash === '#home');

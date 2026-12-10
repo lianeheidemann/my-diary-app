@@ -5,8 +5,8 @@
 .tool{width:var(--control-h-sm);height:var(--control-h-sm);display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:var(--radius-sm);font-weight:var(--weight-bold)}
 .tool:hover{background:var(--accent-soft);color:var(--accent)}
 .tool .ico{width:var(--icon-sm);height:var(--icon-sm)}
-.editor{border:var(--border);border-radius:0 0 var(--radius-md) var(--radius-md);overflow:hidden}
-.editor:focus-within{border-color:var(--accent);box-shadow:var(--focus-ring)}
+.editor:not(.sheet){border:var(--border);border-radius:0 0 var(--radius-md) var(--radius-md);overflow:hidden}
+.editor:not(.sheet):focus-within{border-color:var(--accent);box-shadow:var(--focus-ring)}
 .attach-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .attach{padding:0;width:var(--control-h);height:var(--control-h);display:grid;place-items:center;border:var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--ink)}
 .attach:hover{border-color:var(--accent-2);color:var(--accent)}
@@ -38,8 +38,7 @@
 
 @media(max-width:650px){.tool-strip{gap:var(--space-2)}.tool-group{gap:0}}
 /* Editor extras: photo size bar, links, sub-items (DESIGN.md → Editor) */
-.editor{position:relative;container-type:inline-size}
-.editor:not(.nb-framed) > .rich-editor{min-height:max(var(--editor-min-h), min(calc(100cqw / (var(--sheet-ratio))), calc(var(--reading-max) / var(--zoom) / (var(--sheet-ratio)))))}   /* a sheet, like the page view */
+.editor{position:relative}
 
 .rich-editor img.rich-img-selected{outline:var(--border-width-strong) solid var(--accent);outline-offset:var(--space-1)}
 .img-tools{position:absolute;z-index:2;display:flex;gap:var(--space-1);margin:var(--space-3) 0 0 var(--space-1);padding:var(--space-1);background:var(--surface);border:var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
