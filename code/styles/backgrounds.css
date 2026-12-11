@@ -28,10 +28,33 @@
 .nb-coffee{--nb-bg:var(--note-coffee)}
 .bg-swatch.nb-coffee{--nb-bg:var(--note-coffee-thumb)}
 .page-card.nb-coffee{--nb-bg:var(--note-coffee-card)}
-.nb-night{--nb-bg:var(--note-night);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
+.nb-grid{--nb-bg:var(--note-grid)}
+.nb-gridFine{--nb-bg:var(--note-gridFine)}
+.nb-indigo{--nb-bg:var(--note-indigo)}
+/* Pictures (.nb-pic): cover the page, under a dark veil when dark; .nb-pic-low: the drawing at the bottom at its 3:4 scale */
+.nb-pic{--nb-bg:var(--nb-pic-veil,linear-gradient(transparent,transparent)),var(--nb-pic) center bottom/cover no-repeat,var(--nb-pic-sky,var(--note-paper))}
+.nb-pic.nb-pic-low{--nb-bg:var(--nb-pic) center bottom/min(100cqw,75cqh) auto no-repeat,var(--nb-pic-sky)}
+.nb-pic.nb-dark{--nb-pic-veil:linear-gradient(var(--note-veil-dark),var(--note-veil-dark))}
+.bg-swatch.nb-pic,.page-card.nb-pic{--nb-bg:var(--nb-pic) center bottom/cover no-repeat,var(--nb-pic-sky,var(--note-paper))}
+.nb-bike{--nb-pic:var(--note-bike);--nb-pic-sky:var(--note-bike-sky)}
+.nb-study{--nb-pic:var(--note-study);--nb-pic-sky:var(--note-study-sky)}
+.nb-cosmos{--nb-pic:var(--note-cosmos);--nb-pic-sky:var(--note-cosmos-sky)}
+.nb-hills{--nb-pic:var(--note-hills);--nb-pic-sky:var(--note-hills-sky)}
+.nb-clouds{--nb-pic:var(--note-clouds)}
+.nb-moon{--nb-pic:var(--note-moon)}
+.nb-aurora{--nb-pic:var(--note-aurora)}
+.nb-peaks{--nb-pic:var(--note-peaks)}
+.nb-dusk{--nb-pic:var(--note-dusk)}
+.nb-planets{--nb-pic:var(--note-planets)}
+.nb-starry{--nb-pic:var(--note-starry)}
+.nb-seaset{--nb-pic:var(--note-seaset)}
+.nb-lake{--nb-pic:var(--note-lake)}
+.nb-night{--nb-bg:var(--note-night)}
+/* Dark papers: light text, and the "paper" under the halo and pills is night blue */
+.nb-dark{--note-paper:var(--note-night-solid);color:var(--note-ink-night);--ink:var(--note-ink-night);--muted:var(--note-muted-night);--accent:var(--note-accent-night);--accent-soft:color-mix(in srgb,var(--note-accent-night) 20%,transparent);--line:color-mix(in srgb,var(--note-ink-night) 22%,transparent)}
 .nb-image{--nb-bg:linear-gradient(var(--note-veil),var(--note-veil)),var(--nb-img,none) center/cover no-repeat,var(--note-paper)}
 .book.nb{color:var(--note-ink)}
-.book.nb-night{color:var(--note-ink-night)}
+.book.nb-dark{color:var(--note-ink-night)}
 .page.page-card.nb{border-color:var(--line)}
 .page.page-card.nb .page-card-text{color:var(--muted)}
 
@@ -41,7 +64,7 @@
 .bg-swatch[aria-checked=true]{border:var(--border-strong);box-shadow:var(--focus-ring)}
 .bg-swatch[aria-checked=true]:after{content:"✓";position:absolute;right:var(--space-1);bottom:0;font-size:var(--text-xs);font-weight:var(--weight-bold);color:var(--accent)}
 .bg-swatch.nb[aria-checked=true]:after{color:var(--note-accent)}
-.bg-swatch.nb-night[aria-checked=true]:after{color:var(--note-accent-night)}
+.bg-swatch.nb-dark[aria-checked=true]:after{color:var(--note-accent-night)}
 .bg-swatch .ico{width:var(--icon-sm);height:var(--icon-sm)}
 .bg-swatch:not(.nb){background:var(--surface)}
 .bg-none .ico{opacity:.6}
@@ -51,7 +74,7 @@
 
 /* Page backgrounds are paper of a fixed shade: they use the matching highlighter/text color set in any theme */
 .nb{--hl-yellow:var(--hl-yellow-light);--hl-green:var(--hl-green-light);--hl-pink:var(--hl-pink-light);--hl-blue:var(--hl-blue-light);--hl-orange:var(--hl-orange-light);--hl-ink:var(--hl-ink-light);--tc-red:var(--tc-red-light);--tc-orange:var(--tc-orange-light);--tc-green:var(--tc-green-light);--tc-blue:var(--tc-blue-light);--tc-purple:var(--tc-purple-light);--tc-pink:var(--tc-pink-light)}
-.nb-night{--hl-yellow:var(--hl-yellow-dark);--hl-green:var(--hl-green-dark);--hl-pink:var(--hl-pink-dark);--hl-blue:var(--hl-blue-dark);--hl-orange:var(--hl-orange-dark);--hl-ink:var(--hl-ink-dark);--tc-red:var(--tc-red-dark);--tc-orange:var(--tc-orange-dark);--tc-green:var(--tc-green-dark);--tc-blue:var(--tc-blue-dark);--tc-purple:var(--tc-purple-dark);--tc-pink:var(--tc-pink-dark)}
+.nb-dark{--hl-yellow:var(--hl-yellow-dark);--hl-green:var(--hl-green-dark);--hl-pink:var(--hl-pink-dark);--hl-blue:var(--hl-blue-dark);--hl-orange:var(--hl-orange-dark);--hl-ink:var(--hl-ink-dark);--tc-red:var(--tc-red-dark);--tc-orange:var(--tc-orange-dark);--tc-green:var(--tc-green-dark);--tc-blue:var(--tc-blue-dark);--tc-purple:var(--tc-purple-dark);--tc-pink:var(--tc-pink-dark)}
 
 /* Colors of the chosen background (js/pages/new/bg-colors.js): Original or the wheel, per row */
 .bg-colors{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-3)}

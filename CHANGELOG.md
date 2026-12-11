@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] - 2026-12-11
+
+### Added
+- **16 new page backgrounds**: grid paper (large and fine squares), indigo, bike & cat, study time, cosmos flowers, pastel hills, pink clouds, moonlit lake, northern lights, violet peaks, dusk sky, dreamy planets, starry sunrise, sea at sunset and starry lake. On the dark ones the text turns light, over a soft veil so it stays readable.
+
 ## [2.13.1] - 2026-12-11
 
 ### Added
