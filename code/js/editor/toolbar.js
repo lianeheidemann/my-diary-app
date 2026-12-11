@@ -21,10 +21,13 @@ const RICH_TOOL_GROUPS = [
   { cmds: ['highlight', 'color', 'text', 'link', 'clear'] },
   { cmds: ['list', 'numbered', 'checklist', 'align', 'outdent', 'indent'] },
   { cmds: ['quote', 'box', 'divider'] },
+  { label: 'tool.page', cmds: ['pageSize', 'pageBg'] },
 ];
+/* Tools that open a panel the screen gives to richToolbar (label, icon); the panel shows under the toolbar (panels.js). */
+const RICH_PANEL_TOOLS = { pageSize: ['new.size', 'type'], pageBg: ['bg.label', 'paperBg'] };
 
-/** Button HTML of every tool available here, by command (translate only in the Android app). */
-function richToolButtons() {
+/** Button HTML of every tool available here, by command (translate only in the Android app; page tools only with a panel). */
+function richToolButtons(panels = {}) {
   const tool = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}" aria-pressed="false">${content}</button>`;
   /* actions (no on/off state) */
   const act = (cmd, label, content) => `<button class="tool" type="button" data-cmd="${cmd}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
@@ -41,6 +44,9 @@ function richToolButtons() {
     quote: tool('quote', 'tool.quote', I('quote')), box: tool('box', 'tool.box', I('note')), divider: act('divider', 'tool.divider', I('divider')),
   };
   if (window.AndroidApp && typeof AndroidApp.translate === 'function') b.translate = act('translate', 'tool.translate', I('translate'));
+  Object.entries(RICH_PANEL_TOOLS).forEach(([cmd, [label, icon]]) => {
+    if (panels[cmd]) b[cmd] = act(cmd, label, I(icon)).replace('<button ', '<button aria-expanded="false" ');
+  });
   return b;
 }
 
@@ -56,8 +62,9 @@ function richToolLayout(buttons, saved = richToolOrder) {
   return groups;
 }
 
-function richToolbar() {
-  const buttons = richToolButtons();
+/** `panels`: HTML of the screen's panels by command ({ pageSize, pageBg }); each opens from its tool. */
+function richToolbar(panels = {}) {
+  const buttons = richToolButtons(panels);
   const groups = richToolLayout(buttons).map((cmds, i) => {
     const label = RICH_TOOL_GROUPS[i].label;
     return `<span class="tool-group"${label ? ` role="group" aria-label="${t(label)}"` : ''}>${cmds.map(c => buttons[c]).join('')}</span>`;
@@ -66,7 +73,8 @@ function richToolbar() {
   return `<div class="toolbar" role="toolbar" aria-label="${t('tool.format')}"><div class="tool-strip">${groups}</div>
     <button class="tool tool-more" type="button" aria-label="${t('tool.more')}" title="${t('tool.more')}" hidden>${I('next')}</button>
     <span class="tool-reorder">${edit('reset', 'tool.reorderReset', 'undo')}${edit('done', 'tool.reorderDone', 'check')}</span>
-    <div class="tool-palette" role="group" hidden></div></div>`;
+    <div class="tool-palette" role="group" hidden></div>${Object.keys(RICH_PANEL_TOOLS).filter(c => panels[c]).map(c =>
+      `<div class="tool-panel" data-panel="${c}" role="group" aria-label="${t(RICH_PANEL_TOOLS[c][0])}" hidden>${panels[c]}</div>`).join('')}</div>`;
 }
 
 /** Undo / redo buttons, shown next to the editor's label; pass their element to mountRichEditor. */

@@ -13,14 +13,14 @@ Object.assign(pages.new, {
       <div class="bg-color-wheel" id="f-bg-wheel" hidden></div></div>`;
   },
 
-  /** Wires the rows: changes go to #f-editor (data-tone / data-paper) and the summary dot; `onChange` runs after. */
+  /** Wires the rows: changes go to #f-editor (data-tone / data-paper) and the dot of the first line; `onChange` runs after. */
   mountBgColors(onChange) {
     const box = document.getElementById('f-bg-colors');
     const editorBox = document.getElementById('f-editor');
     const holder = document.getElementById('f-bg-wheel');
-    const dot = () => document.querySelector('#f-bg-fold .bg-dot');
+    const dot = () => document.querySelector('#f-bg-head .bg-dot');
     const current = () => ({ tone: editorBox.dataset.tone || '', paper: editorBox.dataset.paper || '' });
-    /** Shows the colors on the editor, the summary dot and the rows. */
+    /** Shows the colors on the editor, the dot of the first line and the rows. */
     const show = ({ tone, paper }) => {
       setNoteColors(editorBox, tone, paper);
       setNoteColors(dot(), tone, paper);

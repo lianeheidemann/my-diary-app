@@ -1,19 +1,19 @@
 /* #new: the page background picker (a preset, none, or an image from the gallery, resized and stored like a photo).
-   Folded in a <details> whose summary shows the current choice. */
+   Shown in the toolbar's Background panel (editor/panels.js); its first line shows the current choice. */
 Object.assign(pages.new, {
-  /** HTML of the folded picker for the background `bg` of the page `e` (null for a new page); its colors: bg-colors.js. */
+  /** HTML of the picker for the background `bg` of the page `e` (null for a new page); its colors: bg-colors.js. */
   bgFieldHtml(bg, e) {
     const swatch = (value, cls, label, content = '') => `<button class="bg-swatch ${cls}" type="button" role="radio" data-bg="${esc(value)}" aria-checked="${value === bg}" aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
     const swatches = swatch('', 'bg-none', 'bg.none', I('close'))
       + NOTE_BACKGROUNDS.map(n => swatch(n, noteBgClass(n), 'bg.' + n)).join('')
       + (bg.startsWith('img:') ? swatch(bg, 'nb nb-image', 'bg.image').replace('<button ', `<button${noteBgAttr(bg)} `) : '');
-    return `<details class="field bg-fold" id="f-bg-fold"><summary class="bg-summary"><span class="field-label" id="f-bg-label">${t('bg.label')}</span><button class="help-btn" id="f-bg-help" type="button" aria-label="${t('bg.help')}" title="${t('bg.help')}">${I('help')}</button>
-          <span class="bg-current"><span class="bg-swatch bg-dot ${noteBgClass(bg) || 'bg-none'}"${noteBgAttr(bg)} aria-hidden="true"></span><span id="f-bg-name">${esc(bgName(bg))}</span></span>${I('chev')}</summary>
+    return `<div class="field bg-field"><div class="bg-head" id="f-bg-head"><span class="field-label" id="f-bg-label">${t('bg.label')}</span><button class="help-btn" id="f-bg-help" type="button" aria-label="${t('bg.help')}" title="${t('bg.help')}">${I('help')}</button>
+          <span class="bg-current"><span class="bg-swatch bg-dot ${noteBgClass(bg) || 'bg-none'}"${noteBgAttr(bg)} aria-hidden="true"></span><span id="f-bg-name">${esc(bgName(bg))}</span></span></div>
         <div class="bg-picker" id="f-bg" role="radiogroup" aria-labelledby="f-bg-label">${swatches}<label class="bg-swatch bg-upload" for="pick-bg" role="button" aria-label="${t('bg.choose')}" title="${t('bg.choose')}">${I('image')}</label>
-          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div>${this.bgColorsHtml(bg, e)}</details>`;
+          <input id="pick-bg" class="visually-hidden" type="file" accept="image/*"></div>${this.bgColorsHtml(bg, e)}</div>`;
   },
 
-  /** Wires the picker: the choice is shown on the editor (#f-editor, data-bg) and in the summary; `onChange` runs after. */
+  /** Wires the picker: the choice is shown on the editor (#f-editor, data-bg) and on its first line; `onChange` runs after. */
   mountBg(onChange) {
     const editorBox = document.getElementById('f-editor');
     const bgPicker = document.getElementById('f-bg');
@@ -24,8 +24,8 @@ Object.assign(pages.new, {
       if (value.startsWith('img:')) { editorBox.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(editorBox.parentElement); }
       else delete editorBox.dataset.bgImg;
       bgPicker.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-checked', b.dataset.bg === value));
-      // the folded picker shows the current choice
-      const dot = document.querySelector('#f-bg-fold .bg-dot');
+      // the first line shows the current choice
+      const dot = document.querySelector('#f-bg-head .bg-dot');
       dot.className = 'bg-swatch bg-dot ' + (noteBgClass(value) || 'bg-none');
       dot.style.removeProperty('--nb-img');
       if (value.startsWith('img:')) { dot.dataset.bgImg = value.slice(4); hydrateNoteBackgrounds(dot.parentElement); } else delete dot.dataset.bgImg;
@@ -35,9 +35,7 @@ Object.assign(pages.new, {
       onChange();
     };
     this.mountBgColors(onChange);
-    document.getElementById('f-bg-help').addEventListener('click', ev => {   // inside the summary: don't fold or unfold
-      ev.preventDefault();
-      ev.stopPropagation();
+    document.getElementById('f-bg-help').addEventListener('click', () => {
       infoDialog(t('bg.helpIntro'), [1, 2, 3, 4, 5, 6, 7].map(n => t('bg.help' + n)));
     });
     bgPicker.addEventListener('click', ev => { const b = ev.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); });

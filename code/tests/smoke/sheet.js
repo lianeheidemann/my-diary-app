@@ -43,7 +43,7 @@ module.exports = async browser => {
     await page.click('#f-tags-btn');
     await page.click('#f-body');
     await page.keyboard.type(Array.from({ length: 60 }, (_, i) => 'Line ' + i).join('\n'));
-    await page.click('#f-bg-label');
+    await page.click('.toolbar [data-cmd="pageBg"]');
     await page.click('#f-bg [data-bg="coffee"]');
     const geo = await page.$eval('#f-editor', s => {
       const body = document.getElementById('f-body'), cs = getComputedStyle(s);

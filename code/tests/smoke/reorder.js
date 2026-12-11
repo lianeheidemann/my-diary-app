@@ -85,5 +85,18 @@ module.exports = async browser => {
   // a saved order with unknown or missing tools: unknown ones dropped, missing ones back in their group
   const layout = await page.evaluate(() => richToolLayout(richToolButtons(), [['nope', 'bold'], [], ['link']]));
   expect(layout[0][0] === 'bold' && !layout.flat().includes('nope') && layout.flat().length === new Set(layout.flat()).size && layout[1].includes('italic'), `saved order is checked (${JSON.stringify(layout)})`);
+  // the Page tools (Text size, Background) move like the others and still open their panel; an order saved before them gets them back
+  await hold('[data-cmd="italic"]');
+  await page.focus('.tool-order-row[data-tool="pageBg"]');
+  for (let i = 0; i < start.length + 6; i++) await page.keyboard.press('ArrowUp');
+  await page.click('.tool-order [data-reorder="done"]');
+  await page.waitForSelector('.toast:has-text("Order saved")');
+  await page.reload();
+  await page.waitForSelector('#f-body');
+  expect((await order())[0] === 'pageBg', `Background can be moved to the front (${(await order()).slice(0, 3)})`);
+  await page.click('[data-cmd="pageBg"]');
+  expect(await page.isVisible('#f-bg'), 'moved, it still opens its panel');
+  const old = await page.evaluate(() => richToolLayout(richToolButtons({ pageSize: 'x', pageBg: 'x' }), [['selectAll'], ['bold'], [], [], []]));
+  expect(old[5].join() === 'pageSize,pageBg', `an order saved before the Page tools adds them at the end (${JSON.stringify(old[5])})`);
   await context.close();
 };

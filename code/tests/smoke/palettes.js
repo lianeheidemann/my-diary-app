@@ -81,4 +81,34 @@ module.exports = async browser => {
     expect(clean === '<span data-hl="yellow">a</span>bc', `the sanitizer keeps only known color names: ${clean}`);
     await context.close();
   }
+
+  // Text size and Background: tools of the toolbar (Page group) that open their panel; one panel or palette at a time.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', e => ctx.failures.push(`panels: JS error: ${e.message}`));
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('panels: ' + msg); };
+    const open = () => page.$$eval('.toolbar .tool-panel:not([hidden]), .toolbar .tool-palette:not([hidden])', p => p.map(x => x.dataset.panel || 'palette'));
+    await page.goto(`${INDEX}#new`);
+    await page.waitForSelector('.toolbar [data-cmd="pageSize"]');
+    expect(await page.$$eval('.tool-strip .tool-group:last-child [data-cmd]', b => b.map(x => x.dataset.cmd).join()) === 'pageSize,pageBg', 'the Page group holds Text size and Background');
+    expect(!(await page.$('.sheet-extras #f-size')) && !(await page.$('.sheet-extras #f-bg')), 'the card under the text no longer has them');
+    expect((await open()).length === 0, 'every panel starts closed');
+    await page.click('.toolbar [data-cmd="pageSize"]');
+    expect((await open()).join() === 'pageSize' && await page.getAttribute('[data-cmd="pageSize"]', 'aria-expanded') === 'true', 'Text size opens its panel');
+    expect(!(await page.evaluate(() => document.activeElement === document.getElementById('f-body'))), 'opening a panel does not focus the text (no keyboard)');
+    await page.click('.toolbar [data-cmd="pageBg"]');
+    expect((await open()).join() === 'pageBg' && await page.getAttribute('[data-cmd="pageSize"]', 'aria-expanded') === 'false', 'Background replaces it');
+    await page.click('#f-body');
+    await page.keyboard.type('hello');
+    await page.click('.toolbar [data-cmd="highlight"]');
+    expect((await open()).join() === 'palette', 'a palette closes the panel');
+    await page.click('.toolbar [data-cmd="pageBg"]');
+    expect((await open()).join() === 'pageBg', 'a panel closes the palette');
+    await page.click('.toolbar [data-cmd="pageBg"]');
+    expect((await open()).length === 0, 'tapping the tool again closes it');
+    const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    expect(fits, 'no sideways scroll at 390px');
+    await context.close();
+  }
 };

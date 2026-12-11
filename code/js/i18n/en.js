@@ -304,6 +304,7 @@ I18N.en = {
   'tool.highlight': "Highlighter",
   'tool.color': "Text color",
   'tool.more': "More tools",
+  'tool.page': "Page",
   'tool.start': "Back to the first tools",
   'tool.text': "Text size and font",
   'tool.clear': "Clear formatting",

@@ -304,6 +304,7 @@ I18N.pt = {
   'tool.highlight': "Marca-texto",
   'tool.color': "Cor do texto",
   'tool.more': "Mais ferramentas",
+  'tool.page': "Página",
   'tool.start': "Voltar às primeiras ferramentas",
   'tool.text': "Tamanho e fonte do texto",
   'tool.clear': "Limpar formatação",

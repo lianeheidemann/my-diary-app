@@ -40,7 +40,7 @@
 /* The toolbar follows the text and sticks to the bottom of the sheet while the text scrolls above it */
 .sheet .toolbar{position:sticky;bottom:calc(var(--space-2) - var(--sheet-pad));z-index:3;border-radius:var(--radius-md);border-bottom:var(--border);box-shadow:var(--shadow-md);background:color-mix(in srgb, var(--surface-2) 92%, transparent);backdrop-filter:blur(var(--space-2));text-shadow:none}
 .sheet .rich-editor{flex:1 0 auto;min-height:var(--editor-min-h);padding:var(--space-2) 0}
-.sheet .tool-palette,.sheet .tool-order{text-shadow:none}
+.sheet .tool-palette,.sheet .tool-panel,.sheet .tool-order{text-shadow:none}
 /* The other fields follow the text in a card of the theme, so the inputs stay readable on any paper */
 .sheet-extras{margin-top:var(--space-4);padding:var(--space-4);border:var(--border);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);text-shadow:none}
 /* Controls on the paper (toolbar, the other fields, tags, the page's buttons) keep the theme's colors */

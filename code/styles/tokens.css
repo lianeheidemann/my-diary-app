@@ -248,6 +248,7 @@
   --sheet-h-fallback: calc(100vh / var(--zoom) - 240px);   /* until fitSheets() runs */
   --sheet-min-h: 360px;     /* never shorter (small screens, big zoom) */
   --sheet-pad: var(--space-5);
+  --tool-panel-max-h: calc(45vh / var(--zoom));   /* a toolbar panel (Text size, Background) scrolls past this */
   --sheet-tags-max: 160px; /* the "Tags ▾" button in the date line (longer lists are cut with …) */
   --sheet-tags-min: 36px;  /* room for the word "Tags" before the line wraps */
   --sheet-pill-mix: 80%;   /* the paper pill under the date and "Tags ▾" on picture backgrounds */

@@ -10,12 +10,13 @@ module.exports = async browser => {
     const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('background: ' + msg); };
     await page.goto(`${INDEX}#new`);
     await page.waitForSelector('#f-bg', { state: 'attached' });
-    expect(!(await page.isVisible('#f-bg')) && (await page.textContent('#f-bg-name')) === 'No background', 'the background picker starts folded and shows the current choice');
+    expect(!(await page.isVisible('#f-bg')) && (await page.textContent('#f-bg-name')) === 'No background', 'the background picker starts closed in the toolbar and shows the current choice');
+    await page.click('.toolbar [data-cmd="pageBg"]');
+    expect(await page.isVisible('#f-bg'), 'the Background tool opens the picker');
     await page.click('#f-bg-help');
-    expect((await page.$$('.dialog-list li')).length === 7 && !(await page.$eval('#f-bg-fold', d => d.open)), 'the ? next to Background explains background pictures without unfolding');
+    expect((await page.$$('.dialog-list li')).length === 7, 'the ? next to Background explains background pictures');
     expect(await page.$eval('.dialog', d => d.getBoundingClientRect().bottom <= innerHeight), 'the help fits on the screen (it scrolls if needed)');
     await page.click('.dialog [data-answer="ok"]');
-    await page.click('#f-bg-label');
     expect((await page.$$('#f-bg [data-bg]')).length === 32, '31 presets + no background');
     await page.click('#f-bg [data-bg="mint"]');
     expect(await page.$eval('#f-editor', el => el.classList.contains('nb-mint')), 'the editor shows the chosen background');
@@ -33,7 +34,7 @@ module.exports = async browser => {
     // an image from the gallery
     await page.goto(`${INDEX}#new/${id}`);
     await page.waitForSelector('#pick-bg', { state: 'attached' });
-    await page.click('#f-bg-label');
+    await page.click('.toolbar [data-cmd="pageBg"]');
     const png = Buffer.from(await page.evaluate(() => {
       const c = Object.assign(document.createElement('canvas'), { width: 400, height: 300 });
       const g = c.getContext('2d'); g.fillStyle = '#3a7bd5'; g.fillRect(0, 0, 400, 300);
@@ -87,7 +88,7 @@ module.exports = async browser => {
     expect((await look('aurora')).cls.includes('nb-pic nb-dark') && (await look('bike')).cls.includes('nb-pic-low'), 'classes for a dark picture and a drawing at the bottom');
     expect((await look('grid')).bg.split('rgb(251, 253, 242)').length >= 3, 'the grid draws two sets of lines');
     await page.goto(`${INDEX}#new/demo-1`);
-    await page.click('#f-bg-label');
+    await page.click('.toolbar [data-cmd="pageBg"]');
     expect(await page.$eval('#f-bg [data-bg="lake"]', b => getComputedStyle(b).backgroundImage.includes('lake.webp')), 'the swatch shows its picture');
     await context.close();
   }

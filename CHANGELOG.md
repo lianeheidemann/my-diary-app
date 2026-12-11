@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.0] - 2026-12-11
+
+### Changed
+- **Text size and Background are in the editor's toolbar**: two new tools (Page group) open their options right under the toolbar, where the colors open. Like the other tools, hold one to move it anywhere in the bar. The card under the text keeps only photos, camera and voice.
+
 ## [2.14.0] - 2026-12-11
 
 ### Added

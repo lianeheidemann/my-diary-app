@@ -20,7 +20,7 @@ module.exports = async browser => {
 
   await page.goto(`${INDEX}#new`);
   await page.waitForSelector('#f-body');
-  await page.click('#f-bg-label');
+  await page.click('.toolbar [data-cmd="pageBg"]');
   expect(!(await page.isVisible('#f-bg-colors')), 'no color rows without a background');
   await page.click('#f-bg [data-bg="ocean"]');
   expect(await page.isVisible('#f-bg-colors'), 'the color rows show once a background is chosen');
@@ -40,7 +40,7 @@ module.exports = async browser => {
   await page.click('#f-bg-wheel [data-wheel="apply"]');
   const paper = (await editor()).paper;
   expect(/^#[0-9a-f]{6}$/.test(paper), `Apply keeps the paper color (${paper})`);
-  expect(await page.$eval('#f-bg-fold .bg-dot', d => d.dataset.tone && d.dataset.paper), 'the summary dot shows the colors');
+  expect(await page.$eval('#f-bg-head .bg-dot', d => d.dataset.tone && d.dataset.paper), 'the dot of the first line shows the colors');
   // Original clears one
   await page.click('[data-kind="paper"] [data-color=""]');
   expect((await editor()).paper === '', 'Original clears the paper color');
@@ -63,7 +63,7 @@ module.exports = async browser => {
   // no background: the colors are not kept
   await page.goto(`${INDEX}#new/${saved.id}`);
   await page.waitForSelector('#f-body');
-  await page.click('#f-bg-label');
+  await page.click('.toolbar [data-cmd="pageBg"]');
   await page.click('#f-bg [data-bg=""]');
   await page.click('#save');
   await page.waitForFunction(h => location.hash !== h, `#new/${saved.id}`);

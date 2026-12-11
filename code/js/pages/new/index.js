@@ -26,7 +26,10 @@ pages.new = {
     const bg = e ? e.background : '';
     const tagsLine = pages.new.tagsLineHtml(tags, chosen);
     // The page is a sheet filling the screen (sheetHtml): the background stays still and the date, title and text
-    // scroll over it. The toolbar follows the text and sticks to the bottom of the sheet; the other fields come after it in a card.
+    // scroll over it. The toolbar follows the text and sticks to the bottom of the sheet; its Text size and Background
+    // tools open their panels under it (editor/panels.js). Photos and voice come after it in a card.
+    const sizeField = `<div class="field"><label for="f-size">${t('new.size')}</label>
+          <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
     const head = `<div class="sheet-head field-head">
           ${pages.new.dateLineHtml(date)}
           <div class="sheet-head-end">${tagsLine.button}${richHistory()}</div></div>
@@ -36,11 +39,8 @@ pages.new = {
         <span class="visually-hidden" id="f-body-label">${t('new.body')}</span>
         <div id="f-body"${fontSizeAttr(e)} class="rich rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="f-body-label" data-placeholder="${t('new.placeholder')}">${body}</div>
         <p class="field-error" id="f-error" role="alert" hidden>${t('new.emptyBody')}</p>
-        ${richToolbar()}`;
+        ${richToolbar({ pageSize: sizeField, pageBg: pages.new.bgFieldHtml(bg, e) })}`;
     const extras = `<div class="sheet-extras form-stack">
-        <div class="field"><label for="f-size">${t('new.size')}</label>
-          <select id="f-size" class="input size-select"><option value="">${tf('size.default', { n: currentTextSize() })}</option>${FONT_SIZES.map(n => `<option value="${n}"${e && e.fontSize === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-        ${pages.new.bgFieldHtml(bg, e)}
         <div class="photo-grid" id="f-photos"></div>
         ${voiceBarHtml()}
         <div class="attach-row">${photo('attach.image', I('image'), 'pick-image', false)}${photo('attach.camera', I('camera'), 'pick-camera', true)}${voiceButtonHtml()}</div></div>`;

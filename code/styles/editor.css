@@ -1,4 +1,4 @@
-/* Editor of #new: toolbar, palettes, photo bar, undo/redo, background picker, attach row and voice bar. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+/* Editor of #new: toolbar, palettes and panels, photo bar, undo/redo, background picker, attach row and voice bar. Uses only variables from styles/tokens.css. Guide: DESIGN.md */
 
 /* ---- Editor ---- */
 .toolbar{display:flex;gap:var(--space-1);align-items:center;border:var(--border);border-bottom:0;border-radius:var(--radius-md) var(--radius-md) 0 0;background:var(--surface-2);padding:var(--space-1)}
@@ -77,19 +77,19 @@
 .tool-history{display:flex;gap:var(--space-1)}
 .tool:disabled{opacity:.4;cursor:default;background:transparent;color:var(--muted)}
 
-/* Background picker, folded: the summary shows the current choice; the chevron turns when open */
-.bg-fold>summary{list-style:none}
-.bg-fold>summary::-webkit-details-marker{display:none}
-.bg-summary{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-h);padding:0 var(--space-3);border:var(--border);border-radius:var(--radius-md);cursor:pointer}
-.bg-summary .field-label+.help-btn{margin-right:auto;margin-left:calc(var(--space-1) * -1)}
+/* Panels of the page opened from the toolbar (Text size, Background); they scroll when taller than the room */
+.tool-panel{flex-basis:100%;color:var(--ink);max-height:var(--tool-panel-max-h);overflow-y:auto;overscroll-behavior:contain;padding:var(--space-2) var(--space-1) var(--space-1);border-top:var(--border);margin-top:var(--space-1)}
+.tool-panel[hidden]{display:none}
+.tool[aria-expanded=true]{background:var(--accent-soft);color:var(--accent)}
+/* Background picker: the first line shows the current choice */
+.bg-head{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-h-sm)}
+.bg-head .field-label+.help-btn{margin-right:auto;margin-left:calc(var(--space-1) * -1)}
 .bg-current{display:flex;align-items:center;gap:var(--space-2);min-width:0;color:var(--muted);font-size:var(--text-sm)}
 .bg-current>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bg-summary .bg-dot,.bg-summary>.ico{flex:none}
+.bg-head .bg-dot{flex:none}
 .bg-swatch.bg-dot{width:var(--icon-lg);height:var(--icon-lg);border-radius:var(--radius-pill);pointer-events:none}
 .bg-dot.bg-none{background:var(--surface)}
-.bg-summary>.ico{width:var(--icon-sm);height:var(--icon-sm);color:var(--muted);transition:transform var(--duration-fast)}
-.bg-fold[open]>.bg-summary>.ico{transform:rotate(180deg)}
-.bg-fold[open]>.bg-picker{padding-top:var(--space-1)}
+.bg-field>.bg-picker{padding-top:var(--space-1)}
 
 /* Voice recording: the player in the text (span.rich-voice) and the recording bar above the attach row */
 

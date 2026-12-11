@@ -10,7 +10,9 @@ module.exports = async browser => {
     const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('size: ' + msg); };
     const size = sel => page.$eval(sel, el => getComputedStyle(el).fontSize);
     await page.goto(`${INDEX}#new`);
-    await page.waitForSelector('#f-size');
+    await page.waitForSelector('#f-size', { state: 'attached' });
+    expect(!(await page.isVisible('#f-size')), 'Text size starts closed in the toolbar');
+    await page.click('.toolbar [data-cmd="pageSize"]');
     expect((await page.$$eval('#f-size option', o => o.map(x => x.value))).join() === ',7,8,9,10,11,12,13,14,15,16,17,18,19,20', 'options: default + 7 to 20');
     expect((await size('#f-body')) === '14px', 'default size is 14px');
     expect((await page.textContent('#f-size option')).includes('14'), 'the "Default" option shows 14');
@@ -31,7 +33,8 @@ module.exports = async browser => {
     expect((await size('.book-copy')) === '9px', 'book uses the size');
     // back to the default
     await page.goto(`${INDEX}#new/${id}`);
-    await page.waitForSelector('#f-size');
+    await page.waitForSelector('#f-size', { state: 'attached' });
+    await page.click('.toolbar [data-cmd="pageSize"]');
     expect((await page.$eval('#f-size', s => s.value)) === '9', 'editing shows the saved size');
     await page.selectOption('#f-size', '');
     await page.click('#save');
@@ -59,7 +62,7 @@ module.exports = async browser => {
     const bookMono = await fam('.book-copy');
     expect((await size('.book-copy')) === '18px' && /mono/i.test(bookMono) && bookMono.endsWith('normal'), `the book follows the font and size, got ${bookMono}`);
     await page.goto(`${INDEX}#new`);
-    await page.waitForSelector('#f-size');
+    await page.waitForSelector('#f-size', { state: 'attached' });
     expect((await page.textContent('#f-size option')).includes('18') && (await size('#f-body')) === '18px' && /mono/i.test(await fam('#f-body')), 'the editor shows "Default (18)" and uses the font');
     expect(!/mono/i.test(await fam('#f-title')), 'the title field and the rest of the app keep their font');
     await page.evaluate(async i => { await store.savePage({ id: i, fontSize: 10 }); }, id);
