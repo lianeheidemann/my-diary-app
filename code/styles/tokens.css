@@ -69,6 +69,26 @@
   --note-coffee-card: url("../assets/backgrounds/coffee-top.webp") center 70% / 100% auto no-repeat, #fbf0e8;   /* list cards: the flowers */
   --note-garden-thumb: url("../assets/backgrounds/garden-tl.svg") 20% 20% / 170% auto no-repeat, #fffefc;
   --note-night: radial-gradient(circle at 80% 15%, #3a3f74 0, transparent 45%), linear-gradient(160deg, #1f2340, #2b2350);
+  /* Graph paper (the grid stays put while the text scrolls) */
+  --note-grid: linear-gradient(90deg, #fbfdf2 0 2px, transparent 2px) 0 0 / 16px 16px, linear-gradient(#fbfdf2 0 2px, transparent 2px) 0 0 / 16px 16px, #d1f1ad;
+  --note-gridFine: linear-gradient(90deg, #fbfdf2 0 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(#fbfdf2 0 1px, transparent 1px) 0 0 / 8px 8px, #cdeda6;
+  --note-indigo: linear-gradient(180deg, #070a60, #310e9b 45%, #841ff4);
+  /* Full-page photos and paintings (assets/backgrounds/<name>.webp, 3:4). "low" ones (.nb-pic-low) keep a drawing
+     at the bottom under a plain sky of their top color (-sky); the others cover the page (styles/backgrounds.css) */
+  --note-bike: url("../assets/backgrounds/bike.webp");       --note-bike-sky: #fdf8f6;
+  --note-study: url("../assets/backgrounds/study.webp");     --note-study-sky: #fef7f3;
+  --note-cosmos: url("../assets/backgrounds/cosmos.webp");   --note-cosmos-sky: #e5f3fa;
+  --note-hills: url("../assets/backgrounds/hills.webp");     --note-hills-sky: #fbd9ee;
+  --note-clouds: url("../assets/backgrounds/clouds.webp");
+  --note-moon: url("../assets/backgrounds/moon.webp");
+  --note-aurora: url("../assets/backgrounds/aurora.webp");
+  --note-peaks: url("../assets/backgrounds/peaks.webp");
+  --note-dusk: url("../assets/backgrounds/dusk.webp");
+  --note-planets: url("../assets/backgrounds/planets.webp");
+  --note-starry: url("../assets/backgrounds/starry.webp");
+  --note-seaset: url("../assets/backgrounds/seaset.webp");
+  --note-lake: url("../assets/backgrounds/lake.webp");
+  --note-veil-dark: color-mix(in srgb, #140f2a 45%, transparent);   /* over a dark picture, so the light text stays readable */
   --note-veil: color-mix(in srgb, #fffafc 58%, transparent);   /* over an image, so the text stays readable */
   --paper-tint-mix: 30%;        /* a chosen paper color: that much color over white, so the text stays readable */
   --paper-tint-base: #ffffff;
@@ -256,7 +276,7 @@
 
   /* ---- Highlighter and text colors in pages (editor tools; DESIGN.md → Editor) ----
      Two sets: -light for light paper, -dark for dark paper. The theme picks one below; page backgrounds
-     pick their own (.nb = light paper, .nb-night = dark paper) so the colors stay readable on them. */
+     pick their own (.nb = light paper, .nb-dark = dark paper: night, indigo and the dark pictures) so the colors stay readable on them. */
   --hl-yellow-light: #fff176;
   --hl-green-light: #b9f6ca;
   --hl-pink-light: #ffc1dc;

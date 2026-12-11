@@ -10,9 +10,9 @@
 .sheet.nb{border-color:var(--line)}
 
 /* Pictures under the text: a soft paper halo keeps the letters readable where they pass over the drawing */
-.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden) :is(.sheet-title,.rich,.book-date,.book-title){text-shadow:0 0 var(--space-1) var(--note-paper),0 0 var(--space-2) var(--note-paper)}
+.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden,.nb-pic) :is(.sheet-title,.rich,.book-date,.book-title){text-shadow:0 0 var(--space-1) var(--note-paper),0 0 var(--space-2) var(--note-paper)}
 /* The date, "Tags ▾" and the page view's date stay crisp: dark text on a soft paper pill instead of a glow */
-.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden) :is(.sheet-date,.sheet-tags-btn,.eyebrow){width:fit-content;padding:0 var(--space-2);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--note-paper) var(--sheet-pill-mix),transparent)}
+.sheet:is(.nb-coffee,.nb-ocean,.nb-petals,.nb-roses,.nb-garden,.nb-pic) :is(.sheet-date,.sheet-tags-btn,.eyebrow){width:fit-content;padding:0 var(--space-2);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--note-paper) var(--sheet-pill-mix),transparent)}
 .sheet .page-tags{text-shadow:none}
 .sheet.page-view .eyebrow{color:var(--ink)}
 

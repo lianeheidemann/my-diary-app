@@ -102,7 +102,7 @@
 @media(prefers-reduced-motion:reduce){.voice-dot{animation:none}}
 /* The photo bar keeps its colors on any paper (light papers make --ink dark, "night" makes it light) */
 .nb .img-tools{background:var(--note-paper)}
-.nb-night .img-tools{background:var(--note-night-solid)}
+.nb-dark .img-tools{background:var(--note-night-solid)}
 .img-tools{max-width:calc(100% - var(--space-2));overflow-x:auto}
 
 @media(max-width:650px){

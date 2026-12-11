@@ -1,4 +1,4 @@
-/* Page backgrounds. */
+/* Page backgrounds: presets, an image from the gallery, the pictures and dark papers. */
 const { ctx, INDEX } = require('./helpers');
 
 module.exports = async browser => {
@@ -16,7 +16,7 @@ module.exports = async browser => {
     expect(await page.$eval('.dialog', d => d.getBoundingClientRect().bottom <= innerHeight), 'the help fits on the screen (it scrolls if needed)');
     await page.click('.dialog [data-answer="ok"]');
     await page.click('#f-bg-label');
-    expect((await page.$$('#f-bg [data-bg]')).length === 16, '15 presets + no background');
+    expect((await page.$$('#f-bg [data-bg]')).length === 32, '31 presets + no background');
     await page.click('#f-bg [data-bg="mint"]');
     expect(await page.$eval('#f-editor', el => el.classList.contains('nb-mint')), 'the editor shows the chosen background');
     await page.fill('#f-title', 'Mint note');
@@ -54,6 +54,41 @@ module.exports = async browser => {
     const imgId = (await page.evaluate(async id => (await store.getPage(id)).background, id)).slice(4);
     await page.evaluate(id => store.savePage({ id, background: '' }), id);
     expect((await page.evaluate(i => store.getImage(i), imgId)) == null, 'a replaced background image is deleted');
+    await context.close();
+  }
+
+  // Pictures and grids: every one loads; dark ones get light text under a veil, "low" ones a sky over the drawing.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const failed = [];
+    page.on('requestfailed', r => failed.push(r.url()));
+    page.on('pageerror', e => ctx.failures.push(`pictures: JS error: ${e.message}`));
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('pictures: ' + msg); };
+    await page.goto(`${INDEX}#home`);
+    const names = await page.evaluate(() => NOTE_BACKGROUNDS);
+    const look = async name => {
+      await page.evaluate(n => store.savePage({ id: 'demo-1', background: n }), name);
+      await page.goto(`${INDEX}#page/demo-1`);
+      await page.reload();
+      await page.waitForSelector('.sheet.page-view');
+      return page.evaluate(() => { const el = document.querySelector('.sheet.page-view'), cs = getComputedStyle(el);
+        return { cls: el.className, bg: cs.backgroundImage, color: cs.color }; });
+    };
+    const light = c => c.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 600;
+    for (const n of ['grid', 'gridFine', 'indigo', 'bike', 'study', 'cosmos', 'hills', 'clouds', 'moon', 'aurora', 'peaks', 'dusk', 'planets', 'starry', 'seaset', 'lake']) {
+      expect(names.includes(n), n + ' is offered');
+      const r = await look(n);
+      const pic = !['grid', 'gridFine', 'indigo'].includes(n);
+      expect(!pic || r.bg.includes(`/backgrounds/${n}.webp`), `${n}: the picture is drawn (${r.bg.slice(0, 80)})`);
+      expect(r.cls.includes('nb-dark') === light(r.color), `${n}: light text exactly on dark papers (${r.color})`);
+    }
+    expect(failed.length === 0, 'no picture failed to load: ' + failed.join(', '));
+    expect((await look('aurora')).cls.includes('nb-pic nb-dark') && (await look('bike')).cls.includes('nb-pic-low'), 'classes for a dark picture and a drawing at the bottom');
+    expect((await look('grid')).bg.split('rgb(251, 253, 242)').length >= 3, 'the grid draws two sets of lines');
+    await page.goto(`${INDEX}#new/demo-1`);
+    await page.click('#f-bg-label');
+    expect(await page.$eval('#f-bg [data-bg="lake"]', b => getComputedStyle(b).backgroundImage.includes('lake.webp')), 'the swatch shows its picture');
     await context.close();
   }
 };
