@@ -97,11 +97,9 @@ function richInstallStyles(ed) {
     if (document.activeElement !== el) el.focus();
     if (ed.history.pending) ed.record();                // the typing before is its own step
     const kind = palette.dataset.kind, v = b.dataset.paint;
-    if (kind === 'text') {
-      const [what, name] = v.split(':');
-      if (what === 'fs') ed.styled('fontSize', RICH_SIZE_CMD[name] || '3');
-      else ed.styled('fontName', 'rich-' + (name || 'none'));
-    } else if (v === 'wheel') { ed.wheelFor = kind; ed.openPalette('wheel'); return; }   // box, highlighter or text color
+    if (kind === 'text') ed.styled('fontSize', RICH_SIZE_CMD[v.split(':')[1]] || '3');
+    else if (kind === 'font') ed.styled('fontName', 'rich-' + (v.split(':')[1] || 'none'));
+    else if (v === 'wheel') { ed.wheelFor = kind; ed.openPalette('wheel'); return; }   // box, highlighter or text color
     else if (kind === 'box') ed.setBox(v);
     else ed.paint(kind, v);
     palette.hidden = true;

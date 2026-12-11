@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.1] - 2026-12-11
+
+### Changed
+- **Size and font of the selection are two tools**: the Aa tool now opens only the sizes, and a new Font tool next to it opens the fonts (default, handwritten, serif, typewriter), each in its own row.
+
 ## [2.15.0] - 2026-12-11
 
 ### Changed

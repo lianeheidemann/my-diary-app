@@ -98,5 +98,7 @@ module.exports = async browser => {
   expect(await page.isVisible('#f-bg'), 'moved, it still opens its panel');
   const old = await page.evaluate(() => richToolLayout(richToolButtons({ pageSize: 'x', pageBg: 'x' }), [['selectAll'], ['bold'], [], [], []]));
   expect(old[5].join() === 'pageSize,pageBg', `an order saved before the Page tools adds them at the end (${JSON.stringify(old[5])})`);
+  const noFont = await page.evaluate(() => richToolLayout(richToolButtons(), [[], [], ['link', 'text', 'color', 'highlight', 'clear']]));
+  expect(noFont[2].includes('font') && noFont.flat().filter(c => c === 'font').length === 1, `an order saved before the font tool gets it back in its group (${JSON.stringify(noFont[2])})`);
   await context.close();
 };

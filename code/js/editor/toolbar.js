@@ -18,7 +18,7 @@ const RICH_CLIPBOARD_CMDS = ['selectAll', 'cut', 'copy', 'paste', 'translate'];
 const RICH_TOOL_GROUPS = [
   { label: 'tool.clipboard', cmds: RICH_CLIPBOARD_CMDS },
   { cmds: ['bold', 'italic', 'underline', 'strikeThrough'] },
-  { cmds: ['highlight', 'color', 'text', 'link', 'clear'] },
+  { cmds: ['highlight', 'color', 'text', 'font', 'link', 'clear'] },
   { cmds: ['list', 'numbered', 'checklist', 'align', 'outdent', 'indent'] },
   { cmds: ['quote', 'box', 'divider'] },
   { label: 'tool.page', cmds: ['pageSize', 'pageBg'] },
@@ -37,7 +37,8 @@ function richToolButtons(panels = {}) {
     bold: tool('bold', 'tool.bold', 'B'), italic: tool('italic', 'tool.italic', '<i>I</i>'),
     underline: tool('underline', 'tool.underline', '<u>U</u>'), strikeThrough: tool('strikeThrough', 'tool.strike', '<s>S</s>'),
     highlight: tool('highlight', 'tool.highlight', I('highlighter')), color: tool('color', 'tool.color', I('textColor')),
-    text: tool('text', 'tool.text', I('fontSize')), link: tool('link', 'tool.link', I('link')), clear: act('clear', 'tool.clear', I('clearFormat')),
+    text: tool('text', 'tool.text', I('fontSize')), font: tool('font', 'tool.font', I('fontFamily')),
+    link: tool('link', 'tool.link', I('link')), clear: act('clear', 'tool.clear', I('clearFormat')),
     list: tool('list', 'attach.list', I('list')), numbered: tool('numbered', 'tool.numbered', I('listOrdered')),
     checklist: tool('checklist', 'attach.checklist', I('checkbox')), align: alignButton('left'),
     outdent: act('outdent', 'tool.outdent', I('outdent')), indent: act('indent', 'tool.indent', I('indent')),
@@ -83,10 +84,10 @@ function richHistory() {
   return `<span class="tool-history" role="group" aria-label="${t('tool.history')}">${b('undo', 'tool.undo', 'undo')}${b('redo', 'tool.redo', 'redo')}</span>`;
 }
 
-/* The row under the toolbar: colors (highlighter, text color), size and font, or highlight boxes. */
-const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', box: 'tool.box', wheel: 'color.wheel' };
+/* The row under the toolbar: colors (highlighter, text color), size, font, or highlight boxes. */
+const RICH_PALETTE_LABEL = { hl: 'tool.highlight', color: 'tool.color', text: 'tool.text', font: 'tool.font', box: 'tool.box', wheel: 'color.wheel' };
 const richSwatch = (value, attr, label, content, cls = '') => `<button class="swatch${cls}" type="button" data-paint="${value}" ${attr} aria-label="${t(label)}" title="${t(label)}">${content}</button>`;
-/** Swatches of one palette: 'hl', 'color', 'text' (size and font) or 'box'. */
+/** Swatches of one palette: 'hl', 'color', 'text' (size), 'font' or 'box'. */
 function richPaletteHtml(kind) {
   if (kind === 'hl' || kind === 'color') {
     const list = kind === 'hl' ? RICH_HIGHLIGHTS : RICH_COLORS;
@@ -94,11 +95,8 @@ function richPaletteHtml(kind) {
       + list.map(n => richSwatch(n, `data-${kind}="${n}"`, 'color.' + n, kind === 'color' ? 'A' : '')).join('')
       + richSwatch('wheel', '', kind === 'hl' ? 'color.pickHl' : 'color.pickText', '', ' swatch-wheel');
   }
-  if (kind === 'text') {
-    return ['tiny', 'small', '', 'large', 'xl'].map(n => richSwatch('fs:' + n, n ? `data-fs="${n}"` : '', 'fs.' + (n || 'normal'), 'A')).join('')
-      + '<span class="palette-gap" aria-hidden="true"></span>'
-      + ['', ...RICH_FONTS].map(n => richSwatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
-  }
+  if (kind === 'text') return ['tiny', 'small', '', 'large', 'xl'].map(n => richSwatch('fs:' + n, n ? `data-fs="${n}"` : '', 'fs.' + (n || 'normal'), 'A')).join('');
+  if (kind === 'font') return ['', ...RICH_FONTS].map(n => richSwatch('font:' + n, n ? `data-font="${n}"` : '', 'font.' + (n || 'default'), 'Aa')).join('');
   if (kind === 'wheel') return '';                       // drawn by ed.startWheel (wheel.js)
   return richSwatch('', '', 'box.none', I('close'))
     + RICH_BOXES.map(n => richSwatch(n, `data-box="${n}"`, 'box.' + n, esc(t('box.' + n)), ' swatch-wide')).join('')

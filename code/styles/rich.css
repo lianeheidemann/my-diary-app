@@ -69,7 +69,7 @@ html[data-page-font=mono] .rich{font-family:var(--font-mono);font-style:normal}
 .color-picker .color-preview-hl{background:color-mix(in srgb, var(--pick-color) var(--hl-custom-mix), transparent);color:var(--hl-ink)}
 .color-picker .color-preview-text{color:var(--pick-color);font-weight:var(--weight-bold)}
 
-/* Snippet size and font (span[data-fs] / span[data-font]); swatches in the "Aa" row show them */
+/* Snippet size and font (span[data-fs] / span[data-font]); swatches in the size and font rows show them */
 .rich [data-fs=tiny],.swatch[data-fs=tiny]{font-size:var(--rich-size-tiny)}
 .rich [data-fs=small],.swatch[data-fs=small]{font-size:var(--rich-size-small)}
 .rich [data-fs=large],.swatch[data-fs=large]{font-size:var(--rich-size-large)}

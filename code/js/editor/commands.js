@@ -48,7 +48,8 @@ function richInstallCommands(ed) {
         : c === 'link' ? !!ed.linkAtCaret()
         : c === 'highlight' ? !!ed.nodeAtCaret()?.closest('[data-hl]')
         : c === 'color' ? !!ed.nodeAtCaret()?.closest('[data-color]')
-        : c === 'text' ? !!ed.nodeAtCaret()?.closest('[data-fs], [data-font]')
+        : c === 'text' ? !!ed.nodeAtCaret()?.closest('[data-fs]')
+        : c === 'font' ? !!ed.nodeAtCaret()?.closest('[data-font]')
         : c === 'quote' ? !!ed.nodeAtCaret()?.closest('blockquote')
         : c === 'box' ? !!ed.nodeAtCaret()?.closest('[data-box]')
         : document.queryCommandState(c);
@@ -78,7 +79,7 @@ function richInstallCommands(ed) {
     const kind = !list ? '' : list.tagName === 'OL' ? 'numbered' : list.dataset.type === 'checklist' ? 'checklist' : 'list';
     if (cmd === 'link') { ed.toggleLink(); return; }
     if (cmd === 'highlight' || cmd === 'color') { ed.openPalette(cmd === 'highlight' ? 'hl' : 'color'); return; }
-    if (cmd === 'text' || cmd === 'box') { ed.openPalette(cmd); return; }
+    if (cmd === 'text' || cmd === 'font' || cmd === 'box') { ed.openPalette(cmd); return; }
     if (cmd === 'clear') { ed.clearFormat(); return; }
     if (cmd === 'list' && kind === 'list') {                                                      // bullets: tap again for a sub-item
       if (ed.listDepth(list) < 2) exec('indent');

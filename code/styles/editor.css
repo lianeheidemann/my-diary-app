@@ -58,7 +58,6 @@
 .swatch[data-paint="fs:small"]{font-size:var(--text-sm)}
 .swatch[data-paint="fs:large"]{font-size:var(--text-md)}
 .swatch[data-paint="fs:xl"]{font-size:var(--text-lg)}
-.palette-gap{width:var(--border-width);align-self:stretch;background:var(--line);margin:0 var(--space-1)}
 
 .swatch-wheel{background:var(--color-wheel);border-color:var(--line)}
 /* Color wheel of highlight boxes (the palette row turns into it) */
