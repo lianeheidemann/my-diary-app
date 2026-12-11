@@ -96,6 +96,7 @@ Use these classes before creating a new one:
 | `.btn-primary` (alias `.primary`) | Main button with gradient |
 | `.rich img[data-img]` | Photo placed in a page's text: only the photo id is stored (see `js/editor/sanitize.js`); `hydrateRichImages(root)` loads it from the store, a tap opens `openLightbox`; inline-block, follows the paragraph's alignment |
 | `.book-ribbon` | Bookmark ribbon at the top right of the book page (`--ribbon-w` × `--ribbon-h`); outline when off, filled `--accent` when this is the bookmarked page (`aria-pressed`). Store setting `bookmark` = page id; `#diary` without an id opens on it |
+| Spiral binding | `styles/book-spiral.css`: the book sheet starts `--book-spiral-room` from the left; `.book-box:before` (holes, `--book-spiral-hole`) and `:after` (wire, `--book-spiral-ring`) repeat a 24 × 24 masked ring every `--book-spiral-step` over that edge. Turning a page swings the sheet on it (`--book-turn-ms`, `--book-turn-depth`); ‹ › fades meanwhile; off with reduced motion |
 | `.settings-help` | Round "?" button next to a section title (`extra` of `section()` in Settings); opens `infoDialog(message)` (one OK button, focus returns to the "?") |
 | `.new-banner` | Home only: wide "New page" banner with the gradient, `--banner-min-h` tall, soft waves and a decorative feather (`--banner-feather`, `aria-hidden`) |
 | `.btn-icon` (alias `.icon-btn`) | Square icon-only button; add `.btn-round` for a round one |

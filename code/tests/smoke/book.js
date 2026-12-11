@@ -1,4 +1,4 @@
-/* Book: bookmark, footer, background only, turning pages. */
+/* Book: bookmark, footer, background only, spiral binding, turning pages (with and without the animation). */
 const { ctx, INDEX } = require('./helpers');
 
 module.exports = async browser => {
@@ -91,6 +91,61 @@ module.exports = async browser => {
     await page.click('.book-foot a[href^="#page/"]');
     await page.waitForSelector('.page-view');
     expect(await page.isVisible('.page-view'), 'open page link');
+    await context.close();
+  }
+
+  // Book: spiral rings over the left edge; the text stays clear of them.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('spiral: ' + msg); };
+    await page.goto(`${INDEX}#diary/demo-1`);
+    await page.waitForSelector('.book');
+    const g = await page.evaluate(() => {
+      const box = document.querySelector('.book-box'), sheet = box.querySelector('.sheet').getBoundingClientRect();
+      const rings = ['::before', '::after'].map(p => { const cs = getComputedStyle(box, p); return { content: cs.content, mask: cs.maskImage || cs.webkitMaskImage, left: parseFloat(cs.left), width: parseFloat(cs.width) }; });
+      const z = parseFloat(document.documentElement.style.zoom) || 1, b = box.getBoundingClientRect();
+      const ringLeft = b.left + rings[0].left * z, ringRight = ringLeft + rings[0].width * z;
+      const text = document.querySelector('.book-copy').getBoundingClientRect();
+      return { rings, ringLeft, ringRight, sheetLeft: sheet.left, textLeft: text.left };
+    });
+    expect(g.rings.every(r => r.content !== 'none' && /url\(/.test(r.mask)), 'two masked ring strips: ' + JSON.stringify(g.rings));
+    expect(g.ringLeft < g.sheetLeft && g.ringRight > g.sheetLeft, 'the rings sit over the left edge of the sheet');
+    expect(g.textLeft >= g.ringRight, 'the text starts after the rings');
+    await context.close();
+  }
+
+  // Book: with motion, next lifts the sheet (.turn-out) before changing page; previous lands with .turn-in.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    page.on('pageerror', e => ctx.failures.push(`turn: JS error: ${e.message}`));
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('turn: ' + msg); };
+    await page.goto(`${INDEX}#diary/demo-3`);
+    await page.waitForSelector('.book');
+    await page.click('[aria-label="Next page"]');
+    expect(await page.evaluate(() => document.querySelector('.sheet.book').classList.contains('turn-out') && location.hash === '#diary/demo-3'), 'next starts the turn on the same page');
+    await page.waitForFunction(() => location.hash === '#diary/demo-2' && document.querySelector('.page-num')?.textContent === '4 / 5');
+    expect(true, 'then the next page shows');
+    await page.click('[aria-label="Previous page"]');
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '3 / 5');
+    expect(await page.evaluate(() => document.querySelector('.sheet.book').classList.contains('turn-in')), 'previous page comes down with .turn-in');
+    await page.waitForFunction(() => !document.querySelector('.sheet.book').classList.contains('turn-in'));
+    const op = await page.evaluate(() => getComputedStyle(document.querySelector('.book-controls')).opacity);
+    expect(op === '1', 'the controls are back after the turn, opacity ' + op);
+    await context.close();
+  }
+
+  // Book: with reduced motion, the page changes at once, with no turning class.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('turn (reduced): ' + msg); };
+    await page.goto(`${INDEX}#diary/demo-3`);
+    await page.waitForSelector('.book');
+    await page.click('[aria-label="Previous page"]');
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '2 / 5');
+    expect(await page.evaluate(() => !document.querySelector('.sheet.book').matches('.turn-in, .turn-out')), 'no turning class');
     await context.close();
   }
 };

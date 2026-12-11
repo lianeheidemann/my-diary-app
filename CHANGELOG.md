@@ -2,6 +2,12 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-11
+
+### Added
+- **The Diary looks like a spiral notebook**: rings along the left edge of the page.
+- **Pages turn like a real diary**: going to the next page lifts the sheet off on its spiral; going back brings the earlier page down again. With "reduce motion" on in the phone, the page just changes.
+
 ## [2.12.3] - 2026-12-10
 
 ### Fixed
