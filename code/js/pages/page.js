@@ -1,14 +1,16 @@
-/* Screen #page/<id>: view, edit or delete a page. */
+/* Screen #page/<id>: view a page; the header has its star (favorite), pencil (edit) and trash (delete). */
 pages.page = {
   title: 'page.title',
   sub: '',
   nav: 'pages',
   back: '#pages',
-  actions: id => id ? `<a class="icon-btn" href="#new/${encodeURIComponent(id)}" aria-label="${t('page.edit')}" title="${t('page.edit')}">${I('pencil')}</a>
-    <button class="icon-btn btn-icon-danger" id="delete" type="button" aria-label="${t('page.delete')}" title="${t('page.delete')}">${I('trash')}</button>` : '',
+  // body() runs before the header is built and keeps whether the page is a favorite (null: no page).
+  actions: id => pages.page.fav === null ? '' : `${pages.page.favButton(pages.page.fav)}${headerButtons.edit(id)}
+    <button class="icon-btn btn-icon-danger" id="delete" type="button" aria-label="${t('page.delete')}" title="${t('page.delete')}">${I('trash')}</button>`,
 
   async body(id) {
     const e = id ? await store.getPage(id) : null;
+    pages.page.fav = e ? !!e.favorite : null;
     if (!e) {
       return `<div class="panel simple-empty"><div class="empty-icon">${I('book')}</div>
         <h2>${t('page.notFound')}</h2><p>${t('page.notFoundHint')}</p>
@@ -20,14 +22,16 @@ pages.page = {
       <h2 class="page-view-title">${esc(pageTitle(e))}</h2>
       ${tagLinks(e.tags, tags)}
       <div${fontSizeAttr(e)} class="page-view-body rich">${pageHtml(e)}</div>
-      ${e.images.length ? `<div class="photo-grid" id="r-photos">${photoGrid(e.images)}</div>` : ''}
-      <div class="page-view-actions">
-        <button class="btn" id="fav" type="button" aria-pressed="${!!e.favorite}">${e.favorite ? '★' : '☆'} ${t(e.favorite ? 'page.unfavorite' : 'action.favorite')}</button>
-        <a class="btn" href="#new/${encodeURIComponent(e.id)}">${I('pencil')}${t('page.edit')}</a>
-      </div>`;
+      ${e.images.length ? `<div class="photo-grid" id="r-photos">${photoGrid(e.images)}</div>` : ''}`;
     // With a background the page is a sheet: the background stays still and everything scrolls over it.
     if (e.background) return sheetHtml({ cls: 'page-view ' + noteBgClass(e.background), attrs: ` data-id="${esc(e.id)}"${noteBgAttr(e.background)}${noteColorAttr(e)}`, inner: content });
     return `<article class="panel card-pad page-view" data-id="${esc(e.id)}">${content}</article>`;
+  },
+
+  /** The star in the header: filled when the page is a favorite. */
+  favButton(on) {
+    const label = t(on ? 'page.unfavorite' : 'action.favorite');
+    return `<button class="icon-btn fav-btn" id="fav" type="button" aria-pressed="${on}" aria-label="${label}" title="${label}">${I('star')}</button>`;
   },
 
   mount(id) {

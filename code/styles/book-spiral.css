@@ -1,8 +1,6 @@
-/* Book: a spiral binding on the left of the Diary sheet, and the page turning on it. The rings are two masked strips
-   laid over the sheet's left edge (:before the holes, :after the wire); turning pages swing the sheet on that edge
-   (js/pages/diary.js adds .turn-out / .turn-in). Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+/* Book: a spiral binding on the left of the Diary sheet. The rings are two masked strips laid over the sheet's
+   left edge (:before the holes, :after the wire). Uses only variables from styles/tokens.css. Guide: DESIGN.md */
 
-.book-box{perspective:var(--book-turn-depth)}
 .book-box>.sheet.book{left:var(--book-spiral-room);padding-left:calc(var(--sheet-pad) + var(--book-spiral-gap))}
 
 /* ---- Rings ---- */
@@ -10,18 +8,3 @@
   -webkit-mask-size:var(--book-spiral-w) var(--book-spiral-step);mask-size:var(--book-spiral-w) var(--book-spiral-step);-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}
 .book-box:before{background:var(--book-spiral-hole);-webkit-mask-image:var(--book-spiral-hole-mask);mask-image:var(--book-spiral-hole-mask)}
 .book-box:after{background:var(--book-spiral-ring);-webkit-mask-image:var(--book-spiral-wire-mask);mask-image:var(--book-spiral-wire-mask)}
-
-/* ---- Turning a page: next lifts this sheet off to the left, previous brings the earlier one back down ---- */
-.sheet.book.turn-out,.sheet.book.turn-in{transform-origin:left center;backface-visibility:hidden}
-.sheet.book.turn-out{animation:book-turn var(--book-turn-ms) ease-in forwards}
-.sheet.book.turn-in{animation:book-turn var(--book-turn-ms) ease-out reverse both}
-/* A blank leaf under the lifting sheet until the next page shows */
-.book-box:has(>.sheet.book.turn-out){background:linear-gradient(var(--paper),var(--paper)) var(--book-spiral-room) 0/calc(100% - var(--book-spiral-room)) 100% no-repeat;border-radius:var(--radius-xl)}
-/* ‹ 5/5 › doesn't spin with the page: it fades while the page turns */
-.sheet.book.turn-out .book-controls{opacity:0;transition:opacity var(--duration-fast) var(--ease)}
-.sheet.book.turn-in .book-controls{animation:book-controls-in var(--book-turn-ms) ease-in both}
-@keyframes book-turn{from{transform:rotateY(0)}to{transform:rotateY(-90deg)}}
-@keyframes book-controls-in{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  .sheet.book.turn-out,.sheet.book.turn-in,.sheet.book.turn-in .book-controls{animation:none}
-}

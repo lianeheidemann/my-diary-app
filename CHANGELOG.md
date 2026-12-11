@@ -2,6 +2,17 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.1] - 2026-12-11
+
+### Added
+- **Pencil in the Diary header**: edits the page you are reading, next to the theme and search buttons.
+
+### Changed
+- **Favorite is a star at the top of a page**, next to the pencil and the trash; it fills when the page is a favorite. The Favorite and Edit buttons under the text are gone.
+
+### Removed
+- **The page-turn animation** in the Diary: pages change at once again. The spiral stays.
+
 ## [2.13.0] - 2026-12-11
 
 ### Added

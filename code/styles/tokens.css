@@ -212,9 +212,6 @@
   --book-spiral-wire-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M17 9.5C5 9.5 3 14.5 17 14.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
   --book-spiral-ring: #a9a1ab;
   --book-spiral-hole: #3a2c3699;
-  /* Turning a page of the book: it swings on the spiral (left edge) */
-  --book-turn-ms: 450ms;
-  --book-turn-depth: 1400px;
   --nav-pad-bottom: 100px;   /* room for the bottom bar on phones */
 
   /* ---- Motion ---------------------------------------------------------- */

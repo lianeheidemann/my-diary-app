@@ -1,4 +1,4 @@
-/* Book: bookmark, footer, background only, spiral binding, turning pages (with and without the animation). */
+/* Book: bookmark, footer, background only, spiral binding, turning pages, the header pencil. */
 const { ctx, INDEX } = require('./helpers');
 
 module.exports = async browser => {
@@ -115,37 +115,29 @@ module.exports = async browser => {
     await context.close();
   }
 
-  // Book: with motion, next lifts the sheet (.turn-out) before changing page; previous lands with .turn-in.
+  // Book: pages change at once (no turning animation); the header pencil edits the page on screen.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
-    page.on('pageerror', e => ctx.failures.push(`turn: JS error: ${e.message}`));
-    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('turn: ' + msg); };
+    page.on('pageerror', e => ctx.failures.push(`book edit: JS error: ${e.message}`));
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('book edit: ' + msg); };
     await page.goto(`${INDEX}#diary/demo-3`);
     await page.waitForSelector('.book');
+    const pen = () => page.getAttribute('.top-actions a[aria-label="Edit"]', 'href');
+    expect((await pen()) === '#new/demo-3', 'the pencil in the header edits the page on screen');
+    const order = await page.$$eval('.top-actions > *', els => els.map(e => e.getAttribute('aria-label')));
+    expect(order[0] === 'Edit' && order.length === 3, 'pencil first, then theme and search: ' + JSON.stringify(order));
     await page.click('[aria-label="Next page"]');
-    expect(await page.evaluate(() => document.querySelector('.sheet.book').classList.contains('turn-out') && location.hash === '#diary/demo-3'), 'next starts the turn on the same page');
-    await page.waitForFunction(() => location.hash === '#diary/demo-2' && document.querySelector('.page-num')?.textContent === '4 / 5');
-    expect(true, 'then the next page shows');
-    await page.click('[aria-label="Previous page"]');
-    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '3 / 5');
-    expect(await page.evaluate(() => document.querySelector('.sheet.book').classList.contains('turn-in')), 'previous page comes down with .turn-in');
-    await page.waitForFunction(() => !document.querySelector('.sheet.book').classList.contains('turn-in'));
-    const op = await page.evaluate(() => getComputedStyle(document.querySelector('.book-controls')).opacity);
-    expect(op === '1', 'the controls are back after the turn, opacity ' + op);
-    await context.close();
-  }
-
-  // Book: with reduced motion, the page changes at once, with no turning class.
-  {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-    const page = await context.newPage();
-    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('turn (reduced): ' + msg); };
-    await page.goto(`${INDEX}#diary/demo-3`);
-    await page.waitForSelector('.book');
-    await page.click('[aria-label="Previous page"]');
-    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '2 / 5');
-    expect(await page.evaluate(() => !document.querySelector('.sheet.book').matches('.turn-in, .turn-out')), 'no turning class');
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '4 / 5');
+    expect((await pen()) === '#new/demo-2' && await page.evaluate(() => getComputedStyle(document.querySelector('.sheet.book')).animationName === 'none'), 'after turning, the pencil follows the page and nothing animates');
+    await page.click('.top-actions a[aria-label="Edit"]');
+    await page.waitForSelector('#f-title');
+    expect((await page.evaluate(() => location.hash)) === '#new/demo-2', 'the pencil opens the editor');
+    await page.goto(`${INDEX}#diary`);
+    await page.evaluate(async () => { for (const e of await store.listPages()) await store.deletePage(e.id); });
+    await page.reload();
+    await page.waitForSelector('.top-actions');
+    expect((await page.$$('.top-actions a[aria-label="Edit"]')).length === 0, 'an empty book has no pencil');
     await context.close();
   }
 };
