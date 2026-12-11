@@ -96,6 +96,11 @@ module.exports = async browser => {
     await page.click('#auto-backup-now');
     await page.waitForFunction(() => window.__ab.writes.length === 3);
     expect(true, '"Back up now" always copies');
+    // "Back up now" while an automatic copy is still running: it waits for it and still makes its own copy
+    await page.evaluate(() => store.savePage({ date: '2026-12-06', title: 'Racing copy', body: '' }));
+    await page.evaluate(() => { window.onAndroidBackground(); document.getElementById('auto-backup-now').click(); });
+    await page.waitForFunction(() => window.__ab.writes.length === 5);
+    expect(true, '"Back up now" during an automatic copy still copies');
     // file deleted on the other side: the option turns off and explains why
     await page.evaluate(() => { window.__ab.answer = 'lost'; });
     await page.click('#auto-backup-now');

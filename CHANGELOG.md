@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.1] - 2026-12-11
+
+### Fixed
+- **"Back up now" always makes a copy**: tapped while an automatic copy was still finishing, it used to only wait for that one; now it waits and then copies again, so the latest changes are in the file.
+
 ## [2.16.0] - 2026-12-11
 
 ### Added

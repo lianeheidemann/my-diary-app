@@ -45,10 +45,12 @@ const autoBackup = (() => {
     },
 
     /** Copies the data to the chosen file if it changed since the last copy (or always, with force).
-        Resolves 'off' | 'unchanged' | 'saved' | 'failed' | 'lost'. */
-    run({ force = false } = {}) {
-      if (!api.available() || !api.state().on) return Promise.resolve('off');
-      if (busy) return busy;
+        Resolves 'off' | 'unchanged' | 'saved' | 'failed' | 'lost'.
+        A copy already running is shared, except with force ("Back up now"): that one waits for it, then copies again. */
+    async run({ force = false } = {}) {
+      if (!api.available() || !api.state().on) return 'off';
+      if (busy && !force) return busy;
+      while (busy) await busy.catch(() => {});
       busy = (async () => {
         const started = new Date().toISOString();
         if (!force && (await store.changedAt()) <= api.lastAt()) return 'unchanged';
