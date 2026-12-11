@@ -202,6 +202,16 @@
   --book-min-h: 480px;
   --ribbon-w: 28px;          /* bookmark ribbon on the book page */
   --ribbon-h: 44px;
+  /* Spiral binding on the left of the book sheet (styles/book-spiral.css): one ring every --book-spiral-step */
+  --book-spiral-room: 14px;   /* the sheet starts this far from the left, so the wire can wrap around its edge */
+  --book-spiral-out: 10px;    /* how far the wire reaches past the edge of the sheet */
+  --book-spiral-w: 24px;      /* the strip of rings (one ring: 24 × 24) */
+  --book-spiral-step: 24px;
+  --book-spiral-gap: 10px;    /* extra room between the holes and the text */
+  --book-spiral-hole-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='17' cy='12' r='3'/%3E%3C/svg%3E");
+  --book-spiral-wire-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M17 9.5C5 9.5 3 14.5 17 14.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --book-spiral-ring: #a9a1ab;
+  --book-spiral-hole: #3a2c3699;
   --nav-pad-bottom: 100px;   /* room for the bottom bar on phones */
 
   /* ---- Motion ---------------------------------------------------------- */
@@ -220,6 +230,7 @@
   --sheet-pad: var(--space-5);
   --sheet-tags-max: 160px; /* the "Tags ▾" button in the date line (longer lists are cut with …) */
   --sheet-tags-min: 36px;  /* room for the word "Tags" before the line wraps */
+  --sheet-pill-mix: 80%;   /* the paper pill under the date and "Tags ▾" on picture backgrounds */
   /* The theme's text colors, for parts of a sheet that keep the theme on any paper (.sheet-extras) */
   --ink-theme: var(--ink);
   --muted-theme: var(--muted);
@@ -308,6 +319,8 @@
   --paper-spine: #33252f;
   --leaf: #a8708d;
   --leaf-stem: #c06a95;
+  --book-spiral-ring: #8f8796;
+  --book-spiral-hole: #0d090ecc;
 
   --hl-yellow: var(--hl-yellow-dark);
   --hl-green: var(--hl-green-dark);

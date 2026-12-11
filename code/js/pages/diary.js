@@ -1,18 +1,23 @@
 /* Screen #diary — the book: browse the pages in chronological order.
    #diary/<id> opens the page of that page; without an id it opens the most recent one.
-   Turn pages with the arrows, by swiping or with the ← → keys. */
+   Turn pages with the arrows, by swiping or with the ← → keys. The spiral on the left: styles/book-spiral.css.
+   The pencil in the header edits the page on screen. */
 pages.diary = {
   title: 'book.title',
   sub: 'book.sub',
+  // body() runs before the header is built, so the pencil knows which page is open.
+  actions: () => (pages.diary.shownId ? headerButtons.edit(pages.diary.shownId) : '') + headerButtons.theme() + headerButtons.search(),
 
   async body(id) {
     const list = await store.listPages({ sort: 'oldest' });
+    pages.diary.shownId = '';
     if (!list.length) return pageList([]);
     // Without an id the book opens on the bookmarked page (if it still exists), else on the latest one.
     const mark = await store.getSetting('bookmark', '');
     let i = list.findIndex(e => e.id === (id || mark));
     if (i < 0) i = list.length - 1;
     const e = list[i];
+    pages.diary.shownId = e.id;
     const prev = list[i - 1];
     const next = list[i + 1];
     const title = e.title || (e.titleKey ? t(e.titleKey) : '');

@@ -43,6 +43,7 @@ const headerButtons = {
   lang: () => `<button class="icon-btn lang-btn" id="lang" type="button" aria-label="${t('lang.switch')}" title="${t('lang.switch')}">${t('lang.button')}</button>`,
   theme: () => `<button class="icon-btn" id="theme" type="button" aria-label="${t('action.theme')}">${I('moon')}</button>`,
   search: () => `<a class="icon-btn" href="#search" aria-label="${t('action.search')}" title="${t('action.search')}">${I('search')}</a>`,
+  edit: id => `<a class="icon-btn" href="#new/${encodeURIComponent(id)}" aria-label="${t('page.edit')}" title="${t('page.edit')}">${I('pencil')}</a>`,
   settings: () => `<a class="icon-btn" href="#settings" aria-label="${t('action.settings')}" title="${t('action.settings')}">${I('settings')}</a>`,
 };
 

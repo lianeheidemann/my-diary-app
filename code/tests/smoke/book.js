@@ -1,4 +1,4 @@
-/* Book: bookmark, footer, background only, turning pages. */
+/* Book: bookmark, footer, background only, spiral binding, turning pages, the header pencil. */
 const { ctx, INDEX } = require('./helpers');
 
 module.exports = async browser => {
@@ -91,6 +91,53 @@ module.exports = async browser => {
     await page.click('.book-foot a[href^="#page/"]');
     await page.waitForSelector('.page-view');
     expect(await page.isVisible('.page-view'), 'open page link');
+    await context.close();
+  }
+
+  // Book: spiral rings over the left edge; the text stays clear of them.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('spiral: ' + msg); };
+    await page.goto(`${INDEX}#diary/demo-1`);
+    await page.waitForSelector('.book');
+    const g = await page.evaluate(() => {
+      const box = document.querySelector('.book-box'), sheet = box.querySelector('.sheet').getBoundingClientRect();
+      const rings = ['::before', '::after'].map(p => { const cs = getComputedStyle(box, p); return { content: cs.content, mask: cs.maskImage || cs.webkitMaskImage, left: parseFloat(cs.left), width: parseFloat(cs.width) }; });
+      const z = parseFloat(document.documentElement.style.zoom) || 1, b = box.getBoundingClientRect();
+      const ringLeft = b.left + rings[0].left * z, ringRight = ringLeft + rings[0].width * z;
+      const text = document.querySelector('.book-copy').getBoundingClientRect();
+      return { rings, ringLeft, ringRight, sheetLeft: sheet.left, textLeft: text.left };
+    });
+    expect(g.rings.every(r => r.content !== 'none' && /url\(/.test(r.mask)), 'two masked ring strips: ' + JSON.stringify(g.rings));
+    expect(g.ringLeft < g.sheetLeft && g.ringRight > g.sheetLeft, 'the rings sit over the left edge of the sheet');
+    expect(g.textLeft >= g.ringRight, 'the text starts after the rings');
+    await context.close();
+  }
+
+  // Book: pages change at once (no turning animation); the header pencil edits the page on screen.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    page.on('pageerror', e => ctx.failures.push(`book edit: JS error: ${e.message}`));
+    const expect = (ok, msg) => { ctx.checked++; if (!ok) ctx.failures.push('book edit: ' + msg); };
+    await page.goto(`${INDEX}#diary/demo-3`);
+    await page.waitForSelector('.book');
+    const pen = () => page.getAttribute('.top-actions a[aria-label="Edit"]', 'href');
+    expect((await pen()) === '#new/demo-3', 'the pencil in the header edits the page on screen');
+    const order = await page.$$eval('.top-actions > *', els => els.map(e => e.getAttribute('aria-label')));
+    expect(order[0] === 'Edit' && order.length === 3, 'pencil first, then theme and search: ' + JSON.stringify(order));
+    await page.click('[aria-label="Next page"]');
+    await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '4 / 5');
+    expect((await pen()) === '#new/demo-2' && await page.evaluate(() => getComputedStyle(document.querySelector('.sheet.book')).animationName === 'none'), 'after turning, the pencil follows the page and nothing animates');
+    await page.click('.top-actions a[aria-label="Edit"]');
+    await page.waitForSelector('#f-title');
+    expect((await page.evaluate(() => location.hash)) === '#new/demo-2', 'the pencil opens the editor');
+    await page.goto(`${INDEX}#diary`);
+    await page.evaluate(async () => { for (const e of await store.listPages()) await store.deletePage(e.id); });
+    await page.reload();
+    await page.waitForSelector('.top-actions');
+    expect((await page.$$('.top-actions a[aria-label="Edit"]')).length === 0, 'an empty book has no pencil');
     await context.close();
   }
 };

@@ -36,8 +36,12 @@ module.exports = async browser => {
     await page.click('#save');
     await page.waitForSelector('.page-view');
     expect((await texts('.page-view-title'))[0] === 'Edited title', 'the edit should appear on the page screen');
-    // favorite
+    // favorite: a star in the header (no buttons under the text); filled once tapped
+    expect((await page.$$('.page-view-actions')).length === 0 && (await page.getAttribute('.top-actions > :first-child', 'id')) === 'fav', 'the star is the first header button, nothing under the text');
+    expect((await page.getAttribute('#fav', 'aria-label')) === 'Favorite' && (await page.getAttribute('#fav', 'aria-pressed')) === 'false', 'star off, with a name');
     await page.click('#fav');
+    await page.waitForSelector('#fav[aria-pressed="true"]');
+    expect((await page.getAttribute('#fav', 'aria-label')) === 'Remove from favorites' && await page.$eval('#fav .ico', i => getComputedStyle(i).fill !== 'none'), 'star filled after tapping');
     await page.goto(`${INDEX}#favorites`);
     await page.waitForSelector('.page');
     expect((await texts('.page-info strong')).includes('Edited title'), 'favorited page should appear in Favorites');

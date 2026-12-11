@@ -1,0 +1,10 @@
+/* Book: a spiral binding on the left of the Diary sheet. The rings are two masked strips laid over the sheet's
+   left edge (:before the holes, :after the wire). Uses only variables from styles/tokens.css. Guide: DESIGN.md */
+
+.book-box>.sheet.book{left:var(--book-spiral-room);padding-left:calc(var(--sheet-pad) + var(--book-spiral-gap))}
+
+/* ---- Rings ---- */
+.book-box:before,.book-box:after{content:"";position:absolute;z-index:4;top:var(--space-5);bottom:var(--space-5);left:calc(var(--book-spiral-room) - var(--book-spiral-out));width:var(--book-spiral-w);pointer-events:none;
+  -webkit-mask-size:var(--book-spiral-w) var(--book-spiral-step);mask-size:var(--book-spiral-w) var(--book-spiral-step);-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}
+.book-box:before{background:var(--book-spiral-hole);-webkit-mask-image:var(--book-spiral-hole-mask);mask-image:var(--book-spiral-hole-mask)}
+.book-box:after{background:var(--book-spiral-ring);-webkit-mask-image:var(--book-spiral-wire-mask);mask-image:var(--book-spiral-wire-mask)}
