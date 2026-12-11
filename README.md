@@ -89,3 +89,5 @@ The `code/android/` folder contains a minimal native app (WebView) that packages
 - Settings: profile (your name), appearance (zoom, font of the pages, default text size), backup (manual, and automatic to a file on Google Drive in the Android app), PIN lock with fingerprint/face, daily reminder (Android)
 
 Everything works with real pages stored on the phone (IndexedDB inside the app), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.
+
+<img width="4400" height="2079" alt="1000470894" src="https://github.com/user-attachments/assets/0fafcef3-112a-42aa-a68f-a35d395af95e" />
