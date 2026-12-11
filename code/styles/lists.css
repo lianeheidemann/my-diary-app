@@ -28,10 +28,10 @@
 
 /* ---- Tags (list, picker, chips) ---- */
 .tag-list{display:grid;gap:var(--space-2)}
-.tag-item{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2);border:var(--border);border-radius:var(--radius-lg);background:var(--surface)}
+.tag-item{display:flex;align-items:center;gap:var(--space-1);min-height:var(--row-min-h);padding:var(--space-1) var(--space-2);border:var(--border);border-radius:var(--radius-lg);background:var(--surface)}
 .tag-item:hover{border-color:var(--accent-2)}
-.tag-link{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);font-weight:var(--weight-semibold)}
-.tag-link .ico{color:var(--accent)}
+.tag-link{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-2);font-weight:var(--weight-medium)}
+.tag-link .ico{color:var(--accent);width:var(--icon-sm);height:var(--icon-sm);flex:none}
 .tag-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag-count{margin-left:auto;flex:none;font-size:var(--text-xs);font-weight:var(--weight-medium);color:var(--muted)}
 .tag-head h2{display:flex;align-items:center;gap:var(--space-2);min-width:0;overflow-wrap:anywhere}

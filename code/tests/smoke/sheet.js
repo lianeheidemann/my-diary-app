@@ -51,6 +51,8 @@ module.exports = async browser => {
         order: !!document.querySelector('#f-body ~ .toolbar ~ .sheet-extras') };
     });
     expect(geo.full && geo.order, `the text uses the full width; the toolbar comes after it, before the other fields (${JSON.stringify(geo)})`);
+    const attach = await page.$$eval('.attach-row .attach', bs => { const z = parseFloat(document.documentElement.style.zoom) || 1; return bs.map(b => [Math.round(b.getBoundingClientRect().width / z), Math.round(b.getBoundingClientRect().height / z)]); });
+    expect(attach.length === 3 && attach.every(([w, h]) => w === 36 && h === 36), `the attach buttons are 36px squares, not stretched (${JSON.stringify(attach)})`);
     ok(await sheet('#f-editor'), 'editor');
     const bar = await page.$eval('#f-editor', s => {
       const r = s.getBoundingClientRect();

@@ -18,10 +18,10 @@ pages.tags = {
     }
     const rows = tags.map(tag => `<div class="tag-item">
         <a class="tag-link" href="#tags/${encodeURIComponent(tag.id)}">${I('tag')}<span class="tag-name">${esc(tagName(tag))}</span><span class="tag-count"><span aria-hidden="true">(${fmtNum(tag.count)})</span><span class="visually-hidden">${pageCount(tag.count)}</span></span></a>
-        <button class="icon-btn" type="button" data-rename="${esc(tag.id)}" aria-label="${t('tags.rename')}" title="${t('tags.rename')}">${I('pencil')}</button>
-        <button class="icon-btn btn-icon-danger" type="button" data-delete="${esc(tag.id)}" aria-label="${t('tags.delete')}" title="${t('tags.delete')}">${I('trash')}</button>
+        <button class="icon-btn icon-btn-sm" type="button" data-rename="${esc(tag.id)}" aria-label="${t('tags.rename')}" title="${t('tags.rename')}">${I('pencil')}</button>
+        <button class="icon-btn icon-btn-sm btn-icon-danger" type="button" data-delete="${esc(tag.id)}" aria-label="${t('tags.delete')}" title="${t('tags.delete')}">${I('trash')}</button>
       </div>`).join('');
-    return `<div class="panel card-pad"><div class="section-head"><h2>${t('tags.yours')}</h2><button class="primary" id="tag-new" type="button">${t('tags.new')}</button></div>
+    return `<div class="panel card-pad"><div class="section-head"><h2>${t('tags.yours')}</h2><button class="primary btn-sm" id="tag-new" type="button">${t('tags.new')}</button></div>
       ${tags.length ? `<div class="tag-list">${rows}</div>` : `<p class="muted">${t('tags.emptyHint')}</p>`}</div>`;
   },
 

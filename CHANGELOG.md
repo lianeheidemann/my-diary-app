@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.2] - 2026-12-11
+
+### Fixed
+- **Better proportions**: tag rows are slimmer, with smaller edit and delete buttons and a compact "+ New tag"; the photo, camera and microphone buttons under the editor are small squares instead of three wide boxes.
+
 ## [2.15.1] - 2026-12-11
 
 ### Changed

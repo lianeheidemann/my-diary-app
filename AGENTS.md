@@ -27,6 +27,23 @@ Interface structure (`code/`): `index.html` (skeleton, stylesheet and script ord
 - Languages: English is the default and Portuguese (pt-BR) is the alternative. No hard-coded text in HTML/JS: every new phrase becomes a key in both `code/js/i18n/en.js` and `code/js/i18n/pt.js`, used with `t('key')` or `data-i18n`. Dates via `fmt()`/`Intl`, never written by hand.
 - Code, comments, file names and documentation are written in English.
 
+## Component sizes (required)
+Every element uses one of these sizes (tokens in `code/styles/tokens.css`, details in `DESIGN.md`). Pick the row that matches the element; don't invent in-between sizes.
+
+| Element | Class | Height / icon | Text |
+|---|---|---|---|
+| Header buttons (back, theme, search, save) | `.icon-btn`, `.primary` | `--control-h` 44 / `--icon-md` 20 | `--text-base` |
+| Main button and field of a form or dialog | `.btn`, `.btn-primary`, `.input` | `--control-h` 44 | `--text-base` |
+| Button inside a card or section head (e.g. "+ New tag") | add `.btn-sm` | `--control-h-sm` 36 | `--text-sm` |
+| Icon button inside a card or list row (edit, delete, attach) | add `.icon-btn-sm` (`.attach` already is) | `--control-h-sm` 36 / `--icon-sm` 18 | — |
+| Editor tools and swatches | `.tool`, `.swatch` | `--control-h-sm` 36 / `--icon-sm` 18 | — |
+| One list row (tags, settings rows) | — | at least `--row-min-h` 48, padding `--space-1` `--space-2` | name `--text-base`, count `--text-xs` |
+| Card / panel padding | `.card-pad` | `--space-4` 16 phone, `--space-6` 24 desktop; rows `--space-2` apart | — |
+| Text roles | — | — | screen title `--text-xl`/`--text-2xl`, section title `--text-md`, body `--text-base`, labels `--text-sm`, captions `--text-xs`, nav labels `--text-2xs` |
+
+- Controls inside a card or a list row use the compact (`-sm`) sizes; the full 44px size is for the header and for a form's main fields and buttons.
+- Icon-only buttons are never stretched to fill a row; they keep their square size and line up at the start.
+
 ## Versioning
 - Semantic version in the `VERSION` file (single source) and in `<meta name="app-version">` in `code/index.html` — the two must match.
 - Every visible change gets an entry in `CHANGELOG.md`: fix → PATCH, new screen/component → MINOR, breaking change → MAJOR.

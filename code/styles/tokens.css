@@ -178,7 +178,8 @@
 
   /* ---- Control and icon sizes ----------------------------------------- */
   --control-h: 44px;     /* buttons, fields, icon buttons */
-  --control-h-sm: 36px;  /* tool buttons (editor) */
+  --control-h-sm: 36px;  /* tool buttons (editor); compact buttons and icon buttons inside a card or list row */
+  --row-min-h: 48px;     /* one row of a list (tags…) */
   --icon-xs: 14px;
   --icon-sm: 18px;
   --icon-md: 20px;       /* default */

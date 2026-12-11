@@ -42,7 +42,7 @@
 .sheet .rich-editor{flex:1 0 auto;min-height:var(--editor-min-h);padding:var(--space-2) 0}
 .sheet .tool-palette,.sheet .tool-panel,.sheet .tool-order{text-shadow:none}
 /* The other fields follow the text in a card of the theme, so the inputs stay readable on any paper */
-.sheet-extras{margin-top:var(--space-4);padding:var(--space-4);border:var(--border);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);text-shadow:none}
+.sheet-extras{margin-top:var(--space-4);padding:var(--space-2) var(--space-3);border:var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);text-shadow:none}
 /* Controls on the paper (toolbar, the other fields, tags, the page's buttons) keep the theme's colors */
 .sheet.nb :is(.toolbar,.sheet-extras,.sheet-tags-panel,.page-tags,.book-controls){--ink:var(--ink-theme);--muted:var(--muted-theme);--accent:var(--accent-theme);--accent-soft:var(--accent-soft-theme);--line:var(--line-theme)}
 

@@ -11,6 +11,12 @@ module.exports = async browser => {
     const texts = sel => page.$$eval(sel, els => els.map(e => e.textContent.trim()));
     await page.goto(`${INDEX}#tags`);
     await page.waitForSelector('#tag-new');
+    const sizes = await page.evaluate(() => {
+      const row = document.querySelector('.tag-item').getBoundingClientRect(), btn = document.querySelector('[data-rename]').getBoundingClientRect();
+      const z = parseFloat(document.documentElement.style.zoom) || 1;
+      return { row: Math.round(row.height / z), btn: Math.round(btn.height / z), add: Math.round(document.getElementById('tag-new').getBoundingClientRect().height / z) };
+    });
+    expect(sizes.row <= 52 && sizes.btn === 36 && sizes.add === 36, `slim tag rows with 36px buttons (${JSON.stringify(sizes)})`);
     expect((await texts('.tag-count [aria-hidden]'))[0] === '(1)' && (await texts('.tag-count .visually-hidden'))[0] === '1 page', 'sample tag "Ideas" shows (1), read as "1 page"');
     await page.click('#tag-new');
     await page.fill('#dialog-input', 'Travel');
