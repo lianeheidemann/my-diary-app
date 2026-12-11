@@ -90,4 +90,8 @@ The `code/android/` folder contains a minimal native app (WebView) that packages
 
 Everything works with real pages stored on the phone (IndexedDB inside the app), with no account and no internet. Roadmap and history: `docs/code/step-by-step.md`.
 
+---
+
+## Some Background Options
+
 <img width="4400" height="2079" alt="1000470894" src="https://github.com/user-attachments/assets/0fafcef3-112a-42aa-a68f-a35d395af95e" />
