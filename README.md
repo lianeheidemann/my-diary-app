@@ -26,12 +26,20 @@
 
 Interface in English and dark mode by default, with buttons on the home screen to switch to Portuguese (EN/PT) and to the light theme.
 
-![Phone screens, dark mode: home, editing a page, book and calendar](docs/images/screens-dark-v4.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-dark-v4.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/screens-light-v4.png">
+  <img alt="Phone screens: home, editing a page, book and calendar" src="docs/images/screens-light-v4.png">
+</picture>
 
 <details>
-<summary>Light mode</summary>
+<summary>Alternative theme</summary>
 
-![Phone screens, light mode: home, editing a page, book and calendar](docs/images/screens-light-v4.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-light-v4.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/screens-dark-v4.png">
+  <img alt="Phone screens in alternative theme" src="docs/images/screens-dark-v4.png">
+</picture>
 
 </details>
 
