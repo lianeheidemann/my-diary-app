@@ -5,7 +5,7 @@ pages.page = {
   nav: 'pages',
   back: '#pages',
   // body() runs before the header is built and keeps whether the page is a favorite (null: no page).
-  actions: id => pages.page.fav === null ? '' : `${pages.page.favButton(pages.page.fav)}${headerButtons.edit(id)}
+  actions: id => pages.page.fav === null ? '' : `${favButtonHtml(pages.page.fav)}${headerButtons.edit(id)}
     <button class="icon-btn btn-icon-danger" id="delete" type="button" aria-label="${t('page.delete')}" title="${t('page.delete')}">${I('trash')}</button>`,
 
   async body(id) {
@@ -28,23 +28,13 @@ pages.page = {
     return `<article class="panel card-pad page-view" data-id="${esc(e.id)}">${content}</article>`;
   },
 
-  /** The star in the header: filled when the page is a favorite. */
-  favButton(on) {
-    const label = t(on ? 'page.unfavorite' : 'action.favorite');
-    return `<button class="icon-btn fav-btn" id="fav" type="button" aria-pressed="${on}" aria-label="${label}" title="${label}">${I('star')}</button>`;
-  },
-
   mount(id) {
     if (!id) return;
     const photos = document.getElementById('r-photos');
     if (photos) hydratePhotos(photos);
     const body = document.querySelector('.page-view-body');
     if (body) hydrateRichImages(body);
-    document.getElementById('fav')?.addEventListener('click', async () => {
-      const e = await store.getPage(id);
-      await store.savePage({ id, favorite: !e.favorite });
-      render();
-    });
+    bindFavButton(id);                                  // the star (components/page-cards.js)
     document.getElementById('delete')?.addEventListener('click', async () => {
       const ok = await confirmDialog({ message: t('page.deleteConfirm'), confirmLabel: t('page.delete'), danger: true });
       if (!ok) return;

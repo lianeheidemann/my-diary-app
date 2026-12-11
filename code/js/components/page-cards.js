@@ -1,4 +1,5 @@
-/* Pages in lists: text size attribute, title, the page card, the list (or its empty state) and the favorite star. */
+/* Pages in lists: text size attribute, title, the page card, the list (or its empty state) and the favorite star;
+   also the star of a header (page view and Diary). */
 /* ---- Page text size (page.fontSize: 7–20 px, or null for the default chosen in Settings) ---- */
 const FONT_SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const DEFAULT_FONT_SIZE = 14;   // until the user picks another one in Settings (see currentTextSize in app.js)
@@ -42,4 +43,21 @@ function bindPageCards(root) {
     if (id) await store.savePage({ id, favorite: on });
     if (currentRoute().key === 'favorites') render();   // an unstarred page leaves the favorites list
   }));
+}
+
+/** The star of a header (page view, Diary): filled when the page is a favorite. Wire it with bindFavButton. */
+function favButtonHtml(on) {
+  const label = t(on ? 'page.unfavorite' : 'action.favorite');
+  return `<button class="icon-btn fav-btn" id="fav" type="button" aria-pressed="${on}" aria-label="${label}" title="${label}">${I('star')}</button>`;
+}
+
+/** Wires the header star (#fav) to the page `id`: a tap toggles the favorite and fills or empties the star. */
+function bindFavButton(id) {
+  const b = document.getElementById('fav');
+  b?.addEventListener('click', async () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.outerHTML = favButtonHtml(on);
+    bindFavButton(id);
+    await store.savePage({ id, favorite: on });
+  });
 }

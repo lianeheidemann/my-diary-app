@@ -1,4 +1,4 @@
-/* Book: bookmark, footer, background only, spiral binding, turning pages, the header pencil. */
+/* Book: bookmark, footer, background only, spiral binding, turning pages, the header star and pencil. */
 const { ctx, INDEX } = require('./helpers');
 
 module.exports = async browser => {
@@ -115,7 +115,7 @@ module.exports = async browser => {
     await context.close();
   }
 
-  // Book: pages change at once (no turning animation); the header pencil edits the page on screen.
+  // Book: pages change at once (no turning animation); the header star and pencil act on the page on screen.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -126,10 +126,15 @@ module.exports = async browser => {
     const pen = () => page.getAttribute('.top-actions a[aria-label="Edit"]', 'href');
     expect((await pen()) === '#new/demo-3', 'the pencil in the header edits the page on screen');
     const order = await page.$$eval('.top-actions > *', els => els.map(e => e.getAttribute('aria-label')));
-    expect(order[0] === 'Edit' && order.length === 3, 'pencil first, then theme and search: ' + JSON.stringify(order));
+    expect(order[0] === 'Remove from favorites' && order[1] === 'Edit' && order.length === 4, 'star (filled: demo-3 is a favorite) and pencil first, then theme and search: ' + JSON.stringify(order));
+    expect(await page.$eval('.top-actions', a => a.scrollWidth <= a.clientWidth + 1) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the header fits at 390px');
     await page.click('[aria-label="Next page"]');
     await page.waitForFunction(() => document.querySelector('.page-num')?.textContent === '4 / 5');
     expect((await pen()) === '#new/demo-2' && await page.evaluate(() => getComputedStyle(document.querySelector('.sheet.book')).animationName === 'none'), 'after turning, the pencil follows the page and nothing animates');
+    expect((await page.getAttribute('#fav', 'aria-pressed')) === 'false', 'the star follows the page (demo-2 is not a favorite)');
+    await page.click('#fav');
+    await page.waitForSelector('#fav[aria-pressed="true"]');
+    expect(await page.evaluate(async () => (await store.getPage('demo-2')).favorite) && (await page.$eval('.page-num', n => n.textContent)) === '4 / 5', 'tapping the star saves the favorite and stays on the page');
     await page.click('.top-actions a[aria-label="Edit"]');
     await page.waitForSelector('#f-title');
     expect((await page.evaluate(() => location.hash)) === '#new/demo-2', 'the pencil opens the editor');
@@ -137,7 +142,7 @@ module.exports = async browser => {
     await page.evaluate(async () => { for (const e of await store.listPages()) await store.deletePage(e.id); });
     await page.reload();
     await page.waitForSelector('.top-actions');
-    expect((await page.$$('.top-actions a[aria-label="Edit"]')).length === 0, 'an empty book has no pencil');
+    expect((await page.$$('.top-actions a[aria-label="Edit"]')).length === 0 && !(await page.$('#fav')), 'an empty book has no star or pencil');
     await context.close();
   }
 };

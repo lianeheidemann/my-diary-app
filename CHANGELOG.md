@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.0] - 2026-12-11
+
+### Added
+- **Star in the Diary header**: mark the page you are reading as a favorite, next to the pencil. It fills when the page is a favorite and follows the page as you turn.
+
 ## [2.15.2] - 2026-12-11
 
 ### Fixed

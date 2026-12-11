@@ -1,12 +1,12 @@
 /* Screen #diary — the book: browse the pages in chronological order.
    #diary/<id> opens the page of that page; without an id it opens the most recent one.
    Turn pages with the arrows, by swiping or with the ← → keys. The spiral on the left: styles/book-spiral.css.
-   The pencil in the header edits the page on screen. */
+   The star in the header marks the page on screen as a favorite; the pencil edits it. */
 pages.diary = {
   title: 'book.title',
   sub: 'book.sub',
-  // body() runs before the header is built, so the pencil knows which page is open.
-  actions: () => (pages.diary.shownId ? headerButtons.edit(pages.diary.shownId) : '') + headerButtons.theme() + headerButtons.search(),
+  // body() runs before the header is built, so the star and the pencil know which page is open.
+  actions: () => (pages.diary.shownId ? favButtonHtml(pages.diary.shownFav) + headerButtons.edit(pages.diary.shownId) : '') + headerButtons.theme() + headerButtons.search(),
 
   async body(id) {
     const list = await store.listPages({ sort: 'oldest' });
@@ -18,6 +18,7 @@ pages.diary = {
     if (i < 0) i = list.length - 1;
     const e = list[i];
     pages.diary.shownId = e.id;
+    pages.diary.shownFav = !!e.favorite;
     const prev = list[i - 1];
     const next = list[i + 1];
     const title = e.title || (e.titleKey ? t(e.titleKey) : '');
@@ -61,6 +62,7 @@ pages.diary = {
     const photos = document.getElementById('book-photos');
     if (photos) hydratePhotos(photos);
     hydrateRichImages(book);
+    bindFavButton(book.querySelector('#book-mark').dataset.id);   // the star in the header
     // Bookmark ribbon: one bookmark for the whole book; #diary (no id) opens on it.
     const ribbon = document.getElementById('book-mark');
     store.getSetting('bookmark', '').then(mark => pages.diary.setRibbon(ribbon, mark === ribbon.dataset.id));
