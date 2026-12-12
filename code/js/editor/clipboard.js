@@ -1,4 +1,5 @@
 /* Select all, cut, copy, paste and translate from the toolbar (the app hides the phone's floating selection menu).
+   Paste puts an image in as a photo (paste-images.js), else the text.
    On Android the clipboard goes through the bridge (AndroidApp.copyText / readClipboard / translate);
    elsewhere through navigator.clipboard. Adds to `ed`: clipboard, syncClipboard. */
 
@@ -37,6 +38,8 @@ function richInstallClipboard(ed) {
     }
     if (cmd === 'paste') {
       const r = range();
+      const image = await ed.readClipboardImage();
+      if (image) { ed.pasteImages([image]); return; }
       const text = await readText();
       if (!text) { toast(t('tool.pasteEmpty')); return; }
       if (r) { getSelection().removeAllRanges(); getSelection().addRange(r); }   // the clipboard read may have moved it

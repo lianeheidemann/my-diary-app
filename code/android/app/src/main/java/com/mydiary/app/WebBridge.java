@@ -3,7 +3,7 @@ package com.mydiary.app;
 import android.webkit.JavascriptInterface;
 
 /** Bridge called by the page (window.AndroidApp): bar theme, saving a file, automatic backup, content protection,
-    fingerprint/face, daily reminder. Methods run on a WebView thread: anything that touches the UI or starts an
+    fingerprint/face, daily reminder, clipboard and pasted images. Methods run on a WebView thread: anything that touches the UI or starts an
     activity goes through runOnUiThread. */
 final class WebBridge {
     private final MainActivity activity;
@@ -12,9 +12,11 @@ final class WebBridge {
     private final Biometric biometric;
     private final Reminders reminders;
     private final Clipboard clipboard;
+    private final PastedImage images;
 
     WebBridge(MainActivity activity, TextFiles files, AutoBackup autoBackup, Biometric biometric, Reminders reminders,
-              Clipboard clipboard) {
+              Clipboard clipboard, PastedImage images) {
+        this.images = images;
         this.activity = activity;
         this.files = files;
         this.autoBackup = autoBackup;
@@ -102,6 +104,18 @@ final class WebBridge {
     @JavascriptInterface
     public String readClipboard() {
         return clipboard.read();
+    }
+
+    /** Editor toolbar: the clipboard's image as a data URL ("" when none). */
+    @JavascriptInterface
+    public String readClipboardImage() {
+        return clipboard.readImage();
+    }
+
+    /** Editor: the image a keyboard sent (after window.onAndroidPastedImage), as a data URL ("" when none). */
+    @JavascriptInterface
+    public String takePastedImage() {
+        return images.take();
     }
 
     /** Editor toolbar: opens the system translator with the selected text. */

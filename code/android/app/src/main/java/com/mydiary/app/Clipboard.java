@@ -6,14 +6,17 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 
-/** Copy, paste and translate for the editor's toolbar buttons (the system selection menu is hidden). */
+/** Copy, paste (text or an image) and translate for the editor's toolbar buttons (the system selection menu is hidden). */
 final class Clipboard {
     private final Activity activity;
+    private final PastedImage images;
 
-    Clipboard(Activity activity) {
+    Clipboard(Activity activity, PastedImage images) {
         this.activity = activity;
+        this.images = images;
     }
 
     private ClipboardManager manager() {
@@ -39,6 +42,21 @@ final class Clipboard {
         if (clip == null || clip.getItemCount() == 0) return "";
         CharSequence text = clip.getItemAt(0).coerceToText(activity);
         return text == null ? "" : text.toString();
+    }
+
+    /** The clipboard's image as a data URL ("" when it holds no image). */
+    String readImage() {
+        ClipboardManager m = manager();
+        if (m == null || !m.hasPrimaryClip()) return "";
+        ClipData clip = m.getPrimaryClip();
+        if (clip == null) return "";
+        for (int i = 0; i < clip.getItemCount(); i++) {
+            Uri uri = clip.getItemAt(i).getUri();
+            if (uri == null) continue;
+            String url = images.read(uri);
+            if (!url.isEmpty()) return url;
+        }
+        return "";
     }
 
     /** Opens the system translator with the text (Google Translate or whatever the phone offers). */

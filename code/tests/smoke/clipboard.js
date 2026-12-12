@@ -1,5 +1,5 @@
 /* The editor's clipboard buttons through the simulated Android bridge (the app hides the phone's floating selection
-   menu): select all, cut, copy, paste, translate. */
+   menu): select all, cut, copy, paste, translate; pasting photos. */
 const { ctx, INDEX } = require('./helpers');
 
 module.exports = async browser => {
@@ -7,11 +7,13 @@ module.exports = async browser => {
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     await context.addInitScript(() => {
-      window.__clip = { text: '', translated: '' };
+      window.__clip = { text: '', translated: '', image: '', sent: '' };
       window.AndroidApp = {
         setTheme() {}, setSecure() {},
         copyText(plain) { window.__clip.text = plain; },
         readClipboard: () => window.__clip.text,
+        readClipboardImage: () => window.__clip.image,
+        takePastedImage: () => { const u = window.__clip.sent; window.__clip.sent = ''; return u; },
         translate(text) { window.__clip.translated = text; },
       };
     });
@@ -47,6 +49,26 @@ module.exports = async browser => {
     await page.click('[data-cmd="paste"]');
     await page.waitForSelector('.toast:has-text("Nothing to paste")');
     expect(true, 'an empty clipboard says so');
+
+    // Pasting photos: the Paste button, the keyboard's clipboard (Android) and a paste event with an image file.
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const photos = () => page.$$eval('#f-body img[data-img]', l => l.length);
+    await page.evaluate(png => { window.__clip.image = png; window.__clip.text = 'not this'; }, PNG);
+    await page.click('[data-cmd="paste"]');
+    await page.waitForFunction(() => document.querySelectorAll('#f-body img[data-img]').length === 1);
+    expect(!(await text()).includes('not this'), 'the Paste button puts the clipboard image in as a photo, not the text');
+    await page.evaluate(png => { window.__clip.image = ''; window.__clip.sent = png; window.onAndroidPastedImage(); }, PNG);
+    await page.waitForFunction(() => document.querySelectorAll('#f-body img[data-img]').length === 2);
+    expect((await clip()).sent === '', 'an image sent by the keyboard is taken once and inserted');
+    await page.evaluate(async png => {
+      const blob = await (await fetch(png)).blob();
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], 'p.png', { type: 'image/png' }));
+      dt.setData('text/plain', 'not this either');
+      document.getElementById('f-body').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    }, PNG);
+    await page.waitForFunction(() => document.querySelectorAll('#f-body img[data-img]').length === 3);
+    expect(!(await text()).includes('not this either'), `a pasted image file becomes a photo without its text (${await photos()} photos)`);
     await context.close();
   }
 };

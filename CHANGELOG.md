@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.0] - 2026-12-12
+
+### Added
+- **Paste photos into the text**: tap an image in the keyboard's clipboard (e.g. Gboard) or use the Paste button with an image copied, and it goes in at the cursor like a gallery photo (resized, sizable, with a caption). On a computer, Ctrl+V with an image works too.
+
 ## [2.16.1] - 2026-12-11
 
 ### Fixed

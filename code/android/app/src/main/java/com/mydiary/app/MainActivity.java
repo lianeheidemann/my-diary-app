@@ -12,7 +12,7 @@ import android.widget.FrameLayout;
 
 /** Shows the interface (assets/index.html) full screen and passes the system's answers back to the helpers:
     PageChromeClient (file picker, camera, microphone), TextFiles ("Save as"), AutoBackup, Biometric, Reminders,
-    Clipboard. EditorWebView hides the system text-selection menu.
+    Clipboard, PastedImage. EditorWebView hides the system text-selection menu and takes images from the keyboard.
     WebBridge is what the page calls (window.AndroidApp); PageEvents replies to it. */
 public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
@@ -46,7 +46,10 @@ public class MainActivity extends Activity {
         files = new TextFiles(this, events);
         autoBackup = new AutoBackup(this, events);
         reminders = new Reminders(this, events);
-        webView.addJavascriptInterface(new WebBridge(this, files, autoBackup, new Biometric(this, events), reminders, new Clipboard(this)), "AndroidApp");
+        PastedImage pasted = new PastedImage(this, events);
+        ((EditorWebView) webView).onImage(pasted::receive);
+        webView.addJavascriptInterface(new WebBridge(this, files, autoBackup, new Biometric(this, events), reminders,
+                new Clipboard(this, pasted), pasted), "AndroidApp");
         chrome = new PageChromeClient(this);
         webView.setWebChromeClient(chrome);
 

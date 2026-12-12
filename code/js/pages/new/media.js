@@ -1,6 +1,6 @@
-/* #new: photos and voice recordings in the page. The gallery and camera buttons insert a photo at the cursor; older
-   pages may have photos attached below the text, which stay and can be removed; "Stop and insert" puts a voice
-   recording at the cursor (stored like a photo, referenced by audio[data-audio]). */
+/* #new: photos and voice recordings in the page. The gallery and camera buttons and pasted images (rich-paste-images)
+   insert a photo at the cursor; older pages may have photos attached below the text, which stay and can be removed;
+   "Stop and insert" puts a voice recording at the cursor (stored like a photo, referenced by audio[data-audio]). */
 Object.assign(pages.new, {
   /** Wires the photo and voice buttons; `schedule` asks for an autosave. Returns what autosave and leaving need:
       the attached photos, the ids saved while editing (deleted on save if removed) and the voice recorder's stop. */
@@ -26,9 +26,8 @@ Object.assign(pages.new, {
         schedule();
       }));
     };
-    const addFiles = async input => {
-      const files = [...(input.files || [])];
-      input.value = '';
+    /** Resizes, stores and inserts photos (Files or Blobs) at the cursor: the gallery, the camera and pasted images. */
+    const addPhotos = async files => {
       for (const file of files) {
         if (images.length + text.querySelectorAll('img[data-img]').length >= MAX_PHOTOS) { toast(tf('photo.limit', { max: MAX_PHOTOS })); break; }
         try {
@@ -46,8 +45,9 @@ Object.assign(pages.new, {
     };
     ['pick-image', 'pick-camera'].forEach(id => {
       const input = document.getElementById(id);
-      input.addEventListener('change', () => addFiles(input));
+      input.addEventListener('change', () => { const files = [...(input.files || [])]; input.value = ''; addPhotos(files); });
     });
+    text.addEventListener('rich-paste-images', ev => addPhotos(ev.detail));
     showPhotos();
 
     // Voice recording: "Stop and insert" puts the player at the cursor. The audio is stored like a photo

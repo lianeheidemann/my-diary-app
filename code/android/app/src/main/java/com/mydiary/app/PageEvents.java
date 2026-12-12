@@ -15,6 +15,11 @@ final class PageEvents {
         webView.evaluateJavascript("window." + fn + " && window." + fn + "()", null);
     }
 
+    /** Calls window.<fn>() from any thread. */
+    void post(String fn) {
+        webView.post(() -> send(fn));
+    }
+
     /** Calls window.<fn>('<word>'): `word` is one of our own fixed answers (never page or user text). */
     void send(String fn, String word) {
         webView.evaluateJavascript("window." + fn + " && window." + fn + "('" + word + "')", null);
