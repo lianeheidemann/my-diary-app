@@ -2,6 +2,11 @@
 
 All notable changes to My Diary. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.1] - 2026-12-12
+
+### Fixed
+- **Leaving a highlight box or a quote**: pressing Enter on an empty line of a box (or a quote) now ends it and gives a normal line, so you can keep writing below a box at the end of the page.
+
 ## [2.17.0] - 2026-12-12
 
 ### Added

@@ -1,7 +1,7 @@
 /* The editor of #new: a contenteditable element with the toolbar from richToolbar().
    Each feature lives in its own file of js/editor/ and adds what it offers to `ed`, the editor context:
      selection.js (caret helpers) · styles.js (colors, size, font, palettes) · wheel.js (a box in any color) · toolbar.js (strip) ·
-     history.js (undo/redo) · commands.js (toolbar buttons, changed) · lists.js · paste-images.js · links.js · clipboard.js · reorder.js (hold and drag the tools) · reorder-panel.js (the list shown meanwhile) ·
+     history.js (undo/redo) · commands.js (toolbar buttons, changed) · block-exit.js (Enter leaves a box) · lists.js · paste-images.js · links.js · clipboard.js · reorder.js (hold and drag the tools) · reorder-panel.js (the list shown meanwhile) ·
      panels.js (the screen's panels opened from the toolbar) · photos.js
    They are installed in a fixed order: listeners on the same element run in the order they were added. */
 
@@ -24,6 +24,7 @@ function mountRichEditor(el, toolbar, onInput = () => {}, historyBar = null) {
   richInstallReorderPanel(ed);                        // the list of tools shown while reordering
   richInstallPanels(ed);                              // before commands: its tools only open a panel
   richInstallCommands(ed);
+  richInstallBlockExit(ed);                           // Enter on an empty box or quote line leaves it
   richInstallLists(ed);
   richInstallPasteImages(ed);                         // before links: a paste with images skips the text paste
   richInstallLinks(ed);

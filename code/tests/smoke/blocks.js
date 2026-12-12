@@ -97,6 +97,24 @@ module.exports = async browser => {
     expect((await body()).includes('<hr>'), 'divider line');
     const clean = await page.evaluate(() => sanitizeHtml('<div data-indent="9" data-box="evil">a</div><p data-indent="2" data-box="gratitude">b</p><blockquote onclick="x()">c</blockquote><hr style="x"><span data-fs="huge" data-font="comic">d</span><span data-fs="xl" data-font="mono">e</span>'));
     expect(clean === '<div>a</div><p data-indent="2" data-box="gratitude">b</p><blockquote>c</blockquote><hr><span>d</span>'.replace('<span>d</span>', 'd') + '<span data-fs="xl" data-font="mono">e</span>', `sanitizer keeps only known blocks and styles (${clean})`);
+
+    // Enter on an empty line of a box or a quote leaves it (a box at the end of the page isn't a trap).
+    for (const [cmd, swatch, sel] of [['box', '.swatch[data-paint="idea"]', '[data-box]'], ['quote', null, 'blockquote']]) {
+      await page.evaluate(() => { document.getElementById('f-body').innerHTML = ''; });
+      await page.click('#f-body');
+      await page.keyboard.type('a');
+      await page.click(`[data-cmd="${cmd}"]`);
+      if (swatch) await page.click(swatch);
+      await page.click('#f-body');
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      expect((await page.$$(`#f-body ${sel}`)).length === 2, `${cmd}: Enter after text continues it (${await body()})`);
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('b');
+      const boxes = await page.$$eval(`#f-body ${sel}`, l => l.map(x => x.textContent).join());
+      const all = await page.$eval('#f-body', e => e.textContent);
+      expect(boxes === 'a' && all === 'ab', `${cmd}: Enter on an empty line leaves it (${await body()})`);
+    }
     await context.close();
   }
 };
