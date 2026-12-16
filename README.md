@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/my-diary-logo-dark.gif">
-    <source media="(prefers-color-scheme: light)" srcset="assets/readme/my-diary-logo-dark.gif">
-    <img width="150" alt="My Diary logo: quill over an open book" src="assets/readme/my-diary-logo-dark.gif">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/my-diary-logo-dark-v2.gif">
+    <source media="(prefers-color-scheme: light)" srcset="assets/readme/my-diary-logo-dark-v2.gif">
+    <img width="150" alt="My Diary logo: quill over an open book" src="assets/readme/my-diary-logo-dark-v2.gif">
   </picture>
 </p>
 
