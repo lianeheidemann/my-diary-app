@@ -94,6 +94,8 @@ Everything works with real pages stored on the phone (IndexedDB inside the app),
 
 <img width="4400" height="2079" alt="1000470894" src="https://github.com/user-attachments/assets/0fafcef3-112a-42aa-a68f-a35d395af95e" />
 
-## Video 
+## Videos
 
-<img width="260" src="assets/interface/video-v1.webp" alt="Completed">
+<img width="260" src="assets/interface/video-v1.webp">
+
+<img width="100%" src="assets/interface/video-v2.webp">
